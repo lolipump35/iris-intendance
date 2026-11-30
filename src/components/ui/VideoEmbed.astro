@@ -1,0 +1,39 @@
+---
+import { videoEmbedUrl } from "../../lib/video";
+import type { VideoItem } from "../../types/media";
+import IrisMark from "./IrisMark.astro";
+
+interface Props {
+  video: VideoItem;
+}
+const { video } = Astro.props;
+const src = videoEmbedUrl(video);
+---
+
+<figure class="overflow-hidden rounded-3xl bg-iris-deep text-paper shadow-[0_24px_50px_-32px_rgb(36_27_74_/_0.7)]">
+  {
+    src ? (
+      <iframe
+        src={src}
+        title={video.title}
+        class="aspect-video w-full bg-black"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      />
+    ) : (
+      <div class="relative flex aspect-video items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgb(109_92_174_/_0.9),transparent_62%)]" />
+        <IrisMark class="relative size-24 opacity-90" title="Fleur d'iris" />
+        <span class="absolute bottom-4 left-4 rounded-full bg-paper/15 px-3 py-1 text-xs tracking-wide text-paper">
+          Vidéo à venir
+        </span>
+      </div>
+    )
+  }
+  <figcaption class="space-y-1 px-5 py-4">
+    <p class="font-serif text-xl">{video.title}</p>
+    <p class="text-sm leading-relaxed text-paper/75">{video.caption}</p>
+  </figcaption>
+</figure>

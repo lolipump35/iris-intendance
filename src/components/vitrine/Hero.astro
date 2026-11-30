@@ -1,0 +1,85 @@
+---
+import Button from "../ui/Button.astro";
+import Container from "../ui/Container.astro";
+import Disclaimer from "../ui/Disclaimer.astro";
+import IrisMark from "../ui/IrisMark.astro";
+
+const checks = [
+  "Aération et contrôle visuel",
+  "Intérieur et linge",
+  "Vitres et terrasse",
+  "Espaces verts",
+];
+---
+
+<section class="pt-10 pb-16 sm:pt-16 sm:pb-20">
+  <Container>
+    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)] lg:gap-16">
+      <div>
+        <p class="text-sm font-medium tracking-[0.16em] text-leaf uppercase">
+          Intendance de résidences secondaires
+        </p>
+        <h1 class="mt-4 max-w-xl font-serif text-4xl leading-[1.08] font-medium tracking-tight text-ink sm:text-5xl lg:text-6xl">
+          Votre résidence, tenue avec soin.
+          <span class="mt-2 block text-iris italic">Même lorsque vous êtes ailleurs.</span>
+        </h1>
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-ink/75 sm:text-lg">
+          Iris s'occupe des intérieurs, des vitres, des terrasses et des jardins, et des gestes
+          d'ouverture ou de fermeture. Un seul interlocuteur, des passages clairs, une maison prête
+          à vous accueillir.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Button href="/estimation">Demander une estimation</Button>
+          <Button href="#prestations" variant="secondary">Découvrir les prestations</Button>
+        </div>
+      </div>
+
+      <aside class="relative" aria-label="Illustration d'un suivi de résidence">
+        <div class="pointer-events-none absolute -top-10 -right-6 opacity-30" aria-hidden="true">
+          <IrisMark class="size-36" />
+        </div>
+        <div class="relative rounded-[1.75rem] bg-paper p-6 shadow-[0_30px_60px_-36px_rgb(36_27_74_/_0.65)] ring-1 ring-ink/10">
+          <p class="text-xs font-medium tracking-[0.14em] text-leaf uppercase">Illustration</p>
+          <p class="mt-2 font-serif text-2xl">Suivi d'une résidence</p>
+          <p class="mt-1 text-sm text-ink/65">Hors saison, entre deux séjours</p>
+          <ul class="mt-6 space-y-3">
+            {
+              checks.map((item) => (
+                <li class="flex items-center gap-3 text-sm">
+                  <span class="grid size-5 place-items-center rounded-full bg-leaf/10 text-leaf" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" class="size-3.5">
+                      <path d="M3.5 8.2 6.4 11l6.1-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-6 border-t border-ink/10 pt-4 text-sm text-ink/70">
+            Un compte-rendu court part au propriétaire après le passage.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="mt-8 sm:mt-10">
+      <Disclaimer />
+    </div>
+
+    <ol class="mt-8 grid gap-4 sm:grid-cols-3">
+      <li class="rounded-2xl bg-paper/70 px-4 py-4 ring-1 ring-ink/10">
+        <p class="font-serif text-lg">1. Le lieu</p>
+        <p class="mt-1 text-sm leading-relaxed text-ink/70">Type de bien, accès, et ce qui doit être fait.</p>
+      </li>
+      <li class="rounded-2xl bg-paper/70 px-4 py-4 ring-1 ring-ink/10">
+        <p class="font-serif text-lg">2. L'estimation</p>
+        <p class="mt-1 text-sm leading-relaxed text-ink/70">Une fourchette indicative, affichée comme telle.</p>
+      </li>
+      <li class="rounded-2xl bg-paper/70 px-4 py-4 ring-1 ring-ink/10">
+        <p class="font-serif text-lg">3. Le devis</p>
+        <p class="mt-1 text-sm leading-relaxed text-ink/70">Le détail confirmé avant toute intervention.</p>
+      </li>
+    </ol>
+  </Container>
+</section>

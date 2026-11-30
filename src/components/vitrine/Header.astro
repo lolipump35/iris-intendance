@@ -1,0 +1,71 @@
+---
+import { site } from "../../config/site";
+import Button from "../ui/Button.astro";
+import Container from "../ui/Container.astro";
+import IrisMark from "../ui/IrisMark.astro";
+
+const pathname = Astro.url.pathname;
+const links = [
+  { href: "/#prestations", label: "Prestations" },
+  { href: "/#formules", label: "Formules" },
+  { href: "/#videos", label: "Vidéos" },
+  { href: "/#contact", label: "Contact" },
+  { href: "/estimation", label: "Estimation" },
+];
+---
+
+<header class="sticky top-0 z-30 border-b border-ink/10 bg-linen/90 backdrop-blur-md">
+  <Container class="flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
+    <a href="/" class="flex min-w-0 items-center gap-2.5">
+      <IrisMark class="size-9 shrink-0" />
+      <span class="min-w-0">
+        <span class="block font-serif text-xl leading-none font-medium tracking-tight">{site.name}</span>
+        <span class="mt-1 hidden text-xs text-ink/60 sm:block">Résidences secondaires</span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-6 md:flex" aria-label="Navigation principale">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class="text-sm text-ink/80 hover:text-ink"
+            aria-current={pathname === link.href ? "page" : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <Button href="/devis">Devis</Button>
+    </nav>
+
+    <div class="flex items-center gap-2 md:hidden">
+      <Button href="/devis" class="px-4">Devis</Button>
+      <details class="menu relative">
+        <summary class="cursor-pointer rounded-full px-3 py-2 text-sm font-medium" aria-label="Ouvrir le menu">
+          Menu
+        </summary>
+        <nav
+          class="absolute right-0 z-40 mt-2 w-52 rounded-2xl bg-paper p-2 shadow-[0_18px_40px_-24px_rgb(28_23_48_/_0.6)] ring-1 ring-ink/10"
+          aria-label="Navigation mobile"
+        >
+          {
+            links.map((link) => (
+              <a href={link.href} class="block rounded-xl px-3 py-2 text-sm hover:bg-linen">
+                {link.label}
+              </a>
+            ))
+          }
+        </nav>
+      </details>
+    </div>
+  </Container>
+</header>
+
+<script>
+  document.querySelectorAll("details.menu a").forEach((link) => {
+    link.addEventListener("click", () => {
+      link.closest("details")?.removeAttribute("open");
+    });
+  });
+</script>

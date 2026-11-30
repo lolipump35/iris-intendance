@@ -1,0 +1,21 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+import { disclaimerBody, disclaimerLead } from "../../config/site";
+---
+
+<aside
+  role="note"
+  class:list={[
+    "rounded-2xl border border-brass/40 bg-paper text-ink",
+    compact ? "px-4 py-3" : "px-5 py-4",
+  ]}
+>
+  <p class:list={["leading-relaxed", compact ? "text-sm" : "text-sm sm:text-base"]}>
+    <strong class="font-medium text-iris-deep">{disclaimerLead}</strong>
+    {" "}
+    {disclaimerBody}
+  </p>
+</aside>

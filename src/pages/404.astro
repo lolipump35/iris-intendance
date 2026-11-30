@@ -1,0 +1,16 @@
+---
+import ModulePage from "../components/ui/ModulePage.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Page introuvable" description="Cette page n'existe pas sur le site Iris.">
+  <ModulePage
+    kicker="404"
+    title="Cette page n'est pas là"
+    lede="Le lien a peut-être changé. La page d'accueil rassemble les prestations, les formules et le contact."
+  >
+    <p>
+      <a class="font-medium text-iris underline decoration-iris/30 underline-offset-4" href="/">Retour à l'accueil</a>
+    </p>
+  </ModulePage>
+</BaseLayout>

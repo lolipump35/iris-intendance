@@ -1,0 +1,40 @@
+---
+import { createQrMatrix, qrDarkPath } from "../../lib/qr";
+import IrisMark from "./IrisMark.astro";
+
+interface Props {
+  value: string;
+  label: string;
+}
+const { value, label } = Astro.props;
+const moduleSize = 8;
+const matrix = createQrMatrix(value);
+const size = matrix.size * moduleSize;
+const plate = Math.round(size * 0.24);
+const mark = Math.round(plate * 0.62);
+const markStart = (size - mark) / 2;
+const dark = qrDarkPath(matrix.data, moduleSize);
+---
+
+<div class="rounded-[1.75rem] bg-paper p-4 shadow-[0_24px_50px_-32px_rgb(36_27_74_/_0.55)] ring-1 ring-ink/10">
+  <div class="relative">
+    <svg
+      viewBox={`0 0 ${size} ${size}`}
+      class="block h-auto w-full"
+      role="img"
+      aria-label={label}
+    >
+      <rect width={size} height={size} fill="#fffdf8"></rect>
+      <path fill="#1c1730" d={dark}></path>
+      <circle cx={size / 2} cy={size / 2} r={plate / 2} fill="#fffdf8"></circle>
+    </svg>
+    <div
+      class="pointer-events-none absolute"
+      style={`left:${(markStart / size) * 100}%;top:${(markStart / size) * 100}%;width:${(mark / size) * 100}%;height:${(mark / size) * 100}%;`}
+    >
+      <slot name="mark">
+        <IrisMark class="h-full w-full" />
+      </slot>
+    </div>
+  </div>
+</div>

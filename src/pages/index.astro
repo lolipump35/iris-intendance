@@ -1,0 +1,32 @@
+---
+import Hero from "../components/vitrine/Hero.astro";
+import Plans from "../components/vitrine/Plans.astro";
+import QrPanel from "../components/vitrine/QrPanel.astro";
+import Services from "../components/vitrine/Services.astro";
+import SocialContact from "../components/vitrine/SocialContact.astro";
+import VideoShowcase from "../components/vitrine/VideoShowcase.astro";
+import { site } from "../config/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  email: site.email,
+  areaServed: "FR",
+};
+---
+
+<BaseLayout>
+  <main id="contenu">
+    <Hero />
+    <Services />
+    <Plans />
+    <VideoShowcase />
+    <SocialContact />
+    <QrPanel />
+  </main>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</BaseLayout>

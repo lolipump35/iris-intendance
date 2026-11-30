@@ -1,0 +1,5 @@
+# Secrets locaux lus par Wrangler. Ne pas committer .dev.vars.
+RESEND_API_KEY=
+PAYMENT_WEBHOOK_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

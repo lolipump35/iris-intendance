@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit Variable", "Segoe UI", sans-serif;
+  --font-serif: "Fraunces Variable", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+  --color-linen: #f3eee6;
+  --color-paper: #fffdf8;
+  --color-ink: #1c1730;
+  --color-iris: #3f3178;
+  --color-iris-deep: #241b4a;
+  --color-petal: #e6def6;
+  --color-mist: #d5cbe8;
+  --color-leaf: #1d6446;
+  --color-brass: #6e5226;
+  --color-sand: #e7dccb;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 100% -10%, rgb(196 181 224 / 0.45), transparent 60%),
+    radial-gradient(700px 380px at -10% 8%, rgb(29 100 70 / 0.08), transparent 55%),
+    var(--color-linen);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-petal);
+  color: var(--color-iris-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-iris);
+  outline-offset: 3px;
+}
+
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

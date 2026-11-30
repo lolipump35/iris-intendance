@@ -1,0 +1,24 @@
+---
+import { videos } from "../../config/media";
+import Container from "../ui/Container.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import VideoEmbed from "../ui/VideoEmbed.astro";
+---
+
+<section id="videos" class="scroll-mt-24 py-16 sm:py-20" aria-labelledby="videos-titre">
+  <Container>
+    <SectionHeading
+      id="videos-titre"
+      eyebrow="En images"
+      title="Voir le travail, pas seulement le lire"
+      lede="Les films se branchent ici : YouTube, Vimeo, ou une adresse https. Tant qu'aucune source n'est activée, l'emplacement reste prêt."
+    />
+    <ul class="mt-8 grid gap-5 lg:grid-cols-2">
+      {videos.map((video) => (
+        <li>
+          <VideoEmbed video={video} />
+        </li>
+      ))}
+    </ul>
+  </Container>
+</section>

@@ -1,0 +1,30 @@
+---
+import ModulePage from "../../components/ui/ModulePage.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const links = [
+  { href: "/espace-client/factures", label: "Factures", text: "Les pièces émises, leur statut et le lien vers le PDF." },
+  { href: "/espace-client/abonnement", label: "Abonnement", text: "La formule annuelle ou sur deux ans, et sa prochaine échéance." },
+];
+---
+
+<BaseLayout title="Espace client" description="Espace client Iris : factures et abonnement d'entretien.">
+  <ModulePage
+    kicker="Espace client"
+    title="Factures et abonnement"
+    lede="L'accès client viendra après l'authentification. Les deux espaces prévus sont déjà séparés."
+  >
+    <ul class="grid gap-3">
+      {
+        links.map((link) => (
+          <li>
+            <a class="block rounded-2xl bg-paper px-5 py-4 ring-1 ring-ink/10 hover:bg-petal/40" href={link.href}>
+              <span class="font-serif text-2xl">{link.label}</span>
+              <span class="mt-1 block text-sm text-ink/70">{link.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </ModulePage>
+</BaseLayout>

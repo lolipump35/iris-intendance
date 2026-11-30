@@ -1,0 +1,69 @@
+---
+import { site } from "../../config/site";
+import { visibleSocialLinks } from "../../config/social";
+import Button from "../ui/Button.astro";
+import Container from "../ui/Container.astro";
+import SectionHeading from "../ui/SectionHeading.astro";
+import SocialIcon from "../ui/SocialIcon.astro";
+
+const links = visibleSocialLinks();
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Demande Iris")}`;
+---
+
+<section id="contact" class="scroll-mt-24 py-16 sm:py-20" aria-labelledby="contact-titre">
+  <Container>
+    <div class="grid gap-8 rounded-[2rem] bg-iris-deep px-6 py-8 text-paper sm:px-10 sm:py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <SectionHeading
+        id="contact-titre"
+        tone="inverse"
+        eyebrow="Contact"
+        title="Écrire à Iris"
+        lede="Une question, une ouverture de saison, une demande de devis : le plus simple est de décrire le logement. Les réseaux du service sont regroupés au même endroit."
+      />
+      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
+        <Button href="/devis" variant="light">Demander un devis</Button>
+        <Button href={mailto} variant="secondary">Envoyer un e-mail</Button>
+      </div>
+    </div>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div class="rounded-[1.5rem] bg-paper p-5 ring-1 ring-ink/10">
+        <h3 class="font-serif text-xl">Réseaux</h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink/70">Les comptes publiés pour le service.</p>
+        {
+          links.length > 0 ? (
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="inline-flex items-center gap-2 rounded-full bg-linen px-3 py-2 text-sm hover:bg-petal"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <SocialIcon id={link.id} />
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-4 text-sm text-ink/70">Aucun réseau n'est publié pour le moment.</p>
+          )
+        }
+      </div>
+      <address class="rounded-[1.5rem] bg-paper p-5 text-sm leading-relaxed ring-1 ring-ink/10 not-italic">
+        <p class="font-serif text-xl">{site.name}</p>
+        <p class="mt-2 text-ink/70">{site.tagline}</p>
+        <a class="mt-4 block text-iris underline decoration-iris/30 underline-offset-4" href={mailto}>{site.email}</a>
+        {
+          site.phoneDisplay && site.phoneHref && (
+            <a class="mt-2 block text-iris underline decoration-iris/30 underline-offset-4" href={site.phoneHref}>
+              {site.phoneDisplay}
+            </a>
+          )
+        }
+      </address>
+    </div>
+  </Container>
+</section>

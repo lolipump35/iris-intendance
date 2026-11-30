@@ -1,0 +1,21 @@
+---
+import ModulePage from "../../components/ui/ModulePage.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Factures" description="Factures de l'espace client Iris.">
+  <ModulePage
+    kicker="Espace client"
+    title="Factures"
+    lede="Aucune facture n'est affichée dans cette version. La liste sera reliée aux paiements et aux PDF lorsque le module sera branché."
+  >
+    <p class="rounded-2xl bg-paper px-5 py-6 text-sm text-ink/70 ring-1 ring-ink/10">
+      Les statuts prévus sont : brouillon, émise, payée, annulée.
+    </p>
+    <p>
+      <a class="text-sm font-medium text-iris underline decoration-iris/30 underline-offset-4" href="/espace-client">
+        Retour à l'espace client
+      </a>
+    </p>
+  </ModulePage>
+</BaseLayout>

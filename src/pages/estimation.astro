@@ -1,0 +1,41 @@
+---
+import Disclaimer from "../components/ui/Disclaimer.astro";
+import ModulePage from "../components/ui/ModulePage.astro";
+import { serviceFamilies } from "../config/services";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Estimation indicative"
+  description="Estimation indicative et non contractuelle pour l'entretien d'une résidence secondaire."
+>
+  <ModulePage
+    kicker="Estimation"
+    title="Une fourchette, avant le devis"
+    lede="Le calculateur en ligne viendra ici. Il reprendra les repères de la page d'accueil et affichera toujours un écart, jamais un prix ferme."
+  >
+    <Disclaimer />
+    <ul class="divide-y divide-ink/10 rounded-2xl bg-paper ring-1 ring-ink/10">
+      {
+        serviceFamilies.map((service) => (
+          <li class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between">
+            <span class="font-medium">{service.title}</span>
+            <span class="text-sm text-ink/70">
+              {service.price.range}
+              <span class="text-ink/50"> · {service.price.unit}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="text-sm leading-relaxed text-ink/70">
+      Ces montants vivent dans la configuration des prestations. L'étape suivante branchera un
+      formulaire qui les combine selon la surface et les gestes demandés.
+    </p>
+    <p>
+      <a class="font-medium text-iris underline decoration-iris/30 underline-offset-4" href="/devis">
+        Passer à la demande de devis
+      </a>
+    </p>
+  </ModulePage>
+</BaseLayout>

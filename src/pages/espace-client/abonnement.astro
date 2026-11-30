@@ -1,0 +1,34 @@
+---
+import Disclaimer from "../../components/ui/Disclaimer.astro";
+import ModulePage from "../../components/ui/ModulePage.astro";
+import { carePlans } from "../../config/services";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const plans = carePlans.filter((plan) => plan.id === "annuel" || plan.id === "bisannuel");
+---
+
+<BaseLayout title="Abonnement" description="Abonnement annuel ou sur deux ans pour l'entretien d'une résidence.">
+  <ModulePage
+    kicker="Espace client"
+    title="Abonnement"
+    lede="Aucun abonnement n'est actif ici. La fiche client reprendra la formule annuelle ou la formule deux ans, avec sa date de renouvellement."
+  >
+    <Disclaimer compact />
+    <ul class="grid gap-3">
+      {
+        plans.map((plan) => (
+          <li class="rounded-2xl bg-paper px-5 py-4 ring-1 ring-ink/10">
+            <p class="text-xs font-medium tracking-[0.14em] text-leaf uppercase">{plan.horizon}</p>
+            <p class="mt-1 font-serif text-2xl">{plan.title}</p>
+            <p class="mt-2 text-sm leading-relaxed text-ink/70">{plan.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p>
+      <a class="text-sm font-medium text-iris underline decoration-iris/30 underline-offset-4" href="/espace-client">
+        Retour à l'espace client
+      </a>
+    </p>
+  </ModulePage>
+</BaseLayout>

@@ -1,0 +1,18 @@
+---
+import ModulePage from "../../components/ui/ModulePage.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Administration" description="Accès administration Iris, réservé aux comptes Google autorisés.">
+  <ModulePage
+    kicker="Administration"
+    title="Comptes Google autorisés"
+    lede="L'administration sera ouverte par une connexion Google, limitée aux adresses prévues. Aucune session n'est active dans cette version."
+  >
+    <ul class="space-y-2 text-sm leading-relaxed text-ink/75">
+      <li>Connexion Google, sans mot de passe maison.</li>
+      <li>Rôle unique prévu : administrateur.</li>
+      <li>Les secrets resteront dans les variables du Worker.</li>
+    </ul>
+  </ModulePage>
+</BaseLayout>
