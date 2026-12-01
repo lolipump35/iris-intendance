@@ -14,13 +14,14 @@ const links = [
     title="Factures et abonnement"
     lede="L'accès client viendra après l'authentification. Les deux espaces prévus sont déjà séparés."
   >
-    <ul class="grid gap-3">
+    <p class="text-sm text-mute" data-session role="status"></p>
+    <ul class="mt-4 grid gap-3">
       {
         links.map((link) => (
           <li>
-            <a class="block rounded-2xl bg-paper px-5 py-4 ring-1 ring-ink/10 hover:bg-petal/40" href={link.href}>
+            <a class="block rounded-2xl bg-paper px-5 py-4 ring-1 ring-line hover:bg-petal/40" href={link.href}>
               <span class="font-serif text-2xl">{link.label}</span>
-              <span class="mt-1 block text-sm text-ink/70">{link.text}</span>
+              <span class="mt-1 block text-sm text-mute">{link.text}</span>
             </a>
           </li>
         ))
@@ -28,3 +29,21 @@ const links = [
     </ul>
   </ModulePage>
 </BaseLayout>
+
+<script>
+  const status = document.querySelector<HTMLElement>("[data-session]");
+  const response = await fetch("/api/auth/session", { credentials: "same-origin" });
+  const body = (await response.json().catch(() => ({}))) as { user?: { name?: string; email?: string } | null };
+  if (!status) {
+    /* rien à afficher */
+  } else if (body.user?.name) {
+    status.textContent = `Connecté en tant que ${body.user.name}.`;
+  } else {
+    status.innerHTML = "";
+    const link = document.createElement("a");
+    link.href = "/compte";
+    link.className = "font-medium text-iris underline decoration-iris/30 underline-offset-4";
+    link.textContent = "Connectez-vous";
+    status.append(link, " pour retrouver cet espace.");
+  }
+</script>

@@ -1,0 +1,37 @@
+{
+  "interieurs": {
+    "src": "https://res.cloudinary.com/j49n9mm3/image/upload/v1796143821/pexels-silverkblack-36730123_1.jpg",
+    "alt": "Pièce de vie d'une résidence, sols et surfaces entretenus",
+    "x": 8,
+    "y": 100,
+    "scale": 1.75
+  },
+  "vitres": {
+    "src": "https://res.cloudinary.com/j49n9mm3/image/upload/v1796143821/pexels-blissful-place-cleaning-company-in-perth-1306411822-31435403.jpg",
+    "alt": "Baies vitrées d'une résidence secondaire",
+    "x": 50,
+    "y": 99,
+    "scale": 1
+  },
+  "terrasses": {
+    "src": "https://res.cloudinary.com/j49n9mm3/image/upload/v1796143822/pexels-karlheinz-strohmaier-2153257497-37941666.jpg",
+    "alt": "Terrasse et abords d'une résidence secondaire",
+    "x": 16,
+    "y": 99,
+    "scale": 1.8
+  },
+  "jardins": {
+    "src": "https://res.cloudinary.com/j49n9mm3/image/upload/v1796143821/pexels-pamanjoe-32427439.jpg",
+    "alt": "Jardin entretenu d'une résidence secondaire",
+    "x": 50,
+    "y": 50,
+    "scale": 1
+  },
+  "ouverture": {
+    "src": "https://res.cloudinary.com/j49n9mm3/image/upload/v1796143822/pexels-artbovich-7598378.jpg",
+    "alt": "Accès d'une résidence secondaire lors d'une ouverture de saison",
+    "x": 24,
+    "y": 99,
+    "scale": 1.15
+  }
+}

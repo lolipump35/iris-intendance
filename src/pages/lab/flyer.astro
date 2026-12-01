@@ -1,0 +1,1671 @@
+---
+import "@fontsource-variable/fraunces/soft.css";
+import "@fontsource-variable/outfit/wght.css";
+import FlyerVerso from "../../components/flyer/FlyerVerso.astro";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lab flyer DL · Iris</title>
+  </head>
+  <body>
+    <div class="lab">
+      <aside class="panel">
+        <p class="kicker">Lab</p>
+        <h1>Fin du flyer DL</h1>
+        <p class="intro">
+          Format 99 × 210 mm. Cliquez un texte pour le réécrire ou changer sa taille, une icône pour l’agrandir. Le rayon des coins du QR se règle sous son image. Le cadre reste vide tant qu’aucune image n’est déposée, et il ne descend pas sous 25&nbsp;% de la largeur ni sous 12&nbsp;% de la hauteur.
+        </p>
+        <div class="save-row">
+          <button id="save-lab" type="button">Enregistrer</button>
+          <button id="export-lab" type="button">Exporter l’image</button>
+          <p id="save-status" class="hint">Chaque modification garde le dernier état de l’élément.</p>
+        </div>
+
+        <section class="block" aria-labelledby="selection-titre">
+          <h2 id="selection-titre">Élément</h2>
+          <p id="selection-name" class="selection-name">Aucun élément. Cliquez directement sur le flyer.</p>
+          <label class="field" id="text-field" hidden>
+            <span>Texte</span>
+            <textarea id="text-edit" rows="4" spellcheck="true"></textarea>
+          </label>
+          <p id="text-hint" class="hint" hidden>Un retour à la ligne crée une nouvelle ligne sur le flyer. Vous pouvez aussi modifier le texte directement dessus.</p>
+          <label class="field" id="scale-field" hidden>
+            <span>Taille <output id="scale-out">100</output>&nbsp;%</span>
+            <input id="scale" type="range" min="50" max="250" step="1" value="100" />
+          </label>
+          <p id="scale-mm" class="hint" hidden></p>
+          <div id="icon-tools" hidden>
+            <button id="icon-hide" type="button">Masquer l’icône</button>
+            <p class="hint">L’import de l’image se fait dans la section Icônes, sur la ligne en surbrillance. L’image reste entière dans son cadre.</p>
+          </div>
+          <button id="selection-reset" type="button" hidden>Revenir à l’origine</button>
+        </section>
+
+        <section class="block" aria-labelledby="mesure-titre">
+          <h2 id="mesure-titre">Mesure réelle</h2>
+          <dl class="readout">
+            <div>
+              <dt>Largeur</dt>
+              <dd id="qr-width">—</dd>
+            </div>
+            <div>
+              <dt>Hauteur</dt>
+              <dd id="qr-height">—</dd>
+            </div>
+          </dl>
+          <p id="qr-status" class="status" role="status"></p>
+        </section>
+
+        <section class="block" aria-labelledby="image-titre">
+          <h2 id="image-titre">Image du QR</h2>
+          <label class="field">
+            <span>Fichier</span>
+            <input id="qr-file" type="file" accept="image/*" />
+          </label>
+          <label class="field">
+            <span>Ou une adresse</span>
+            <input id="qr-url" type="text" placeholder="/qr-iris-intendance.png" spellcheck="false" />
+          </label>
+          <button id="qr-clear" type="button">Retirer l’image</button>
+          <label class="field" id="radius-field">
+            <span>Rayon des coins <output id="radius-out">0</output>&nbsp;mm</span>
+            <input id="radius" type="range" min="0" max="12" step="0.1" value="0" />
+          </label>
+          <p class="hint">Le fichier choisi reste dans le navigateur. On peut aussi glisser une image directement sur le cadre. Le rayon arrondit le contour, et l’image suit les coins.</p>
+        </section>
+
+        <section class="block" aria-labelledby="proportions-titre">
+          <h2 id="proportions-titre">Proportions</h2>
+          <label class="field">
+            <span>Largeur demandée <output id="qr-w-out">25</output>&nbsp;%</span>
+            <input id="qr-w" type="range" min="25" max="46" step="0.1" value="25" />
+          </label>
+          <label class="field">
+            <span>Hauteur demandée <output id="qr-h-out">12</output>&nbsp;%</span>
+            <input id="qr-h" type="range" min="12" max="28" step="0.1" value="12" />
+          </label>
+          <p class="hint">
+            Le cadre prend la plus grande des deux demandes, en restant carré. À 25&nbsp;% et 12&nbsp;%, c’est la hauteur qui décide : 12&nbsp;% de 210&nbsp;mm font 25,2&nbsp;mm, soit 25,5&nbsp;% de la largeur.
+          </p>
+        </section>
+
+        <section class="block" aria-labelledby="look-titre">
+          <h2 id="look-titre">Fond et typographie</h2>
+          <label class="field">
+            <span>Finesse des textes <output id="weight-out">Normale</output></span>
+            <input id="weight" type="range" min="0" max="140" step="10" value="0" />
+          </label>
+          <div class="actions">
+            <button id="weight-normal" type="button">Normale</button>
+            <button id="weight-light" type="button">Légère</button>
+            <button id="weight-thin" type="button">Plus fine</button>
+          </div>
+          <label class="check">
+            <input id="halo-on" type="checkbox" />
+            Halo lumineux au centre
+          </label>
+          <label class="field">
+            <span>Intensité du halo <output id="halo-out">35</output></span>
+            <input id="halo" type="range" min="0" max="100" step="1" value="35" disabled />
+          </label>
+          <p class="hint">La finesse allège d’un coup tous les textes. Le halo reste discret sur le bleu nuit.</p>
+        </section>
+
+        <section class="block" aria-labelledby="banner-titre">
+          <h2 id="banner-titre">Bandeau</h2>
+          <label class="check">
+            <input id="band-shown" type="checkbox" checked />
+            Afficher le bandeau
+          </label>
+          <label class="field">
+            <span>Logo</span>
+            <input id="logo-file" type="file" accept="image/*" />
+          </label>
+          <label class="field">
+            <span>Ou une adresse</span>
+            <input id="logo-url" type="text" placeholder="/lab/iris-emblem.png" spellcheck="false" />
+          </label>
+          <button id="logo-reset" type="button">Logo d’origine</button>
+          <label class="field">
+            <span>Taille de IRIS <output id="brand-size-out">100</output>&nbsp;%</span>
+            <input id="brand-size" type="range" min="50" max="250" step="1" value="100" />
+          </label>
+          <label class="field">
+            <span>Taille du logo <output id="logo-size-out">100</output>&nbsp;%</span>
+            <input id="logo-size" type="range" min="50" max="250" step="1" value="100" />
+          </label>
+          <label class="field">
+            <span>Taille de l’intitulé <output id="tag-size-out">100</output>&nbsp;%</span>
+            <input id="tag-size" type="range" min="50" max="250" step="1" value="100" />
+          </label>
+          <label class="field">
+            <span>Écart <output id="mast-gap-out">1,7</output>&nbsp;mm</span>
+            <input id="mast-gap" type="range" min="0" max="8" step="0.1" value="1.7" />
+          </label>
+          <p class="hint">IRIS, le logo et l’intitulé se règlent séparément. Le logo reste entier, sans changement de couleurs.</p>
+          <label class="field">
+            <span>Image isolée</span>
+            <input id="banner-file" type="file" accept="image/*" />
+          </label>
+          <label class="field">
+            <span>Ou une adresse</span>
+            <input id="banner-url" type="text" placeholder="/bandeau.png" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span>Affichage</span>
+            <select id="banner-mode">
+              <option value="replace">Remplacer le bandeau</option>
+              <option value="overlay">Superposer au bandeau</option>
+            </select>
+          </label>
+          <label class="check">
+            <input id="banner-visible" type="checkbox" checked />
+            Afficher l’image
+          </label>
+          <button id="banner-clear" type="button">Retirer l’image</button>
+          <p class="hint">L’image tient en haut du DL, sans être étirée ni coupée.</p>
+        </section>
+
+        <section class="block" id="icon-lab" aria-labelledby="icons-titre">
+          <h2 id="icons-titre">Icônes</h2>
+          <p class="hint">Chaque ligne remplace une icône de section. L’image reste entière, et le QR code n’est pas modifié.</p>
+          <label class="field">
+            <span>Épaisseur des traits <output id="icon-stroke-out">Filet</output></span>
+            <input id="icon-stroke" type="range" min="0" max="8" step="1" value="0" />
+          </label>
+          <p class="hint">Le filet est le trait d’origine, le plus fin. Le curseur l’épaissit sans changer le dessin.</p>
+          <div class="icon-card" data-icon-row="icon-house">
+            <p>Entretien intérieur</p>
+            <label class="field">
+              <span>Image</span>
+              <input type="file" accept="image/*" data-icon-file="icon-house" />
+            </label>
+            <label class="field">
+              <span>Adresse</span>
+              <input type="text" data-icon-url="icon-house" placeholder="/icone-interieur.png" spellcheck="false" />
+            </label>
+            <div class="actions">
+              <button type="button" data-icon-hide="icon-house">Masquer</button>
+              <button type="button" data-icon-clear="icon-house">Retirer l’image</button>
+            </div>
+          </div>
+          <div class="icon-card" data-icon-row="icon-window">
+            <p>Extérieurs &amp; surfaces</p>
+            <label class="field">
+              <span>Image</span>
+              <input type="file" accept="image/*" data-icon-file="icon-window" />
+            </label>
+            <label class="field">
+              <span>Adresse</span>
+              <input type="text" data-icon-url="icon-window" placeholder="/icone-exterieurs.png" spellcheck="false" />
+            </label>
+            <div class="actions">
+              <button type="button" data-icon-hide="icon-window">Masquer</button>
+              <button type="button" data-icon-clear="icon-window">Retirer l’image</button>
+            </div>
+          </div>
+          <div class="icon-card" data-icon-row="icon-tree">
+            <p>Espace vert</p>
+            <label class="field">
+              <span>Image</span>
+              <input type="file" accept="image/*" data-icon-file="icon-tree" />
+            </label>
+            <label class="field">
+              <span>Adresse</span>
+              <input type="text" data-icon-url="icon-tree" placeholder="/icone-jardin.png" spellcheck="false" />
+            </label>
+            <div class="actions">
+              <button type="button" data-icon-hide="icon-tree">Masquer</button>
+              <button type="button" data-icon-clear="icon-tree">Retirer l’image</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="ecran-titre">
+          <h2 id="ecran-titre">Écran</h2>
+          <label class="field">
+            <span>Échelle d’affichage <output id="zoom-out">100</output>&nbsp;%</span>
+            <input id="zoom" type="range" min="35" max="100" step="1" value="100" />
+          </label>
+          <div class="actions">
+            <button id="zoom-fit" type="button">Ajuster à l’écran</button>
+            <button id="print" type="button">Imprimer</button>
+          </div>
+          <p class="hint">L’échelle ne change pas le DL. L’impression sort en 99 × 210 mm.</p>
+        </section>
+      </aside>
+
+      <main class="stage">
+        <div class="frame" id="frame">
+          <div class="scaler" id="scaler">
+            <FlyerVerso />
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      import { toPng } from "html-to-image";
+      const flyer = document.querySelector<HTMLElement>("[data-flyer]");
+      const slot = document.querySelector<HTMLElement>("[data-qr-slot]");
+      const frame = document.querySelector<HTMLElement>("#frame");
+      const scaler = document.querySelector<HTMLElement>("#scaler");
+      const widthInput = document.querySelector<HTMLInputElement>("#qr-w");
+      const heightInput = document.querySelector<HTMLInputElement>("#qr-h");
+      const widthOut = document.querySelector<HTMLOutputElement>("#qr-w-out");
+      const heightOut = document.querySelector<HTMLOutputElement>("#qr-h-out");
+      const widthRead = document.querySelector<HTMLElement>("#qr-width");
+      const heightRead = document.querySelector<HTMLElement>("#qr-height");
+      const status = document.querySelector<HTMLElement>("#qr-status");
+      const fileInput = document.querySelector<HTMLInputElement>("#qr-file");
+      const urlInput = document.querySelector<HTMLInputElement>("#qr-url");
+      const clearButton = document.querySelector<HTMLButtonElement>("#qr-clear");
+      const zoomInput = document.querySelector<HTMLInputElement>("#zoom");
+      const zoomOut = document.querySelector<HTMLOutputElement>("#zoom-out");
+      const fitButton = document.querySelector<HTMLButtonElement>("#zoom-fit");
+      const printButton = document.querySelector<HTMLButtonElement>("#print");
+      const stage = document.querySelector<HTMLElement>(".stage");
+      const selectionName = document.querySelector<HTMLElement>("#selection-name");
+      const textField = document.querySelector<HTMLElement>("#text-field");
+      const textEdit = document.querySelector<HTMLTextAreaElement>("#text-edit");
+      const textHint = document.querySelector<HTMLElement>("#text-hint");
+      const scaleField = document.querySelector<HTMLElement>("#scale-field");
+      const scaleInput = document.querySelector<HTMLInputElement>("#scale");
+      const scaleOut = document.querySelector<HTMLOutputElement>("#scale-out");
+      const scaleMm = document.querySelector<HTMLElement>("#scale-mm");
+      const radiusInput = document.querySelector<HTMLInputElement>("#radius");
+      const radiusOut = document.querySelector<HTMLOutputElement>("#radius-out");
+      const selectionReset = document.querySelector<HTMLButtonElement>("#selection-reset");
+      const saveButton = document.querySelector<HTMLButtonElement>("#save-lab");
+      const exportButton = document.querySelector<HTMLButtonElement>("#export-lab");
+      const saveStatus = document.querySelector<HTMLElement>("#save-status");
+      const brandSize = document.querySelector<HTMLInputElement>("#brand-size");
+      const brandSizeOut = document.querySelector<HTMLOutputElement>("#brand-size-out");
+      const logoSize = document.querySelector<HTMLInputElement>("#logo-size");
+      const logoSizeOut = document.querySelector<HTMLOutputElement>("#logo-size-out");
+      const tagSize = document.querySelector<HTMLInputElement>("#tag-size");
+      const tagSizeOut = document.querySelector<HTMLOutputElement>("#tag-size-out");
+      const gapInput = document.querySelector<HTMLInputElement>("#mast-gap");
+      const gapOut = document.querySelector<HTMLOutputElement>("#mast-gap-out");
+      const mastLine = flyer?.querySelector<HTMLElement>(".mast-line") ?? null;
+      const iconTools = document.querySelector<HTMLElement>("#icon-tools");
+      const iconHide = document.querySelector<HTMLButtonElement>("#icon-hide");
+      const iconLab = document.querySelector<HTMLElement>("#icon-lab");
+      const iconStroke = document.querySelector<HTMLInputElement>("#icon-stroke");
+      const iconStrokeOut = document.querySelector<HTMLOutputElement>("#icon-stroke-out");
+      const weightInput = document.querySelector<HTMLInputElement>("#weight");
+      const weightOut = document.querySelector<HTMLOutputElement>("#weight-out");
+      const weightNormal = document.querySelector<HTMLButtonElement>("#weight-normal");
+      const weightLight = document.querySelector<HTMLButtonElement>("#weight-light");
+      const weightThin = document.querySelector<HTMLButtonElement>("#weight-thin");
+      const haloOn = document.querySelector<HTMLInputElement>("#halo-on");
+      const haloInput = document.querySelector<HTMLInputElement>("#halo");
+      const haloOut = document.querySelector<HTMLOutputElement>("#halo-out");
+      const bannerFile = document.querySelector<HTMLInputElement>("#banner-file");
+      const bannerUrl = document.querySelector<HTMLInputElement>("#banner-url");
+      const bannerMode = document.querySelector<HTMLSelectElement>("#banner-mode");
+      const bannerVisible = document.querySelector<HTMLInputElement>("#banner-visible");
+      const bannerClear = document.querySelector<HTMLButtonElement>("#banner-clear");
+      const bandShown = document.querySelector<HTMLInputElement>("#band-shown");
+      const logoFile = document.querySelector<HTMLInputElement>("#logo-file");
+      const logoUrl = document.querySelector<HTMLInputElement>("#logo-url");
+      const logoReset = document.querySelector<HTMLButtonElement>("#logo-reset");
+      const mast = flyer?.querySelector<HTMLElement>("[data-mast]") ?? null;
+      const defaultLogo = "/lab/iris-emblem.png";
+
+      if (
+        !flyer ||
+        !slot ||
+        !frame ||
+        !scaler ||
+        !widthInput ||
+        !heightInput ||
+        !widthOut ||
+        !heightOut ||
+        !widthRead ||
+        !heightRead ||
+        !status ||
+        !fileInput ||
+        !urlInput ||
+        !clearButton ||
+        !zoomInput ||
+        !zoomOut ||
+        !fitButton ||
+        !printButton ||
+        !stage ||
+        !selectionName ||
+        !textField ||
+        !textEdit ||
+        !textHint ||
+        !scaleField ||
+        !scaleInput ||
+        !scaleOut ||
+        !scaleMm ||
+        !radiusInput ||
+        !radiusOut ||
+        !selectionReset ||
+        !saveButton ||
+        !exportButton ||
+        !saveStatus ||
+        !brandSize ||
+        !brandSizeOut ||
+        !logoSize ||
+        !logoSizeOut ||
+        !tagSize ||
+        !tagSizeOut ||
+        !gapInput ||
+        !gapOut ||
+        !mastLine ||
+        !iconTools ||
+        !iconHide ||
+        !iconLab ||
+        !iconStroke ||
+        !iconStrokeOut ||
+        !weightInput ||
+        !weightOut ||
+        !weightNormal ||
+        !weightLight ||
+        !weightThin ||
+        !haloOn ||
+        !haloInput ||
+        !haloOut ||
+        !bannerFile ||
+        !bannerUrl ||
+        !bannerMode ||
+        !bannerVisible ||
+        !bannerClear ||
+        !bandShown ||
+        !logoFile ||
+        !logoUrl ||
+        !logoReset ||
+        !mast
+      ) {
+        throw new Error("Lab flyer incomplet");
+      }
+
+      let picked: HTMLElement | null = null;
+      let writing = false;
+      const originalText = new Map<HTMLElement, string>();
+
+      const dlW = Number(flyer.dataset.dlW);
+      const dlH = Number(flyer.dataset.dlH);
+      const floorW = 25;
+      const floorH = 12;
+      let objectUrl = "";
+
+      const formatPct = (value: number) =>
+        value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const formatMm = (value: number) =>
+        value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+      function releaseObjectUrl() {
+        if (!objectUrl) return;
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = "";
+      }
+
+      function applyScale(percent: number) {
+        const scale = percent / 100;
+        zoomInput.value = String(Math.round(percent));
+        zoomOut.value = String(Math.round(percent));
+        scaler.style.transform = `scale(${scale})`;
+        frame.style.width = `${flyer.offsetWidth * scale}px`;
+        frame.style.height = `${flyer.offsetHeight * scale}px`;
+      }
+
+      function fitScale() {
+        const pad = 48;
+        const byWidth = ((stage.clientWidth - pad) / flyer.offsetWidth) * 100;
+        const byHeight = ((stage.clientHeight - pad) / flyer.offsetHeight) * 100;
+        return Math.max(35, Math.min(100, byWidth, byHeight));
+      }
+
+      function measure() {
+        const flyerBox = flyer.getBoundingClientRect();
+        const slotBox = slot.getBoundingClientRect();
+        const widthPct = (slotBox.width / flyerBox.width) * 100;
+        const heightPct = (slotBox.height / flyerBox.height) * 100;
+        const widthMm = (widthPct / 100) * dlW;
+        const heightMm = (heightPct / 100) * dlH;
+        const widthOk = widthPct >= floorW - 0.15;
+        const heightOk = heightPct >= floorH - 0.15;
+
+        widthRead.textContent = `${formatPct(widthPct)} % · ${formatMm(widthMm)} mm`;
+        heightRead.textContent = `${formatPct(heightPct)} % · ${formatMm(heightMm)} mm`;
+        status.classList.toggle("is-ok", widthOk && heightOk);
+        status.classList.toggle("is-short", !(widthOk && heightOk));
+        status.textContent =
+          widthOk && heightOk
+            ? "Les deux planchers sont tenus."
+            : "Le cadre est sous un plancher. Il doit couvrir 25 % de la largeur et 12 % de la hauteur.";
+      }
+
+      function syncProportions() {
+        const width = Math.max(floorW, Number(widthInput.value));
+        const height = Math.max(floorH, Number(heightInput.value));
+        widthInput.value = String(width);
+        heightInput.value = String(height);
+        widthOut.value = formatPct(width);
+        heightOut.value = formatPct(height);
+        flyer.style.setProperty("--qr-w", String(width));
+        flyer.style.setProperty("--qr-h", String(height));
+        measure();
+      }
+
+      function setImage(src: string) {
+        let image = slot.querySelector("img");
+        if (!image) {
+          image = document.createElement("img");
+          image.alt = "QR code";
+          slot.append(image);
+        }
+        image.src = src;
+      }
+
+      function clearImage() {
+        releaseObjectUrl();
+        slot.querySelector("img")?.remove();
+        fileInput.value = "";
+        urlInput.value = "";
+      }
+
+      widthInput.addEventListener("input", () => {
+        syncProportions();
+        void rememberQr();
+      });
+      heightInput.addEventListener("input", () => {
+        syncProportions();
+        void rememberQr();
+      });
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        releaseObjectUrl();
+        objectUrl = URL.createObjectURL(file);
+        urlInput.value = "";
+        setImage(objectUrl);
+        void rememberQr();
+      });
+
+      urlInput.addEventListener("change", () => {
+        const value = urlInput.value.trim();
+        if (!value) {
+          clearImage();
+          void rememberQr();
+          return;
+        }
+        releaseObjectUrl();
+        fileInput.value = "";
+        setImage(value);
+        void rememberQr();
+      });
+
+      clearButton.addEventListener("click", () => {
+        clearImage();
+        void rememberQr();
+      });
+
+      slot.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        slot.classList.add("is-dropping");
+      });
+      slot.addEventListener("dragleave", () => slot.classList.remove("is-dropping"));
+      slot.addEventListener("drop", (event) => {
+        event.preventDefault();
+        slot.classList.remove("is-dropping");
+        const file = event.dataTransfer?.files?.[0];
+        if (!file || !file.type.startsWith("image/")) return;
+        releaseObjectUrl();
+        objectUrl = URL.createObjectURL(file);
+        fileInput.value = "";
+        urlInput.value = "";
+        setImage(objectUrl);
+        void rememberQr();
+      });
+
+      function readScale(element: HTMLElement) {
+        const raw = element.style.getPropertyValue("--scale");
+        const value = Number(raw);
+        return Number.isFinite(value) && value > 0 ? value : 1;
+      }
+
+      function readBase(element: HTMLElement) {
+        const value = Number.parseFloat(getComputedStyle(element).getPropertyValue("--base"));
+        return Number.isFinite(value) ? value : 0;
+      }
+
+      function readRadius() {
+        const value = Number.parseFloat(flyer.style.getPropertyValue("--qr-radius"));
+        return Number.isFinite(value) ? value : 0;
+      }
+
+      function readText(element: HTMLElement) {
+        if (element.classList.contains("mast-tag-wrap")) {
+          return (element.querySelector(".mast-tag")?.textContent ?? "").replace(/\s+/g, " ").trim();
+        }
+
+        if (element.matches("h1")) {
+          const lines = [...element.children].filter((child) => child.tagName === "SPAN");
+          if (lines.length) return lines.map((line) => line.textContent ?? "").join("\n");
+        }
+
+        if ([...element.childNodes].some((node) => node.nodeName === "BR")) {
+          const lines: string[] = [];
+          let line = "";
+          for (const node of element.childNodes) {
+            if (node.nodeName === "BR") {
+              lines.push(line);
+              line = "";
+            } else {
+              line += node.textContent ?? "";
+            }
+          }
+          lines.push(line);
+          return lines.map((entry) => entry.replace(/\s+/g, " ").trim()).join("\n");
+        }
+
+        return (element.textContent ?? "").replace(/\s+/g, " ").trim();
+      }
+
+      function writeText(element: HTMLElement, value: string) {
+        if (element.matches("h1")) {
+          const lines = value.replace(/\r\n/g, "\n").split("\n");
+          element.replaceChildren(
+            ...lines.map((line) => {
+              const span = document.createElement("span");
+              span.textContent = line;
+              return span;
+            }),
+          );
+          return;
+        }
+
+        if (element.classList.contains("cta")) {
+          const lines = value.replace(/\r\n/g, "\n").split("\n");
+          element.replaceChildren();
+          lines.forEach((line, index) => {
+            if (index > 0) element.append(document.createElement("br"));
+            element.append(document.createTextNode(line));
+          });
+          return;
+        }
+
+        if (element.classList.contains("mast-tag-wrap")) {
+          const tag = element.querySelector(".mast-tag");
+          const text = value.replace(/^[•·]\s*/, "");
+          if (tag) tag.textContent = text;
+          else element.append(document.createTextNode(text));
+          return;
+        }
+
+        element.textContent = value;
+      }
+
+      function rememberLabel(element: HTMLElement, value: string) {
+        if (element.tagName !== "LI") return;
+        element.dataset.label = value.trim() || "Puce";
+        if (element === picked) selectionName.textContent = element.dataset.label;
+      }
+
+      for (const node of flyer.querySelectorAll<HTMLElement>('[data-tune="text"]')) {
+        originalText.set(node, readText(node));
+      }
+
+      const storageKey = "iris-flyer-lab";
+      let restoring = false;
+      const saveTimers = new Map<string, number>();
+
+      type Piece = { text?: string; scale: number; hidden?: boolean; src?: string };
+      type Look = { trim: number; halo: number; haloOn: boolean; iconStroke: number };
+      type Banner = {
+        src: string;
+        mode: "replace" | "overlay";
+        visible: boolean;
+        shown: boolean;
+        logo: string;
+        gap: number;
+      };
+      type Snapshot = {
+        pieces: Record<string, Piece>;
+        qr: { w: number; h: number; radius: number; src: string };
+        look: Look;
+        banner: Banner;
+      };
+
+      function emptySnapshot(): Snapshot {
+        return {
+          pieces: {},
+          qr: { w: floorW, h: floorH, radius: 0, src: "" },
+          look: { trim: 0, halo: 35, haloOn: false, iconStroke: 0 },
+          banner: { src: "", mode: "replace", visible: true, shown: true, logo: "", gap: 1.7 },
+        };
+      }
+
+      function readSnapshot(): Snapshot {
+        const base = emptySnapshot();
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw) as Partial<Snapshot>;
+          if (!parsed?.pieces || !parsed.qr) return base;
+          return {
+            pieces: parsed.pieces,
+            qr: { ...base.qr, ...parsed.qr },
+            look: { ...base.look, ...parsed.look },
+            banner: { ...base.banner, ...parsed.banner },
+          };
+        } catch {
+          return base;
+        }
+      }
+
+      function writeSnapshot(snapshot: Snapshot) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(snapshot));
+          saveStatus.textContent = "Dernier état enregistré dans ce navigateur.";
+        } catch {
+          saveStatus.textContent = "L’enregistrement n’a pas pu être conservé dans ce navigateur.";
+        }
+      }
+
+      function pieceFrom(element: HTMLElement): Piece {
+        const piece: Piece = { scale: readScale(element) };
+        if (element.dataset.tune === "text") piece.text = readText(element);
+        if (element.dataset.tune === "icon") {
+          piece.hidden = element.classList.contains("is-hidden");
+          piece.src = element.querySelector("img.icon-custom")?.getAttribute("src") ?? "";
+        }
+        return piece;
+      }
+
+      async function savePiece(id: string) {
+        if (restoring) return;
+        const element = flyer.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
+        if (!element || element.dataset.tune === "qr") return;
+        const snapshot = readSnapshot();
+        const piece = pieceFrom(element);
+        if (piece.src?.startsWith("blob:")) piece.src = await storedImage(piece.src);
+        snapshot.pieces[id] = piece;
+        writeSnapshot(snapshot);
+      }
+
+      function schedulePiece(id: string) {
+        if (restoring) return;
+        const pending = saveTimers.get(id);
+        if (pending) window.clearTimeout(pending);
+        saveStatus.textContent = "Enregistrement du dernier état…";
+        saveTimers.set(
+          id,
+          window.setTimeout(() => {
+            saveTimers.delete(id);
+            savePiece(id);
+          }, 280),
+        );
+      }
+
+      async function storedImage(src: string) {
+        if (!src.startsWith("blob:")) return src;
+        const response = await fetch(src);
+        const blob = await response.blob();
+        return await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      async function rememberQr() {
+        if (restoring) return;
+        const snapshot = readSnapshot();
+        const image = slot.querySelector("img");
+        snapshot.qr = {
+          w: Number(widthInput.value),
+          h: Number(heightInput.value),
+          radius: Number(radiusInput.value),
+          src: await storedImage(image?.getAttribute("src") ?? ""),
+        };
+        writeSnapshot(snapshot);
+      }
+
+      function iconById(id: string) {
+        return flyer.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
+      }
+
+      function refreshIconButtons() {
+        for (const button of iconLab.querySelectorAll<HTMLButtonElement>("[data-icon-hide]")) {
+          const id = button.dataset.iconHide;
+          const icon = id ? iconById(id) : null;
+          button.textContent = icon?.classList.contains("is-hidden") ? "Afficher" : "Masquer";
+        }
+        if (picked?.dataset.tune === "icon") {
+          iconHide.textContent = picked.classList.contains("is-hidden") ? "Afficher l’icône" : "Masquer l’icône";
+        }
+        for (const row of iconLab.querySelectorAll<HTMLElement>("[data-icon-row]")) {
+          row.classList.toggle("is-current", row.dataset.iconRow === picked?.dataset.id);
+        }
+      }
+
+      function setIconImage(id: string, src: string) {
+        const icon = iconById(id);
+        if (!icon || icon.dataset.tune !== "icon") return;
+        const image = icon.querySelector<HTMLImageElement>("img.icon-custom");
+        if (!src) {
+          image?.remove();
+          icon.classList.remove("has-image");
+          refreshIconButtons();
+          return;
+        }
+        const next = image ?? document.createElement("img");
+        next.className = "icon-custom";
+        next.alt = "";
+        next.src = src;
+        if (!image) icon.append(next);
+        icon.classList.add("has-image");
+        icon.classList.remove("is-hidden");
+        refreshIconButtons();
+        applyIconStroke(Number(iconStroke.value));
+      }
+
+      function setIconHidden(id: string, hidden: boolean) {
+        const icon = iconById(id);
+        if (!icon || icon.dataset.tune !== "icon") return;
+        icon.classList.toggle("is-hidden", hidden);
+        refreshIconButtons();
+      }
+
+      function weightLabel(trim: number) {
+        if (trim <= 0) return "Normale";
+        if (trim <= 70) return "Légère";
+        return "Plus fine";
+      }
+
+      function strokeLabel(level: number) {
+        if (level <= 0) return "Filet";
+        return String(level);
+      }
+
+      function applyIconStroke(level: number) {
+        const safe = Math.min(8, Math.max(0, Math.round(level)));
+        const morphology = flyer.querySelector<SVGFEMorphologyElement>("[data-icon-dilate]");
+        if (morphology) morphology.setAttribute("radius", String(safe * 0.28));
+        for (const image of flyer.querySelectorAll<HTMLImageElement>(".service-icon img")) {
+          image.style.filter = safe > 0 ? "url(#icon-thicken)" : "";
+        }
+        iconStroke.value = String(safe);
+        iconStrokeOut.value = strokeLabel(safe);
+      }
+
+      function applyLook(trim: number, haloLevel: number, enabled: boolean, stroke = Number(iconStroke.value)) {
+        flyer.style.setProperty("--weight-trim", String(trim));
+        flyer.style.setProperty("--halo", enabled ? String((haloLevel / 100) * 0.45) : "0");
+        weightInput.value = String(trim);
+        weightOut.value = weightLabel(trim);
+        haloOn.checked = enabled;
+        haloInput.disabled = !enabled;
+        haloInput.value = String(haloLevel);
+        haloOut.value = String(haloLevel);
+        applyIconStroke(stroke);
+      }
+
+      function currentLook(): Look {
+        return {
+          trim: Number(weightInput.value),
+          halo: Number(haloInput.value),
+          haloOn: haloOn.checked,
+          iconStroke: Number(iconStroke.value),
+        };
+      }
+
+      function rememberLook() {
+        if (restoring) return;
+        const snapshot = readSnapshot();
+        snapshot.look = currentLook();
+        writeSnapshot(snapshot);
+      }
+
+      function mastById(id: string) {
+        return flyer.querySelector<HTMLElement>(`[data-id="${id}"]`);
+      }
+
+      function readMastPercent(id: string) {
+        const element = mastById(id);
+        return Math.round((element ? readScale(element) : 1) * 100);
+      }
+
+      function syncMastControls() {
+        const brand = readMastPercent("mast-brand");
+        const logo = readMastPercent("mast-logo");
+        const tag = readMastPercent("mast-tag");
+        brandSize.value = String(brand);
+        brandSizeOut.value = String(brand);
+        logoSize.value = String(logo);
+        logoSizeOut.value = String(logo);
+        tagSize.value = String(tag);
+        tagSizeOut.value = String(tag);
+      }
+
+      function setMastScale(id: string, percent: number) {
+        const element = mastById(id);
+        if (!element) return;
+        element.style.setProperty("--scale", String(percent / 100));
+        if (picked === element) {
+          scaleInput.value = String(percent);
+          scaleOut.value = String(percent);
+          const base = readBase(element);
+          scaleMm.textContent = base ? `${formatMm(base * (percent / 100))} mm` : "";
+        }
+        syncMastControls();
+        if (!restoring) savePiece(id);
+      }
+
+      function applyBanner(banner: Banner) {
+        const image = mast.querySelector<HTMLImageElement>(".mast-image");
+        if (!image) return;
+        const show = banner.visible && banner.src !== "";
+        if (banner.src) image.src = banner.src;
+        else image.removeAttribute("src");
+        image.hidden = !show;
+        mast.classList.toggle("is-replace", show && banner.mode === "replace");
+        mast.classList.toggle("is-overlay", show && banner.mode === "overlay");
+        bannerMode.value = banner.mode;
+        bannerVisible.checked = banner.visible;
+        if (banner.src.startsWith("/") || banner.src.startsWith("http")) bannerUrl.value = banner.src;
+        mast.classList.toggle("is-off", banner.shown === false);
+        bandShown.checked = banner.shown !== false;
+        const logo = mast.querySelector<HTMLImageElement>(".mast-logo");
+        if (logo) {
+          const next = banner.logo || defaultLogo;
+          if (logo.getAttribute("src") !== next) logo.src = next;
+        }
+        if (banner.logo.startsWith("/") || banner.logo.startsWith("http")) logoUrl.value = banner.logo;
+        const gap = Number.isFinite(banner.gap) ? banner.gap : 1.7;
+        mastLine.style.setProperty("--mast-gap", String(gap));
+        gapInput.value = String(gap);
+        gapOut.value = formatMm(gap);
+        syncMastControls();
+      }
+
+      function currentBanner(): Banner {
+        const image = mast.querySelector<HTMLImageElement>(".mast-image");
+        const logo = mast.querySelector<HTMLImageElement>(".mast-logo");
+        const logoSrc = logo?.getAttribute("src") ?? "";
+        return {
+          src: image?.getAttribute("src") ?? "",
+          mode: bannerMode.value === "overlay" ? "overlay" : "replace",
+          visible: bannerVisible.checked,
+          shown: bandShown.checked,
+          logo: logoSrc === defaultLogo ? "" : logoSrc,
+          gap: Number(gapInput.value),
+        };
+      }
+
+      async function rememberBanner() {
+        if (restoring) return;
+        const snapshot = readSnapshot();
+        const banner = currentBanner();
+        if (banner.src.startsWith("blob:")) banner.src = await storedImage(banner.src);
+        if (banner.logo.startsWith("blob:")) banner.logo = await storedImage(banner.logo);
+        snapshot.banner = banner;
+        writeSnapshot(snapshot);
+      }
+
+      async function saveAll() {
+        for (const timer of saveTimers.values()) window.clearTimeout(timer);
+        saveTimers.clear();
+        const snapshot = emptySnapshot();
+        for (const element of flyer.querySelectorAll<HTMLElement>("[data-id]")) {
+          const id = element.dataset.id;
+          if (!id || element.dataset.tune === "qr") continue;
+          const piece = pieceFrom(element);
+          if (piece.src?.startsWith("blob:")) piece.src = await storedImage(piece.src);
+          snapshot.pieces[id] = piece;
+        }
+        const image = slot.querySelector("img");
+        snapshot.qr = {
+          w: Number(widthInput.value),
+          h: Number(heightInput.value),
+          radius: Number(radiusInput.value),
+          src: await storedImage(image?.getAttribute("src") ?? ""),
+        };
+        snapshot.look = currentLook();
+        const banner = currentBanner();
+        if (banner.src.startsWith("blob:")) banner.src = await storedImage(banner.src);
+        if (banner.logo.startsWith("blob:")) banner.logo = await storedImage(banner.logo);
+        snapshot.banner = banner;
+        writeSnapshot(snapshot);
+      }
+
+      function restore() {
+        const snapshot = readSnapshot();
+        const hasPieces = Object.keys(snapshot.pieces).length > 0;
+        const qr = snapshot.qr;
+        const qrChanged = qr.w !== floorW || qr.h !== floorH || qr.radius !== 0 || qr.src !== "";
+        const lookChanged = snapshot.look.trim !== 0 || snapshot.look.haloOn || snapshot.look.iconStroke !== 0;
+        const bannerChanged =
+          snapshot.banner.src !== "" ||
+          snapshot.banner.shown === false ||
+          snapshot.banner.logo !== "" ||
+          snapshot.banner.gap !== 1.7;
+        if (!hasPieces && !qrChanged && !lookChanged && !bannerChanged) return;
+        restoring = true;
+        const legacy = snapshot.pieces.mast;
+        if (legacy && !snapshot.pieces["mast-brand"]) {
+          const match = (legacy.text ?? "").trim().match(/^(\S+)\s*[•·]\s*(.*)$/);
+          if (match) {
+            snapshot.pieces["mast-brand"] = { scale: legacy.scale, text: match[1] };
+            snapshot.pieces["mast-tag"] = { scale: legacy.scale, text: match[2] };
+          }
+        }
+        for (const [id, piece] of Object.entries(snapshot.pieces)) {
+          const element = flyer.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
+          if (!element) continue;
+          if (piece.text !== undefined && element.dataset.tune === "text") {
+            writeText(element, piece.text);
+            rememberLabel(element, piece.text);
+          }
+          if (typeof piece.scale === "number" && piece.scale !== 1) {
+            element.style.setProperty("--scale", String(piece.scale));
+          }
+          if (element.dataset.tune === "icon") {
+            if (piece.src) setIconImage(id, piece.src);
+            setIconHidden(id, Boolean(piece.hidden));
+          }
+        }
+        widthInput.value = String(qr.w);
+        heightInput.value = String(qr.h);
+        radiusInput.value = String(qr.radius);
+        flyer.style.setProperty("--qr-radius", String(qr.radius));
+        radiusOut.value = formatMm(qr.radius);
+        syncProportions();
+        if (qr.src) setImage(qr.src);
+        applyLook(snapshot.look.trim, snapshot.look.halo, snapshot.look.haloOn, snapshot.look.iconStroke);
+        applyBanner(snapshot.banner);
+        restoring = false;
+        refreshIconButtons();
+        saveStatus.textContent = "Dernier état enregistré dans ce navigateur.";
+      }
+
+      function showSelection() {
+        if (!picked) {
+          selectionName.textContent = "Aucun élément. Cliquez directement sur le flyer.";
+          textField.hidden = true;
+          textHint.hidden = true;
+          scaleField.hidden = true;
+          scaleMm.hidden = true;
+          iconTools.hidden = true;
+          selectionReset.hidden = true;
+          refreshIconButtons();
+          return;
+        }
+
+        const kind = picked.dataset.tune;
+        selectionName.textContent = picked.dataset.label ?? "Élément";
+        const isText = kind === "text";
+        const isSize = isText || kind === "icon" || kind === "logo";
+        textField.hidden = !isText;
+        textHint.hidden = !isText;
+        scaleField.hidden = !isSize;
+        scaleMm.hidden = !isSize;
+        iconTools.hidden = kind !== "icon";
+        selectionReset.hidden = false;
+        refreshIconButtons();
+
+        if (isText) {
+          const next = readText(picked);
+          if (textEdit.value !== next) textEdit.value = next;
+        }
+
+        if (isSize) {
+          const scale = readScale(picked);
+          const percent = Math.round(scale * 100);
+          scaleInput.value = String(percent);
+          scaleOut.value = String(percent);
+          const base = readBase(picked);
+          scaleMm.textContent = base ? `${formatMm(base * scale)} mm` : "";
+        }
+
+        if (kind === "qr") {
+          const radius = readRadius();
+          radiusInput.value = String(radius);
+          radiusOut.value = formatMm(radius);
+        }
+      }
+
+      function setEditable(element: HTMLElement | null) {
+        for (const node of flyer.querySelectorAll<HTMLElement>("[contenteditable]")) {
+          node.removeAttribute("contenteditable");
+        }
+        if (element?.dataset.tune === "text") element.contentEditable = "true";
+      }
+
+      function pick(element: HTMLElement) {
+        if (picked === element) return;
+        picked?.classList.remove("is-picked");
+        picked = element;
+        picked.classList.add("is-picked");
+        setEditable(picked);
+        showSelection();
+      }
+
+      function clearPick() {
+        picked?.classList.remove("is-picked");
+        setEditable(null);
+        picked = null;
+        showSelection();
+      }
+
+      flyer.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const element = target.closest<HTMLElement>("[data-tune]");
+        if (!element || !flyer.contains(element)) {
+          clearPick();
+          return;
+        }
+        pick(element);
+      });
+
+      textEdit.addEventListener("input", () => {
+        if (writing || !picked || picked.dataset.tune !== "text") return;
+        writing = true;
+        writeText(picked, textEdit.value);
+        rememberLabel(picked, textEdit.value);
+        writing = false;
+        if (picked.dataset.id) schedulePiece(picked.dataset.id);
+      });
+
+      flyer.addEventListener("input", (event) => {
+        if (writing || !picked || event.target !== picked || picked.dataset.tune !== "text") return;
+        const next = readText(picked);
+        if (textEdit.value !== next) textEdit.value = next;
+        rememberLabel(picked, next);
+        if (picked.dataset.id) schedulePiece(picked.dataset.id);
+      });
+
+      flyer.addEventListener("focusout", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement) || target.dataset.tune !== "text") return;
+        if (target.contains(event.relatedTarget as Node | null)) return;
+        writing = true;
+        writeText(target, readText(target));
+        if (target === picked) textEdit.value = readText(target);
+        writing = false;
+        if (target.dataset.id) savePiece(target.dataset.id);
+      });
+
+      flyer.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || !picked || picked.dataset.tune !== "text") return;
+        if (!(event.target instanceof Node) || !picked.contains(event.target)) return;
+        const multiline = picked.matches("h1") || picked.classList.contains("cta");
+        if (!multiline) event.preventDefault();
+      });
+
+      scaleInput.addEventListener("input", () => {
+        if (!picked || (picked.dataset.tune !== "text" && picked.dataset.tune !== "icon" && picked.dataset.tune !== "logo")) return;
+        const percent = Number(scaleInput.value);
+        scaleOut.value = String(percent);
+        picked.style.setProperty("--scale", String(percent / 100));
+        const base = readBase(picked);
+        scaleMm.textContent = base ? `${formatMm(base * (percent / 100))} mm` : "";
+        syncMastControls();
+        if (picked.dataset.id) savePiece(picked.dataset.id);
+      });
+
+      radiusInput.addEventListener("input", () => {
+        const radius = Math.max(0, Number(radiusInput.value));
+        radiusOut.value = formatMm(radius);
+        flyer.style.setProperty("--qr-radius", String(radius));
+        void rememberQr();
+      });
+
+      selectionReset.addEventListener("click", () => {
+        if (!picked) return;
+        if (picked.dataset.tune === "qr") {
+          flyer.style.setProperty("--qr-radius", "0");
+        } else {
+          picked.style.removeProperty("--scale");
+          const initial = originalText.get(picked);
+          if (initial !== undefined) {
+            writing = true;
+            writeText(picked, initial);
+            rememberLabel(picked, initial);
+            writing = false;
+          }
+        }
+        showSelection();
+        if (picked.dataset.tune === "qr") void rememberQr();
+        else if (picked.dataset.id) savePiece(picked.dataset.id);
+      });
+
+      zoomInput.addEventListener("input", () => applyScale(Number(zoomInput.value)));
+      fitButton.addEventListener("click", () => applyScale(fitScale()));
+      printButton.addEventListener("click", () => window.print());
+      window.addEventListener("resize", () => {
+        applyScale(fitScale());
+        measure();
+      });
+
+      const observer = new ResizeObserver(() => measure());
+      observer.observe(flyer);
+      observer.observe(slot);
+
+      iconHide.addEventListener("click", () => {
+        if (!picked || picked.dataset.tune !== "icon" || !picked.dataset.id) return;
+        setIconHidden(picked.dataset.id, !picked.classList.contains("is-hidden"));
+        void savePiece(picked.dataset.id);
+      });
+
+      iconLab.addEventListener("change", (event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement)) return;
+        const fileId = input.dataset.iconFile;
+        if (fileId) {
+          const file = input.files?.[0];
+          if (!file) return;
+          setIconImage(fileId, URL.createObjectURL(file));
+          void savePiece(fileId);
+          return;
+        }
+        const urlId = input.dataset.iconUrl;
+        if (!urlId) return;
+        setIconImage(urlId, input.value.trim());
+        void savePiece(urlId);
+      });
+
+      iconLab.addEventListener("click", (event) => {
+        const button = event.target instanceof Element ? event.target.closest("button") : null;
+        if (!(button instanceof HTMLButtonElement)) return;
+        const hideId = button.dataset.iconHide;
+        if (hideId) {
+          const icon = iconById(hideId);
+          setIconHidden(hideId, !icon?.classList.contains("is-hidden"));
+          void savePiece(hideId);
+          return;
+        }
+        const clearId = button.dataset.iconClear;
+        if (!clearId) return;
+        setIconImage(clearId, "");
+        const field = iconLab.querySelector<HTMLInputElement>(`[data-icon-url="${clearId}"]`);
+        if (field) field.value = "";
+        const file = iconLab.querySelector<HTMLInputElement>(`[data-icon-file="${clearId}"]`);
+        if (file) file.value = "";
+        void savePiece(clearId);
+      });
+
+      function setWeight(trim: number) {
+        weightInput.value = String(trim);
+        applyLook(trim, Number(haloInput.value), haloOn.checked);
+        rememberLook();
+      }
+
+      weightInput.addEventListener("input", () => setWeight(Number(weightInput.value)));
+      weightNormal.addEventListener("click", () => setWeight(0));
+      weightLight.addEventListener("click", () => setWeight(60));
+      weightThin.addEventListener("click", () => setWeight(110));
+      haloOn.addEventListener("change", () => {
+        applyLook(Number(weightInput.value), Number(haloInput.value), haloOn.checked);
+        rememberLook();
+      });
+      haloInput.addEventListener("input", () => {
+        applyLook(Number(weightInput.value), Number(haloInput.value), haloOn.checked);
+        rememberLook();
+      });
+      iconStroke.addEventListener("input", () => {
+        applyIconStroke(Number(iconStroke.value));
+        rememberLook();
+      });
+
+      bannerFile.addEventListener("change", () => {
+        const file = bannerFile.files?.[0];
+        if (!file) return;
+        bannerUrl.value = "";
+        applyBanner({ ...currentBanner(), src: URL.createObjectURL(file), visible: true });
+        void rememberBanner();
+      });
+      bannerUrl.addEventListener("change", () => {
+        applyBanner({ ...currentBanner(), src: bannerUrl.value.trim(), visible: bannerVisible.checked });
+        void rememberBanner();
+      });
+      bannerMode.addEventListener("change", () => {
+        applyBanner(currentBanner());
+        void rememberBanner();
+      });
+      bannerVisible.addEventListener("change", () => {
+        applyBanner(currentBanner());
+        void rememberBanner();
+      });
+      bannerClear.addEventListener("click", () => {
+        bannerFile.value = "";
+        bannerUrl.value = "";
+        applyBanner({ ...currentBanner(), src: "", visible: bannerVisible.checked });
+        void rememberBanner();
+      });
+
+      bandShown.addEventListener("change", () => {
+        applyBanner({ ...currentBanner(), shown: bandShown.checked });
+        void rememberBanner();
+      });
+
+      logoFile.addEventListener("change", () => {
+        const file = logoFile.files?.[0];
+        if (!file) return;
+        logoUrl.value = "";
+        const logo = mast.querySelector<HTMLImageElement>(".mast-logo");
+        if (logo) logo.src = URL.createObjectURL(file);
+        void rememberBanner();
+      });
+
+      logoUrl.addEventListener("change", () => {
+        const logo = mast.querySelector<HTMLImageElement>(".mast-logo");
+        const next = logoUrl.value.trim();
+        if (logo && next) logo.src = next;
+        void rememberBanner();
+      });
+
+      brandSize.addEventListener("input", () => setMastScale("mast-brand", Number(brandSize.value)));
+      logoSize.addEventListener("input", () => setMastScale("mast-logo", Number(logoSize.value)));
+      tagSize.addEventListener("input", () => setMastScale("mast-tag", Number(tagSize.value)));
+      gapInput.addEventListener("input", () => {
+        mastLine.style.setProperty("--mast-gap", gapInput.value);
+        gapOut.value = formatMm(Number(gapInput.value));
+        void rememberBanner();
+      });
+
+      async function exportImage() {
+        saveStatus.textContent = "Enregistrement, puis export…";
+        await saveAll();
+        const wasPicked = picked?.classList.contains("is-picked") ?? false;
+        picked?.classList.remove("is-picked");
+        try {
+          const width = Math.round((99 / 25.4) * 300);
+          const height = Math.round((210 / 25.4) * 300);
+          const captured = await toPng(flyer, {
+            pixelRatio: 3,
+            width: flyer.offsetWidth,
+            height: flyer.offsetHeight,
+            filter: (node) => !(node instanceof HTMLImageElement && !node.getAttribute("src")),
+          });
+          const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const next = new Image();
+            next.onload = () => resolve(next);
+            next.onerror = () => reject(new Error("image"));
+            next.src = captured;
+          });
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("canvas");
+          context.drawImage(image, 0, 0, width, height);
+          const link = document.createElement("a");
+          link.href = canvas.toDataURL("image/png");
+          link.download = "iris-flyer-verso-dl.png";
+          link.click();
+          saveStatus.textContent = "Image enregistrée, aux proportions du DL (99 × 210 mm).";
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          saveStatus.textContent = `L’export de l’image n’a pas abouti. ${detail}`;
+        } finally {
+          if (wasPicked) picked?.classList.add("is-picked");
+        }
+      }
+
+      exportButton.addEventListener("click", () => {
+        void exportImage();
+      });
+
+      logoReset.addEventListener("click", () => {
+        logoFile.value = "";
+        logoUrl.value = "";
+        const logo = mast.querySelector<HTMLImageElement>(".mast-logo");
+        if (logo) logo.src = defaultLogo;
+        void rememberBanner();
+      });
+
+      saveButton.addEventListener("click", () => {
+        void saveAll();
+      });
+
+      syncProportions();
+      applyScale(fitScale());
+      measure();
+      restore();
+      showSelection();
+    </script>
+  </body>
+</html>
+
+<style>
+  :global(body) {
+    margin: 0;
+    background: #e7dfd8;
+    color: #1a2838;
+    font-family: "Outfit Variable", "Segoe UI", sans-serif;
+  }
+
+  .lab {
+    display: grid;
+    grid-template-columns: 21rem minmax(0, 1fr);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .panel {
+    padding: 1.4rem 1.25rem 2rem;
+    overflow: auto;
+    background: #f7f3ee;
+    border-right: 1px solid rgb(26 40 56 / 0.08);
+  }
+
+  .kicker {
+    margin: 0;
+    color: #6e5226;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .panel h1 {
+    margin: 0.35rem 0 0;
+    font-family: "Fraunces Variable", Palatino, serif;
+    font-size: 1.7rem;
+    font-weight: 520;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .intro,
+  .hint {
+    color: rgb(26 40 56 / 0.78);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .intro {
+    margin: 0.8rem 0 0;
+  }
+
+  .save-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.8rem;
+    margin-top: 0.9rem;
+  }
+
+  .save-row .hint {
+    margin: 0;
+    flex: 1;
+    min-width: 10rem;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.35rem 0 0.75rem;
+    font-size: 0.86rem;
+  }
+
+  select {
+    width: 100%;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid rgb(26 40 56 / 0.18);
+    background: #fff;
+    font: inherit;
+  }
+
+  .icon-card {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgb(26 40 56 / 0.08);
+  }
+
+  .icon-card p {
+    margin: 0 0 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 650;
+  }
+
+  .icon-card.is-current {
+    background: rgb(210 192 160 / 0.28);
+    margin-inline: -0.45rem;
+    padding: 0.75rem 0.45rem 0.2rem;
+  }
+
+  #icon-tools {
+    margin-bottom: 0.75rem;
+  }
+
+  .block {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(26 40 56 / 0.1);
+  }
+
+  .block h2 {
+    margin: 0 0 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .readout {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0;
+  }
+
+  .readout div {
+    padding: 0.65rem 0.75rem;
+    background: #fff;
+    border: 1px solid rgb(26 40 56 / 0.08);
+  }
+
+  .readout dt {
+    color: rgb(26 40 56 / 0.62);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .readout dd {
+    margin: 0.15rem 0 0;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.05rem;
+    font-weight: 620;
+  }
+
+  .status {
+    margin: 0.7rem 0 0;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .status.is-ok {
+    color: #1d6446;
+  }
+
+  .status.is-short {
+    color: #8a3d2a;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.86rem;
+  }
+
+  .field[hidden],
+  .hint[hidden],
+  button[hidden] {
+    display: none;
+  }
+
+  .field span {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: #162437;
+  }
+
+  input[type="text"],
+  input[type="file"] {
+    width: 100%;
+    font: inherit;
+  }
+
+  input[type="text"],
+  textarea {
+    padding: 0.45rem 0.55rem;
+    border: 1px solid rgb(26 40 56 / 0.18);
+    background: #fff;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 5.5rem;
+    resize: vertical;
+    font: inherit;
+    line-height: 1.4;
+  }
+
+  button {
+    font: inherit;
+    font-size: 0.86rem;
+    padding: 0.45rem 0.7rem;
+    color: #f6eee3;
+    background: #162437;
+    border: 0;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #24344a;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .hint {
+    margin: 0.35rem 0 0;
+  }
+
+  .selection-name {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 620;
+    line-height: 1.35;
+  }
+
+  :global([data-flyer]) {
+    user-select: none;
+  }
+
+  :global([data-flyer] [data-tune]) {
+    cursor: pointer;
+  }
+
+  :global([data-flyer] [contenteditable="true"]) {
+    user-select: text;
+    cursor: text;
+  }
+
+  :global([data-flyer] [data-tune]:hover) {
+    box-shadow: inset 0 0 0 0.4mm rgb(210 192 160 / 0.95);
+  }
+
+  :global([data-flyer] [data-tune].is-picked) {
+    box-shadow: inset 0 0 0 0.55mm #e2c27a;
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    height: 100%;
+    padding: 1.5rem;
+    overflow: auto;
+  }
+
+  .frame {
+    position: relative;
+  }
+
+  .scaler {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
+    filter: drop-shadow(0 18px 28px rgb(48 32 20 / 0.18));
+  }
+
+  :global([data-qr-slot].is-dropping) {
+    outline-color: #d2c0a0;
+    background: rgb(246 238 227 / 0.08);
+  }
+
+  @page {
+    size: 99mm 210mm;
+    margin: 0;
+  }
+
+  @media print {
+    .panel {
+      display: none;
+    }
+
+    .lab,
+    .stage {
+      display: block;
+      min-height: 0;
+      padding: 0;
+      background: none;
+    }
+
+    .frame {
+      width: auto !important;
+      height: auto !important;
+    }
+
+    .scaler {
+      position: static;
+      transform: none !important;
+      filter: none;
+    }
+
+    :global([data-tune].is-picked),
+    :global([data-flyer] [data-tune]:hover) {
+      box-shadow: none !important;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .lab {
+      grid-template-columns: 1fr;
+      height: auto;
+      overflow: visible;
+    }
+
+    .stage {
+      height: 80vh;
+    }
+  }
+</style>

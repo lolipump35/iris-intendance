@@ -1,3 +1,4 @@
+import stored from "../data/arrival-video.json";
 import type { VideoItem } from "../types/media";
 
 /**
@@ -25,3 +26,16 @@ export const videos: VideoItem[] = [
     source: { provider: "vimeo", id: "" },
   },
 ];
+
+/**
+ * Vidéo publique en tête de la page d'accueil.
+ * `playbackId` et `poster` viennent de `src/data/arrival-video.json`.
+ * L'administrateur les modifie depuis le mode édition. Aucun jeton Mux n'est requis.
+ */
+export const arrivalVideo = {
+  playbackId: stored.playbackId,
+  poster: stored.poster,
+  title: "La résidence tenue en votre absence",
+  caption: "Ce que couvre un passage, et comment la fourchette se lit selon la surface.",
+  posterTime: undefined as number | undefined,
+};

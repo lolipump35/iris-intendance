@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import "@fontsource-variable/fraunces/soft-italic.css";
 import "@fontsource-variable/fraunces/soft.css";
 import "@fontsource-variable/outfit/wght.css";
@@ -25,7 +26,7 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#f3eee6" />
+    <meta name="theme-color" content="#FAF5EF" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -33,6 +34,7 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
     <meta property="og:locale" content="fr_FR" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="generator" content={Astro.generator} />
+    <ClientRouter fallback="swap" />
   </head>
   <body>
     <a
@@ -44,5 +46,67 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
     <Header />
     <slot />
     <Footer />
+    <script>
+      function paintImage(slot: HTMLElement) {
+        const frame = slot.querySelector<HTMLElement>("[data-image-frame]");
+        if (!frame) return;
+        const src = slot.dataset.src || "";
+        let image = frame.querySelector("img");
+        if (!src) {
+          image?.remove();
+          return;
+        }
+        frame.querySelector("[data-image-placeholder]")?.remove();
+        if (!image) {
+          image = document.createElement("img");
+          image.className = "h-full w-full object-cover";
+          frame.prepend(image);
+        }
+        image.alt = slot.dataset.alt || "";
+        image.src = src;
+        const position = `${slot.dataset.x || "50"}% ${slot.dataset.y || "50"}%`;
+        image.style.objectPosition = position;
+        image.style.transform = `scale(${slot.dataset.scale || "1"})`;
+        image.style.transformOrigin = position;
+      }
+
+      async function mountMediaEditor() {
+        try {
+          const images = await fetch("/api/media/images");
+          if (images.ok) {
+            const body = (await images.json()) as { images?: Record<string, { src: string; alt: string; x: number; y: number; scale: number }> };
+            document.querySelectorAll<HTMLElement>("[data-media='image']").forEach((slot) => {
+              const image = body.images?.[slot.dataset.imageId || ""];
+              if (!image) return;
+              slot.dataset.src = image.src;
+              slot.dataset.alt = image.alt;
+              slot.dataset.x = String(image.x);
+              slot.dataset.y = String(image.y);
+              slot.dataset.scale = String(image.scale);
+              paintImage(slot);
+            });
+          }
+          const session = await fetch("/api/auth/session", { credentials: "same-origin" });
+          const access = (await session.json().catch(() => ({}))) as { role?: string | null };
+          if (access.role !== "admin") return;
+          if (globalThis.__irisMediaEditor) {
+            globalThis.__irisMediaEditor();
+            return;
+          }
+          const editor = await fetch("/api/admin/media-editor", { credentials: "same-origin" });
+          if (!editor.ok) return;
+          const script = document.createElement("script");
+          script.textContent = await editor.text();
+          document.body.append(script);
+        } catch {
+          /* Le média déjà affiché reste en place. */
+        }
+      }
+
+      void mountMediaEditor();
+      document.addEventListener("astro:page-load", () => {
+        void mountMediaEditor();
+      });
+    </script>
   </body>
 </html>

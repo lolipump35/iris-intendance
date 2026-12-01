@@ -3,44 +3,28 @@ import { serviceFamilies } from "../../config/services";
 import Container from "../ui/Container.astro";
 import Disclaimer from "../ui/Disclaimer.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
+import ServiceCard from "./ServiceCard.astro";
 ---
 
-<section id="prestations" class="scroll-mt-24 py-16 sm:py-20" aria-labelledby="prestations-titre">
+<section id="prestations" class="scroll-mt-20 pt-6 pb-14 sm:pt-8 sm:pb-16" aria-labelledby="prestations-titre">
   <Container>
     <SectionHeading
       id="prestations-titre"
       eyebrow="Prestations"
       title="Ce que Iris prend en charge"
-      lede="Cinq familles de gestes, avec un repère de prix pour se situer. Le montant retenu est celui du devis, après regard sur le logement."
+      lede="Chaque carte ouvre la page de la prestation, avec sa fourchette selon la surface. Le montant retenu est celui du devis."
     />
-    <div class="mt-6 max-w-3xl">
-      <Disclaimer compact />
-    </div>
-    <ul class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-6">
+    <ul class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-6">
       {
         serviceFamilies.map((service, index) => (
-          <li
-            class:list={[
-              "flex flex-col rounded-[1.5rem] bg-paper p-5 ring-1 ring-ink/10",
-              index < 2 ? "xl:col-span-3" : "xl:col-span-2",
-            ]}
-          >
-            <h3 class="font-serif text-2xl">{service.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-ink/75">{service.summary}</p>
-            <ul class="mt-4 flex flex-wrap gap-2">
-              {service.includes.map((item) => (
-                <li class="rounded-full bg-linen px-3 py-1 text-xs text-ink/80">{item}</li>
-              ))}
-            </ul>
-            <div class="mt-6 border-t border-ink/10 pt-4">
-              <p class="text-xs font-medium tracking-[0.14em] text-brass uppercase">{service.price.label}</p>
-              <p class="mt-1 font-serif text-3xl tracking-tight">{service.price.range}</p>
-              <p class="text-sm text-ink/70">{service.price.unit}</p>
-              <p class="mt-2 text-sm leading-relaxed text-ink/60">{service.price.note}</p>
-            </div>
+          <li class:list={[index < 2 ? "xl:col-span-3" : "xl:col-span-2"]}>
+            <ServiceCard service={service} />
           </li>
         ))
       }
     </ul>
+    <div class="mt-6 max-w-3xl">
+      <Disclaimer quiet />
+    </div>
   </Container>
 </section>

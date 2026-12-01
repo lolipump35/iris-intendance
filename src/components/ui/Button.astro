@@ -1,15 +1,17 @@
 ---
 interface Props {
   href: string;
-  variant?: "primary" | "secondary" | "light";
+  variant?: "primary" | "secondary" | "light" | "emphasis";
   class?: string;
 }
 const { href, variant = "primary", class: className = "" } = Astro.props;
 
 const variants = {
-  primary: "bg-iris-deep text-paper hover:bg-iris",
-  secondary: "bg-paper text-ink ring-1 ring-ink/15 hover:bg-white",
-  light: "bg-paper text-iris-deep hover:bg-petal",
+  primary: "bg-iris text-white hover:bg-iris-deep",
+  secondary: "bg-paper text-ink ring-1 ring-line hover:bg-sand",
+  light: "bg-paper text-iris hover:bg-sand",
+  emphasis:
+    "bg-brass px-6 py-3 text-iris-deep shadow-[0_12px_28px_-16px_rgb(176_141_87_/_0.9)] hover:bg-brass-light active:bg-brass-deep active:text-white",
 };
 ---
 

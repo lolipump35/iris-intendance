@@ -6,7 +6,7 @@ import IrisMark from "../ui/IrisMark.astro";
 
 const checks = [
   "Aération et contrôle visuel",
-  "Intérieur et linge",
+  "Entretien des surfaces",
   "Vitres et terrasse",
   "Espaces verts",
 ];
@@ -23,13 +23,13 @@ const checks = [
           Votre résidence, tenue avec soin.
           <span class="mt-2 block text-iris italic">Même lorsque vous êtes ailleurs.</span>
         </h1>
-        <p class="mt-6 max-w-xl text-base leading-relaxed text-ink/75 sm:text-lg">
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-mute sm:text-lg">
           Iris s'occupe des intérieurs, des vitres, des terrasses et des jardins, et des gestes
           d'ouverture ou de fermeture. Un seul interlocuteur, des passages clairs, une maison prête
           à vous accueillir.
         </p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button href="/estimation">Demander une estimation</Button>
+          <Button href="/devis" variant="emphasis">Demander un devis</Button>
           <Button href="#prestations" variant="secondary">Découvrir les prestations</Button>
         </div>
       </div>
@@ -38,10 +38,10 @@ const checks = [
         <div class="pointer-events-none absolute -top-10 -right-6 opacity-30" aria-hidden="true">
           <IrisMark class="size-36" />
         </div>
-        <div class="relative rounded-[1.75rem] bg-paper p-6 shadow-[0_30px_60px_-36px_rgb(36_27_74_/_0.65)] ring-1 ring-ink/10">
+        <div class="relative rounded-[1.75rem] bg-paper p-6 shadow-[0_30px_60px_-36px_rgb(36_27_74_/_0.65)] ring-1 ring-line">
           <p class="text-xs font-medium tracking-[0.14em] text-leaf uppercase">Illustration</p>
           <p class="mt-2 font-serif text-2xl">Suivi d'une résidence</p>
-          <p class="mt-1 text-sm text-ink/65">Hors saison, entre deux séjours</p>
+          <p class="mt-1 text-sm text-mute">Hors saison, entre deux séjours</p>
           <ul class="mt-6 space-y-3">
             {
               checks.map((item) => (
@@ -56,7 +56,7 @@ const checks = [
               ))
             }
           </ul>
-          <p class="mt-6 border-t border-ink/10 pt-4 text-sm text-ink/70">
+          <p class="mt-6 border-t border-line pt-4 text-sm text-mute">
             Un compte-rendu court part au propriétaire après le passage.
           </p>
         </div>
@@ -68,17 +68,17 @@ const checks = [
     </div>
 
     <ol class="mt-8 grid gap-4 sm:grid-cols-3">
-      <li class="rounded-2xl bg-paper/70 px-4 py-4 ring-1 ring-ink/10">
+      <li class="rounded-2xl bg-paper/70 px-4 py-4 ring-1 ring-line">
         <p class="font-serif text-lg">1. Le lieu</p>
-        <p class="mt-1 text-sm leading-relaxed text-ink/70">Type de bien, accès, et ce qui doit être fait.</p>
+        <p class="mt-1 text-sm leading-relaxed text-mute">Type de bien, accès, et ce qui doit être fait.</p>
       </li>
-      <li class="rounded-2xl bg-paper/70 px-4 py-4 ring-1 ring-ink/10">
-        <p class="font-serif text-lg">2. L'estimation</p>
-        <p class="mt-1 text-sm leading-relaxed text-ink/70">Une fourchette indicative, affichée comme telle.</p>
+      <li class="rounded-2xl bg-paper/70 px-4 py-4 ring-1 ring-line">
+        <p class="font-serif text-lg">2. La prestation</p>
+        <p class="mt-1 text-sm leading-relaxed text-mute">La fourchette de la prestation, selon la surface.</p>
       </li>
-      <li class="rounded-2xl bg-paper/70 px-4 py-4 ring-1 ring-ink/10">
+      <li class="rounded-2xl bg-paper/70 px-4 py-4 ring-1 ring-line">
         <p class="font-serif text-lg">3. Le devis</p>
-        <p class="mt-1 text-sm leading-relaxed text-ink/70">Le détail confirmé avant toute intervention.</p>
+        <p class="mt-1 text-sm leading-relaxed text-mute">Le détail confirmé avant toute intervention.</p>
       </li>
     </ol>
   </Container>

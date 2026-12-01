@@ -10,10 +10,9 @@ export interface SocialLink {
 }
 
 export const socialLinks: SocialLink[] = [
-  { id: "instagram", label: "Instagram", href: "https://instagram.com/" },
-  { id: "facebook", label: "Facebook", href: "https://facebook.com/" },
-  { id: "linkedin", label: "LinkedIn", href: "https://linkedin.com/" },
-  { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/" },
+  { id: "instagram", label: "Instagram", href: "https://www.instagram.com/" },
+  { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/" },
+  { id: "google", label: "Fiche Google", href: "https://www.google.com/maps" },
 ];
 
 export function visibleSocialLinks(links: SocialLink[] = socialLinks): SocialLink[] {

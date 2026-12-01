@@ -3,16 +3,21 @@
 @theme {
   --font-sans: "Outfit Variable", "Segoe UI", sans-serif;
   --font-serif: "Fraunces Variable", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
-  --color-linen: #f3eee6;
-  --color-paper: #fffdf8;
-  --color-ink: #1c1730;
-  --color-iris: #3f3178;
-  --color-iris-deep: #241b4a;
-  --color-petal: #e6def6;
-  --color-mist: #d5cbe8;
-  --color-leaf: #1d6446;
-  --color-brass: #6e5226;
-  --color-sand: #e7dccb;
+  --color-linen: #faf5ef;
+  --color-paper: #ffffff;
+  --color-sand: #f2eae0;
+  --color-ink: #1e293b;
+  --color-mute: #5c6470;
+  --color-line: #e5ddd2;
+  --color-iris: #1a3e6e;
+  --color-iris-deep: #163256;
+  --color-iris-soft: #3a6294;
+  --color-petal: #f2eae0;
+  --color-mist: #e5ddd2;
+  --color-leaf: #b08d57;
+  --color-brass: #b08d57;
+  --color-brass-light: #c9a974;
+  --color-brass-deep: #8f7040;
 }
 
 html {
@@ -21,17 +26,31 @@ html {
 
 body {
   min-height: 100vh;
-  background:
-    radial-gradient(900px 420px at 100% -10%, rgb(196 181 224 / 0.45), transparent 60%),
-    radial-gradient(700px 380px at -10% 8%, rgb(29 100 70 / 0.08), transparent 55%),
-    var(--color-linen);
+  background: var(--color-linen);
   color: var(--color-ink);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
 }
 
+@layer base {
+  h1,
+  h2,
+  h3 {
+    color: var(--color-iris);
+  }
+
+  .bg-iris h1,
+  .bg-iris h2,
+  .bg-iris h3,
+  .bg-iris-deep h1,
+  .bg-iris-deep h2,
+  .bg-iris-deep h3 {
+    color: #fff;
+  }
+}
+
 ::selection {
-  background: var(--color-petal);
+  background: var(--color-sand);
   color: var(--color-iris-deep);
 }
 
@@ -40,16 +59,153 @@ body {
   outline-offset: 3px;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-iris);
+}
+
 summary {
   list-style: none;
+}
+
+@font-face {
+  font-family: "Fraunces Recto";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2") format("woff2");
+}
+
+.mast-brand {
+  color: inherit;
+  font-family: "Fraunces Recto", "Fraunces Variable", Palatino, "Palatino Linotype", serif;
+  font-size: 1.15rem;
+  font-weight: 520;
+  font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 1;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 summary::-webkit-details-marker {
   display: none;
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 140ms;
+  animation-timing-function: ease-out;
+  pointer-events: none;
+}
+
+.quote-field {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  display: block;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  padding: 0.65rem 0.75rem;
+  color: var(--color-ink);
+}
+
+.quote-field:disabled,
+.quote-field[readonly] {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.media-menu {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 5;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 0.22);
+  color: #fff;
+  font-size: 1.15rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 24px -16px rgb(12 27 51 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.45);
+  cursor: pointer;
+}
+
+.media-menu:hover,
+.media-menu:focus-visible {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.4);
+}
+
+.media-menu-solid {
+  position: static;
+  color: var(--color-iris);
+  background: rgb(255 255 255 / 0.72);
+}
+
+.media-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(22 50 86 / 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.media-modal[hidden] {
+  display: none;
+}
+
+.media-dialog {
+  width: min(32rem, 100%);
+  border-radius: 1.5rem;
+  background: var(--color-paper);
+  padding: 1.25rem;
+  box-shadow: 0 24px 60px -28px rgb(12 27 51 / 0.55);
+}
+
+.media-crop {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--color-sand);
+  cursor: grab;
+  touch-action: none;
+}
+
+.media-crop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+mux-player.mux-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  --media-object-fit: cover;
+  --media-object-position: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

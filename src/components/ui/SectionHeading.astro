@@ -12,10 +12,10 @@ const inverse = tone === "inverse";
 
 <div class="max-w-2xl">
   {eyebrow && (
-    <p class:list={["text-sm font-medium tracking-[0.16em] uppercase", inverse ? "text-petal" : "text-leaf"]}>{eyebrow}</p>
+    <p class:list={["text-sm font-medium tracking-[0.16em] uppercase", inverse ? "text-brass-light" : "text-brass"]}>{eyebrow}</p>
   )}
-  <h2 id={id} class:list={["mt-2 font-serif text-3xl font-medium tracking-tight sm:text-4xl", inverse ? "text-paper" : "text-ink"]}>
+  <h2 id={id} class:list={["mt-2 font-serif text-3xl font-medium tracking-tight sm:text-4xl", inverse ? "text-white" : "text-iris"]}>
     {title}
   </h2>
-  {lede && <p class:list={["mt-4 text-base leading-relaxed sm:text-lg", inverse ? "text-paper/80" : "text-ink/75"]}>{lede}</p>}
+  {lede && <p class:list={["mt-4 text-base leading-relaxed sm:text-lg", inverse ? "text-paper/80" : "text-mute"]}>{lede}</p>}
 </div>

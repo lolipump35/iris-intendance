@@ -1,0 +1,64 @@
+---
+import { servicePath } from "../../config/services";
+import type { ServiceFamily } from "../../types/service";
+import ServiceVisual from "./ServiceVisual.astro";
+
+interface Props {
+  service: ServiceFamily;
+  /** `bands` liste chaque tranche. `summary` ne montre que la fourchette d'ensemble. */
+  detail?: "summary" | "bands";
+  class?: string;
+}
+
+const { service, detail = "summary", class: className = "" } = Astro.props;
+---
+
+<div
+  class="relative h-full overflow-hidden rounded-[1.5rem]"
+  data-media="image"
+  data-image-id={service.id}
+  data-src={service.visual.src}
+  data-alt={service.visual.alt}
+  data-x="50"
+  data-y="50"
+  data-scale="1"
+>
+<a
+  href={servicePath(service)}
+  class:list={[
+    "group flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[1.5rem] bg-paper ring-1 ring-line transition duration-150 hover:-translate-y-0.5 hover:ring-brass hover:shadow-[0_18px_36px_-24px_rgb(19_41_75_/_0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris",
+    className,
+  ]}
+>
+  <ServiceVisual visual={service.visual} />
+  <span class="flex flex-1 flex-col bg-paper p-5">
+    <h3 class="font-serif text-2xl group-hover:text-brass">{service.title}</h3>
+    <span class="mt-2 text-sm leading-relaxed text-mute">{service.summary}</span>
+    {
+      detail === "bands" ? (
+        <span class="mt-4 block">
+          <span class="text-xs font-medium tracking-[0.14em] text-brass uppercase">{service.criterionLabel}</span>
+          <span class="mt-2 block space-y-1.5">
+            {service.bands.map((band) => (
+              <span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm text-ink">
+                <span>{band.label}</span>
+                <span class="font-medium">
+                  {band.range}
+                  <span class="font-normal text-mute"> · {service.price.unit}</span>
+                </span>
+              </span>
+            ))}
+          </span>
+        </span>
+      ) : (
+        <span class="mt-6 block border-t border-line pt-4">
+          <span class="text-xs font-medium tracking-[0.14em] text-brass uppercase">{service.price.label}</span>
+          <span class="mt-1 block font-serif text-3xl tracking-tight text-ink">{service.price.range}</span>
+          <span class="block text-sm text-mute">{service.price.unit}</span>
+          <span class="mt-2 block text-sm leading-relaxed text-mute">{service.price.note}</span>
+        </span>
+      )
+    }
+  </span>
+</a>
+</div>

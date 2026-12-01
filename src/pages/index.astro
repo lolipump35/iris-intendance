@@ -1,10 +1,8 @@
 ---
-import Hero from "../components/vitrine/Hero.astro";
+import ArrivalIntro from "../components/vitrine/ArrivalIntro.astro";
 import Plans from "../components/vitrine/Plans.astro";
-import QrPanel from "../components/vitrine/QrPanel.astro";
 import Services from "../components/vitrine/Services.astro";
 import SocialContact from "../components/vitrine/SocialContact.astro";
-import VideoShowcase from "../components/vitrine/VideoShowcase.astro";
 import { site } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
@@ -20,13 +18,11 @@ const jsonLd = {
 ---
 
 <BaseLayout>
-  <main id="contenu">
-    <Hero />
+  <main id="contenu" class="min-h-[70vh]">
+    <ArrivalIntro />
     <Services />
     <Plans />
-    <VideoShowcase />
     <SocialContact />
-    <QrPanel />
   </main>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </BaseLayout>

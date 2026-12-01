@@ -2,37 +2,37 @@
 import { disclaimerBody, disclaimerLead, site } from "../../config/site";
 import { visibleSocialLinks } from "../../config/social";
 import Container from "../ui/Container.astro";
-import IrisMark from "../ui/IrisMark.astro";
 
 const links = visibleSocialLinks();
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-ink/10 py-10">
+<footer transition:name="site-footer" transition:animate="none" class="border-t border-line py-10">
   <Container class="grid gap-8 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
     <div>
       <a href="/" class="inline-flex items-center gap-2">
-        <IrisMark class="size-8" />
-        <span class="font-serif text-xl">{site.name}</span>
+        <img src="/marque/iris-logo.png" alt="" width="285" height="216" class="h-9 w-auto object-contain" />
+        <span class="mast-brand text-iris">{site.name}</span>
       </a>
-      <p class="mt-3 max-w-md text-sm leading-relaxed text-ink/70">{site.tagline}</p>
-      <p class="mt-4 max-w-md text-sm leading-relaxed text-ink/70">
+      <p class="mt-3 max-w-md text-sm leading-relaxed text-mute">{site.tagline}</p>
+      <p class="mt-4 max-w-md text-sm leading-relaxed text-mute">
         <strong class="font-medium text-ink">{disclaimerLead}</strong> {disclaimerBody}
       </p>
     </div>
     <div class="grid grid-cols-2 gap-6 text-sm">
       <nav aria-label="Pied de page">
         <p class="font-medium">Pages</p>
-        <ul class="mt-3 space-y-2 text-ink/75">
+        <ul class="mt-3 space-y-2 text-mute">
           <li><a class="hover:text-ink" href="/#prestations">Prestations</a></li>
-          <li><a class="hover:text-ink" href="/estimation">Estimation</a></li>
+          <li><a class="hover:text-ink" href="/#contact">Contact</a></li>
           <li><a class="hover:text-ink" href="/devis">Devis</a></li>
+          <li><a class="hover:text-ink" href="/compte">Connexion</a></li>
           <li><a class="hover:text-ink" href="/espace-client">Espace client</a></li>
         </ul>
       </nav>
       <div>
         <p class="font-medium">Suivre</p>
-        <ul class="mt-3 space-y-2 text-ink/75">
+        <ul class="mt-3 space-y-2 text-mute">
           {
             links.map((link) => (
               <li>
@@ -48,6 +48,6 @@ const year = new Date().getFullYear();
     </div>
   </Container>
   <Container class="mt-8">
-    <p class="text-xs text-ink/50">© {year} {site.name}</p>
+    <p class="text-xs text-mute">© {year} {site.name}</p>
   </Container>
 </footer>

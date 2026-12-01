@@ -1,0 +1,141 @@
+---
+import Container from "../components/ui/Container.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const erreur = Astro.url.searchParams.get("erreur");
+---
+
+<BaseLayout title="Compte" description="Créer un compte Iris ou se connecter, y compris avec Google.">
+  <main id="contenu" class="min-h-[70vh] py-14 sm:py-20">
+    <Container>
+      <div class="mx-auto max-w-md">
+        <p class="text-sm font-medium tracking-[0.16em] text-brass uppercase">Compte</p>
+        <h1 class="mt-3 font-serif text-4xl leading-tight font-medium tracking-tight">Votre espace</h1>
+        <p class="mt-4 text-base leading-relaxed text-mute">
+          Créez un compte ou connectez-vous pour retrouver factures et abonnement.
+        </p>
+
+        <div class="mt-8 rounded-[1.75rem] bg-paper p-5 ring-1 ring-line sm:p-7" data-compte>
+          <div class="grid grid-cols-2 gap-1 rounded-full bg-sand p-1" role="tablist" aria-label="Compte">
+            <button class="rounded-full bg-paper px-3 py-2 text-sm font-medium text-ink" type="button" role="tab" id="tab-connexion" aria-controls="panel-connexion" aria-selected="true" data-tab="connexion">
+              Connexion
+            </button>
+            <button class="rounded-full px-3 py-2 text-sm font-medium text-mute" type="button" role="tab" id="tab-inscription" aria-controls="panel-inscription" aria-selected="false" data-tab="inscription">
+              Créer un compte
+            </button>
+          </div>
+
+          {erreur === "google" && (
+            <p class="mt-4 text-sm text-iris-deep" role="alert">La connexion Google n'a pas abouti. Réessayez.</p>
+          )}
+
+          <div id="panel-connexion" role="tabpanel" aria-labelledby="tab-connexion" data-panel="connexion">
+            <form class="mt-5 space-y-3" data-login autocomplete="on">
+              <label class="block text-sm">
+                <span class="font-medium">E-mail</span>
+                <input class="quote-field mt-1" name="email" type="email" autocomplete="email" required />
+              </label>
+              <label class="block text-sm">
+                <span class="font-medium">Mot de passe</span>
+                <input class="quote-field mt-1" name="password" type="password" autocomplete="current-password" minlength="8" required />
+              </label>
+              <button class="inline-flex w-full cursor-pointer justify-center rounded-full bg-iris px-4 py-2.5 text-sm font-medium text-white hover:bg-iris-deep" type="submit">
+                Se connecter
+              </button>
+              <p class="text-sm text-mute" data-status role="status"></p>
+            </form>
+
+            <div class="my-5 flex items-center gap-3 text-xs tracking-[0.14em] text-mute uppercase">
+              <span class="h-px flex-1 bg-line"></span>
+              ou
+              <span class="h-px flex-1 bg-line"></span>
+            </div>
+
+            <a
+              class="inline-flex w-full items-center justify-center gap-3 rounded-full bg-paper px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-line hover:bg-sand"
+              href="/api/auth/google"
+            >
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"></path>
+                <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 12 24 12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"></path>
+                <path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"></path>
+                <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.5 5.7-6.6 7.1l6.3 5.3C37.4 38.3 44 33 44 24c0-1.2-.1-2.3-.4-3.5z"></path>
+              </svg>
+              Continuer avec Google
+            </a>
+          </div>
+
+          <div id="panel-inscription" role="tabpanel" aria-labelledby="tab-inscription" data-panel="inscription" hidden>
+            <form class="mt-5 space-y-3" data-register autocomplete="on">
+              <label class="block text-sm">
+                <span class="font-medium">Nom</span>
+                <input class="quote-field mt-1" name="name" type="text" autocomplete="name" required />
+              </label>
+              <label class="block text-sm">
+                <span class="font-medium">E-mail</span>
+                <input class="quote-field mt-1" name="email" type="email" autocomplete="email" required />
+              </label>
+              <label class="block text-sm">
+                <span class="font-medium">Mot de passe</span>
+                <input class="quote-field mt-1" name="password" type="password" autocomplete="new-password" minlength="8" required />
+              </label>
+              <button class="inline-flex w-full cursor-pointer justify-center rounded-full bg-brass px-4 py-2.5 text-sm font-medium text-iris-deep hover:bg-brass-light" type="submit">
+                Créer le compte
+              </button>
+              <p class="text-sm text-mute" data-status role="status"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </main>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-compte]");
+  const tabs = root ? [...root.querySelectorAll<HTMLButtonElement>("[data-tab]")] : [];
+  const panels = root ? [...root.querySelectorAll<HTMLElement>("[data-panel]")] : [];
+
+  function show(name: string) {
+    for (const tab of tabs) {
+      const selected = tab.dataset.tab === name;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.classList.toggle("bg-paper", selected);
+      tab.classList.toggle("text-ink", selected);
+      tab.classList.toggle("text-mute", !selected);
+    }
+    for (const panel of panels) panel.hidden = panel.dataset.panel !== name;
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => show(tab.dataset.tab || "connexion"));
+  }
+  if (new URLSearchParams(location.search).get("onglet") === "inscription") show("inscription");
+
+  async function submit(form: HTMLFormElement, url: string) {
+    const status = form.querySelector<HTMLElement>("[data-status]");
+    const data = Object.fromEntries(new FormData(form));
+    if (status) status.textContent = "Un instant…";
+    const response = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const body = (await response.json().catch(() => ({}))) as { message?: string };
+    if (!response.ok) {
+      if (status) status.textContent = body.message || "La demande n'a pas abouti.";
+      return;
+    }
+    location.href = "/espace-client";
+  }
+
+  root?.querySelector<HTMLFormElement>("[data-login]")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void submit(event.currentTarget as HTMLFormElement, "/api/auth/login");
+  });
+  root?.querySelector<HTMLFormElement>("[data-register]")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void submit(event.currentTarget as HTMLFormElement, "/api/auth/register");
+  });
+</script>

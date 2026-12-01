@@ -1,0 +1,28 @@
+---
+import { serviceFamilies, servicePath } from "../../config/services";
+
+interface Props {
+  current: string;
+}
+
+const { current } = Astro.props;
+const others = serviceFamilies.filter((service) => service.slug !== current);
+---
+
+<nav aria-label="Autres prestations" class="rounded-2xl bg-paper p-4 ring-1 ring-line">
+  <p class="text-xs font-medium tracking-[0.14em] text-brass uppercase">Autres prestations</p>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {
+      others.map((service) => (
+        <li>
+          <a
+            href={servicePath(service)}
+            class="inline-flex rounded-full bg-sand px-3 py-1.5 text-sm text-ink ring-1 ring-line hover:ring-brass"
+          >
+            {service.title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

@@ -1,0 +1,181 @@
+---
+import { carePlans, serviceFamilies } from "../../config/services";
+import { site } from "../../config/site";
+import type { CareCadence } from "../../types/service";
+
+const propertyTypes = [
+  { value: "appartement", label: "Appartement" },
+  { value: "maison", label: "Maison" },
+  { value: "autre", label: "Autre" },
+];
+---
+
+<form id="devis-form" class="quote-form relative z-10 space-y-8" method="post" action="/api/devis" novalidate>
+  <fieldset class="space-y-4">
+    <legend class="font-serif text-2xl">Vos coordonnées</legend>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block text-sm">
+        <span class="font-medium">Nom</span>
+        <input class="quote-field mt-1" name="fullName" type="text" autocomplete="name" required />
+      </label>
+      <label class="block text-sm">
+        <span class="font-medium">E-mail</span>
+        <input class="quote-field mt-1" name="email" type="email" autocomplete="email" required />
+      </label>
+      <label class="block text-sm sm:col-span-2">
+        <span class="font-medium">Téléphone <span class="font-normal text-mute">(facultatif)</span></span>
+        <input class="quote-field mt-1" name="phone" type="tel" autocomplete="tel" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="space-y-4">
+    <legend class="font-serif text-2xl">Le logement</legend>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block text-sm">
+        <span class="font-medium">Commune</span>
+        <input class="quote-field mt-1" name="locality" type="text" autocomplete="address-level2" required />
+      </label>
+      <label class="block text-sm">
+        <span class="font-medium">Type de bien</span>
+        <select class="quote-field mt-1" name="propertyType" required>
+          {propertyTypes.map((type) => <option value={type.value}>{type.label}</option>)}
+        </select>
+      </label>
+      <label class="block text-sm sm:col-span-2">
+        <span class="font-medium">Surface estimée (m²)</span>
+        <input class="quote-field mt-1" name="surfaceM2" type="number" inputmode="numeric" min="1" step="1" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="space-y-3">
+    <legend class="font-serif text-2xl">Prestations</legend>
+    <p class="text-sm text-mute">Cochez ce qui vous intéresse. Les matériaux et le détail des surfaces pourront s'ajouter ici.</p>
+    <ul class="grid gap-2 sm:grid-cols-2">
+      {
+        serviceFamilies.map((service) => (
+          <li>
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl bg-white px-3 py-3 text-sm ring-1 ring-line">
+              <input class="mt-0.5 size-4 accent-iris-deep" type="checkbox" name="services" value={service.id} />
+              <span>
+                <span class="block font-medium">{service.title}</span>
+                <span class="mt-0.5 block text-mute">{service.price.range} {service.price.unit}</span>
+              </span>
+            </label>
+          </li>
+        ))
+      }
+    </ul>
+  </fieldset>
+
+  <fieldset class="space-y-4">
+    <legend class="font-serif text-2xl">Rythme</legend>
+    <label class="block text-sm">
+      <span class="font-medium">Quand intervenir</span>
+      <select class="quote-field mt-1" name="cadence">
+        {
+          carePlans.map((plan) => (
+            <option value={plan.id as CareCadence}>
+              {plan.title}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+    <label class="block text-sm">
+      <span class="font-medium">Précisions</span>
+      <textarea class="quote-field mt-1 min-h-28" name="message"></textarea>
+    </label>
+  </fieldset>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <button
+      class="relative z-10 inline-flex cursor-pointer items-center justify-center rounded-full bg-brass px-6 py-3 text-sm font-medium text-iris-deep shadow-[0_10px_24px_-16px_rgb(176_141_87_/_0.9)] hover:bg-brass-light active:bg-brass-deep active:text-white"
+      type="submit"
+    >
+      Envoyer la demande
+    </button>
+    <p class="text-sm text-mute">Sans appel. La fourchette reste indicative tant que le devis n'est pas confirmé.</p>
+  </div>
+  <p id="devis-status" class="text-sm leading-relaxed text-mute" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  import { site } from "../../config/site";
+
+  function bind(form: HTMLFormElement) {
+    if (form.dataset.bound === "true") return;
+    form.dataset.bound = "true";
+    const status = form.querySelector<HTMLElement>("#devis-status");
+    const rythme = new URLSearchParams(window.location.search).get("rythme");
+    const cadence = form.querySelector<HTMLSelectElement>("[name='cadence']");
+    if (rythme && cadence && [...cadence.options].some((option) => option.value === rythme)) {
+      cadence.value = rythme;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const services = data.getAll("services").map(String);
+      const payload = {
+        fullName: String(data.get("fullName") ?? ""),
+        email: String(data.get("email") ?? ""),
+        phone: String(data.get("phone") ?? ""),
+        locality: String(data.get("locality") ?? ""),
+        propertyType: String(data.get("propertyType") ?? ""),
+        surfaceM2: String(data.get("surfaceM2") ?? ""),
+        services,
+        cadence: String(data.get("cadence") ?? ""),
+        message: String(data.get("message") ?? ""),
+      };
+      if (status) status.textContent = "Envoi en cours…";
+      try {
+        const response = await fetch("/api/devis", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (response.ok) {
+          if (status) status.textContent = "Demande envoyée. Nous revenons vers vous par e-mail.";
+          form.reset();
+          return;
+        }
+      } catch {
+        /* L'envoi automatique n'est pas disponible : le courriel prérempli prend le relais. */
+      }
+      const body = [
+        `Nom : ${payload.fullName}`,
+        `E-mail : ${payload.email}`,
+        payload.phone ? `Téléphone : ${payload.phone}` : "",
+        `Commune : ${payload.locality}`,
+        `Type : ${payload.propertyType}`,
+        payload.surfaceM2 ? `Surface : ${payload.surfaceM2} m²` : "",
+        `Prestations : ${services.join(", ") || "non précisées"}`,
+        `Rythme : ${payload.cadence}`,
+        payload.message ? `Message : ${payload.message}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const href = `mailto:${site.email}?subject=${encodeURIComponent("Demande de devis Iris")}&body=${encodeURIComponent(body)}`;
+      if (status) {
+        status.textContent = "";
+        const note = document.createElement("span");
+        note.textContent = "L'envoi automatique n'est pas encore branché. Aucun appel n'est nécessaire : ";
+        const link = document.createElement("a");
+        link.href = href;
+        link.className = "font-medium text-iris underline decoration-iris/30 underline-offset-4";
+        link.textContent = "ouvrir le courriel déjà rempli";
+        status.append(note, link, ".");
+      }
+    });
+  }
+
+  function start() {
+    document.querySelectorAll<HTMLFormElement>("#devis-form").forEach(bind);
+  }
+
+  start();
+  document.addEventListener("astro:page-load", start);
+</script>

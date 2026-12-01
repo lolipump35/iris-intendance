@@ -1,0 +1,155 @@
+---
+import Disclaimer from "../../components/ui/Disclaimer.astro";
+import Container from "../../components/ui/Container.astro";
+import Button from "../../components/ui/Button.astro";
+import ServiceSwitcher from "../../components/vitrine/ServiceSwitcher.astro";
+import ServiceVisual from "../../components/vitrine/ServiceVisual.astro";
+import SurfaceBands from "../../components/vitrine/SurfaceBands.astro";
+import { serviceFamilies, servicePath } from "../../config/services";
+import { absoluteUrl, site } from "../../config/site";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { ServiceFamily } from "../../types/service";
+
+export function getStaticPaths() {
+  return serviceFamilies.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: ServiceFamily;
+}
+
+const { service } = Astro.props;
+const pageUrl = absoluteUrl(servicePath(service));
+const low = Math.min(...service.bands.map((band) => band.low));
+const high = Math.max(...service.bands.map((band) => band.high));
+
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: service.seoTitle,
+  description: service.lead,
+  url: pageUrl,
+  provider: {
+    "@type": "ProfessionalService",
+    name: site.name,
+    url: site.url,
+  },
+  areaServed: "FR",
+  offers: {
+    "@type": "AggregateOffer",
+    lowPrice: low,
+    highPrice: high,
+    priceCurrency: "EUR",
+    offerCount: service.bands.length,
+    offers: service.bands.map((band) => ({
+      "@type": "Offer",
+      name: `${service.title}, ${band.label}`,
+      description: `Fourchette indicative ${band.range} ${service.price.unit}, selon ${service.criterionLabel.toLowerCase()}. Non contractuelle.`,
+      priceCurrency: "EUR",
+      url: pageUrl,
+      priceSpecification: {
+        "@type": "PriceSpecification",
+        minPrice: band.low,
+        maxPrice: band.high,
+        priceCurrency: "EUR",
+      },
+    })),
+  },
+};
+
+const breadcrumbLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Accueil", item: absoluteUrl("/") },
+    { "@type": "ListItem", position: 2, name: "Prestations", item: absoluteUrl("/#prestations") },
+    { "@type": "ListItem", position: 3, name: service.title, item: pageUrl },
+  ],
+};
+---
+
+<BaseLayout title={service.seoTitle} description={service.seoDescription}>
+  <main id="contenu" class="min-h-[70vh] py-12 sm:py-16">
+    <Container>
+      <nav aria-label="Fil d'Ariane" class="text-sm text-mute">
+        <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <li><a class="hover:text-ink" href="/">Accueil</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a class="hover:text-ink" href="/#prestations">Prestations</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-ink">{service.title}</li>
+        </ol>
+      </nav>
+
+      <div class="mt-6 max-w-3xl overflow-hidden rounded-[1.75rem] bg-paper ring-1 ring-line">
+        <div
+          class="relative"
+          data-media="image"
+          data-image-id={service.id}
+          data-src={service.visual.src}
+          data-alt={service.visual.alt}
+          data-x="50"
+          data-y="50"
+          data-scale="1"
+        >
+          <ServiceVisual visual={service.visual} />
+        </div>
+        <div class="bg-paper px-5 py-6 sm:px-6">
+          <p class="text-sm font-medium tracking-[0.16em] text-leaf uppercase">Prestation</p>
+          <h1 class="mt-3 font-serif text-4xl leading-tight font-medium tracking-tight sm:text-5xl">
+            {service.seoTitle}
+          </h1>
+          <p class="mt-5 text-lg leading-relaxed text-mute">{service.lead}</p>
+        </div>
+      </div>
+
+      <div class="mt-8 max-w-3xl">
+        <Disclaimer />
+      </div>
+
+      <section class="mt-10" aria-labelledby="fourchette-titre">
+        <h2 id="fourchette-titre" class="font-serif text-3xl font-medium tracking-tight">
+          Fourchette selon la {service.criterionLabel.toLowerCase()}
+        </h2>
+        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-mute">
+          Ensemble du passage : {service.price.range} {service.price.unit}. Chaque tranche reste
+          affichée. Le choix ci-dessous ne fait que la souligner. {service.price.note}
+        </p>
+        <div class="mt-6 max-w-3xl">
+          <SurfaceBands service={service} />
+        </div>
+      </section>
+
+      <section class="mt-12 max-w-3xl" aria-labelledby="comprend-titre">
+        <h2 id="comprend-titre" class="font-serif text-3xl font-medium tracking-tight">Ce que comprend le passage</h2>
+        <ul class="mt-4 list-disc space-y-2 pl-5 text-mute">
+          {service.includes.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      {
+        service.sections.map((section) => (
+          <section class="mt-12 max-w-3xl">
+            <h2 class="font-serif text-3xl font-medium tracking-tight">{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p class="mt-3 leading-relaxed text-mute">{paragraph}</p>
+            ))}
+          </section>
+        ))
+      }
+
+      <div class="mt-12 flex flex-wrap gap-3">
+        <Button href="/devis" variant="emphasis">Demander un devis</Button>
+      </div>
+
+      <div class="mt-10 max-w-3xl">
+        <ServiceSwitcher current={service.slug} />
+      </div>
+    </Container>
+  </main>
+  <script type="application/ld+json" set:html={JSON.stringify(serviceLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+</BaseLayout>

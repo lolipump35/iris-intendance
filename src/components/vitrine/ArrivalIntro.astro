@@ -1,0 +1,135 @@
+---
+import { arrivalVideo } from "../../config/media";
+import Button from "../ui/Button.astro";
+import Container from "../ui/Container.astro";
+import MuxPublicPlayer from "../ui/MuxPublicPlayer.astro";
+
+interface Props {
+  id?: string;
+  title?: string;
+  lede?: string;
+  primaryHref?: string;
+  primaryLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+}
+
+const {
+  id = "arrivee-titre",
+  title = arrivalVideo.title,
+  lede = arrivalVideo.caption,
+  primaryHref = "/devis",
+  primaryLabel = "Demander un devis",
+  secondaryHref = "/#prestations",
+  secondaryLabel = "Voir les prestations",
+} = Astro.props;
+---
+
+<section class="pt-4 pb-10 sm:pt-6 sm:pb-14" aria-labelledby={id}>
+  <Container>
+    <div data-arrival>
+      <div class="relative" data-media="video">
+        <div
+          data-video-public
+          data-playback-id={arrivalVideo.playbackId}
+          data-poster={arrivalVideo.poster}
+          data-video-title={arrivalVideo.title}
+        >
+          <MuxPublicPlayer
+            playbackId={arrivalVideo.playbackId}
+            title={arrivalVideo.title}
+            posterTime={arrivalVideo.posterTime}
+            poster={arrivalVideo.poster}
+          />
+        </div>
+        <div
+          data-arrival-caption
+          class="pointer-events-none absolute inset-0 flex flex-col justify-end overflow-hidden rounded-[1.75rem] bg-gradient-to-t from-iris-deep/80 via-iris-deep/25 to-transparent p-5 transition-opacity duration-200 sm:p-8"
+        >
+          <h1 id={id} class="max-w-3xl font-serif text-3xl leading-tight font-medium tracking-tight text-linen sm:text-5xl">
+            {title}
+          </h1>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-linen/90 sm:text-lg">{lede}</p>
+        </div>
+      </div>
+      <div class="mt-5 flex flex-col gap-3 sm:flex-row" data-arrival-actions>
+        <Button href={primaryHref} variant="emphasis">{primaryLabel}</Button>
+        <Button href={secondaryHref} variant="secondary">{secondaryLabel}</Button>
+      </div>
+    </div>
+  </Container>
+</section>
+
+<script>
+  type ArrivalVideo = { playbackId: string; poster: string };
+
+  function bindCaption(root: HTMLElement) {
+    const player = root.querySelector("mux-player");
+    const caption = root.querySelector<HTMLElement>("[data-arrival-caption]");
+    if (!player || !caption || player.dataset.captionBound === "true") return;
+    player.dataset.captionBound = "true";
+    player.addEventListener("play", () => caption.classList.add("opacity-0"));
+    player.addEventListener("pause", () => caption.classList.remove("opacity-0"));
+  }
+
+  async function applyArrivalVideo(next: ArrivalVideo) {
+    const slot = document.querySelector<HTMLElement>("[data-video-public]");
+    const frame = slot?.querySelector<HTMLElement>(".aspect-video");
+    if (!slot || !frame) return;
+    const playbackId = next.playbackId.trim();
+    const poster = next.poster.trim();
+    slot.dataset.playbackId = playbackId;
+    slot.dataset.poster = poster;
+    if (playbackId) {
+      if (!customElements.get("mux-player")) await import("@mux/mux-player");
+      let player = frame.querySelector("mux-player");
+      if (!player) {
+        frame.replaceChildren();
+        player = document.createElement("mux-player");
+        player.className = "mux-frame";
+        player.setAttribute("stream-type", "on-demand");
+        player.setAttribute("preload", "metadata");
+        player.setAttribute("playsinline", "");
+        player.setAttribute("accent-color", "#B08D57");
+        const title = slot.dataset.videoTitle;
+        if (title) player.setAttribute("metadata-video-title", title);
+        frame.append(player);
+      }
+      player.setAttribute("playback-id", playbackId);
+      if (poster) player.setAttribute("poster", poster);
+      else player.removeAttribute("poster");
+    } else if (poster) {
+      frame.replaceChildren();
+      const image = document.createElement("img");
+      image.alt = "";
+      image.src = poster;
+      image.className = "absolute inset-0 h-full w-full object-cover";
+      frame.append(image);
+    }
+    document.querySelectorAll<HTMLElement>("[data-arrival]").forEach(bindCaption);
+  }
+
+  async function syncPublicVideo() {
+    try {
+      const response = await fetch("/api/media/accueil");
+      if (!response.ok) return;
+      const body = (await response.json()) as Partial<ArrivalVideo>;
+      if (typeof body.playbackId !== "string" || typeof body.poster !== "string") return;
+      const slot = document.querySelector<HTMLElement>("[data-video-public]");
+      if (!slot) return;
+      if (body.playbackId === (slot.dataset.playbackId || "") && body.poster === (slot.dataset.poster || "")) return;
+      await applyArrivalVideo({ playbackId: body.playbackId, poster: body.poster });
+    } catch {
+      /* La version déjà affichée reste en place. */
+    }
+  }
+
+  async function start() {
+    globalThis.__irisApplyArrivalVideo = applyArrivalVideo;
+    document.querySelectorAll<HTMLElement>("[data-arrival]").forEach(bindCaption);
+    await syncPublicVideo();
+  }
+
+  start();
+  document.addEventListener("astro:page-load", start);
+</script>

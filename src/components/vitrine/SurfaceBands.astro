@@ -1,0 +1,73 @@
+---
+import type { ServiceFamily } from "../../types/service";
+
+interface Props {
+  service: ServiceFamily;
+}
+
+const { service } = Astro.props;
+const group = `surface-${service.slug}`;
+---
+
+<div data-surface-picker>
+  <fieldset>
+    <legend class="text-sm font-medium text-ink">Choisir une tranche pour la mettre en avant</legend>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {
+        service.bands.map((band, index) => (
+          <label class="cursor-pointer">
+            <input
+              class="peer sr-only"
+              type="radio"
+              name={group}
+              value={band.id}
+              checked={index === 0}
+            />
+            <span class="inline-flex rounded-full bg-sand px-3 py-1.5 text-sm ring-1 ring-line peer-checked:bg-iris peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-iris">
+              {band.label}
+            </span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+    {
+      service.bands.map((band) => (
+        <li
+          data-band={band.id}
+          class="rounded-2xl bg-sand p-4 ring-1 ring-line data-[selected]:bg-paper data-[selected]:ring-2 data-[selected]:ring-brass"
+        >
+          <h3 class="text-sm font-medium">{band.label}</h3>
+          <p class="mt-1 font-serif text-2xl tracking-tight">
+            {band.range}
+            <span class="ml-1 font-sans text-sm font-normal text-mute">{service.price.unit}</span>
+          </p>
+          <p class="mt-1 text-sm text-mute">{service.criterionLabel}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  function paint(root: HTMLElement) {
+    const selected = root.querySelector<HTMLInputElement>("input:checked")?.value;
+    root.querySelectorAll<HTMLElement>("[data-band]").forEach((item) => {
+      if (item.dataset.band === selected) item.setAttribute("data-selected", "");
+      else item.removeAttribute("data-selected");
+    });
+  }
+
+  function bind() {
+    document.querySelectorAll<HTMLElement>("[data-surface-picker]").forEach((root) => {
+      if (root.dataset.bound === "true") return;
+      root.dataset.bound = "true";
+      root.addEventListener("change", () => paint(root));
+      paint(root);
+    });
+  }
+
+  bind();
+  document.addEventListener("astro:page-load", bind);
+</script>

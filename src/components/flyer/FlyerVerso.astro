@@ -1,0 +1,459 @@
+---
+interface Service {
+  title: string;
+  items: string[];
+  icon: "house" | "window" | "tree";
+}
+
+const services: Service[] = [
+  {
+    title: "Entretien intérieur",
+    icon: "house",
+    items: ["Aspiration et lavage des sols"],
+  },
+  {
+    title: "Extérieurs & surfaces",
+    icon: "window",
+    items: [
+      "Vitres et gouttières (accessibles)",
+      "Nettoyage des terrasses",
+      "Nettoyage des façades accessibles haute pression",
+    ],
+  },
+  {
+    title: "Espace vert",
+    icon: "tree",
+    items: [
+      "Tonte de la pelouse",
+      "Taille des branches basses (depuis le sol)",
+      "Désherbage et évacuation des déchets verts",
+    ],
+  },
+];
+---
+
+<article
+  class="flyer"
+  data-flyer
+  data-dl-w="99"
+  data-dl-h="210"
+  aria-label="Verso du flyer, format DL"
+>
+  <header class="mast" data-mast>
+    <img class="mast-image" alt="" hidden />
+    <div class="mast-line">
+      <span class="mast-brand" data-tune="text" data-id="mast-brand" data-label="IRIS">IRIS</span>
+      <img class="mast-logo" data-tune="logo" data-id="mast-logo" data-label="Logo" src="/lab/iris-emblem.png" alt="" draggable="false" />
+      <span class="mast-tag-wrap" data-tune="text" data-id="mast-tag" data-label="Intitulé">
+        <span class="mast-sep" aria-hidden="true" contenteditable="false">•</span>
+        <span class="mast-tag">L’intendance de vos résidences secondaires</span>
+      </span>
+    </div>
+  </header>
+
+  <div class="sheet">
+    <div class="intro">
+      <h1 data-tune="text" data-id="title" data-label="Titre">
+        <span>Prestations &</span>
+        <span>Accompagnement annuel</span>
+      </h1>
+      <p class="lead" data-tune="text" data-id="lead" data-label="Introduction">
+        Un suivi à l’année de vos propriétés pour préparer vos séjours, assurer la mise en service, l’aération et la mise en hivernage.
+      </p>
+      <p class="sap" data-tune="text" data-id="sap" data-label="Mention SAP">Selon la prestation, profitez du dispositif SAP et de l’avance immédiate.</p>
+    </div>
+
+    <svg class="icon-filter" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="icon-thicken" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="0" result="dilated" data-icon-dilate />
+        <feFlood flood-color="#ffffff" result="white" />
+        <feComposite in="white" in2="dilated" operator="in" />
+      </filter>
+    </svg>
+    <div class="services">
+      {
+        services.map((service) => (
+          <section class="service">
+            <div class="service-icon" data-tune="icon" data-id={`icon-${service.icon}`} data-label={`Icône · ${service.title}`} role="img" aria-label={service.title}>
+              <img class="icon-art" src={`/lab/icon-${service.icon}.png`} alt="" draggable="false" />
+            </div>
+            <div>
+              <h2 data-tune="text" data-id={`heading-${service.icon}`} data-label={`Titre · ${service.title}`}>{service.title}</h2>
+              <ul>
+                {service.items.map((item, index) => (
+                  <li data-tune="text" data-id={`line-${service.icon}-${index}`} data-label={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <footer class="fin">
+      <p class="cta" data-tune="text" data-id="cta" data-label="Appel à l’action">
+        Découvrez nos formules annuelles,<br />
+        demandez votre devis personnalisé<br />
+        et simplifiez-vous la vie en<br />
+        accédant à notre site.
+      </p>
+      <div class="qr-slot" data-qr-slot data-tune="qr" data-id="qr" data-label="QR code" role="img" aria-label="Emplacement du QR code"></div>
+      <p class="contact" data-tune="text" data-id="contact" data-label="Coordonnées">07 68 81 90 26 <span aria-hidden="true">•</span> iris-intendance.fr</p>
+    </footer>
+  </div>
+</article>
+
+<style>
+  @font-face {
+    font-family: "Fraunces Recto";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2") format("woff2");
+  }
+
+  .flyer {
+    --qr-w: 25;
+    --qr-h: 12;
+    --qr-radius: 0;
+    --weight-trim: 0;
+    --halo: 0;
+    --dl-w: 99;
+    --dl-h: 210;
+    --navy: #162437;
+    --cream: #f6eee3;
+    --gold: #d2c0a0;
+    --ink: #1a2838;
+
+    container-name: flyer;
+    container-type: size;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--dl-w) * 1mm);
+    height: calc(var(--dl-h) * 1mm);
+    overflow: hidden;
+    background: var(--navy);
+    color: var(--cream);
+    font-family: "Outfit Variable", "Segoe UI", sans-serif;
+    text-rendering: optimizeLegibility;
+  }
+
+  .flyer *,
+  .flyer *::before,
+  .flyer *::after {
+    box-sizing: border-box;
+  }
+
+  .mast {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 8.4%;
+    padding: 2.4mm 3.2mm;
+    overflow: hidden;
+    background: #f4efe6;
+    color: #141e30;
+  }
+
+  .mast.is-off {
+    display: none;
+  }
+
+  .mast-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 34mm;
+    object-fit: contain;
+    object-position: center top;
+  }
+
+  .mast.is-overlay .mast-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    pointer-events: none;
+  }
+
+  .mast.is-replace {
+    display: block;
+    padding: 0;
+    background: transparent;
+  }
+
+  .mast.is-replace .mast-line {
+    display: none;
+  }
+
+  .mast-line {
+    --mast-gap: 1.7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--mast-gap) * 1mm);
+    width: 100%;
+    margin: 0;
+    color: #141e30;
+    font-family: "Outfit Variable", "Segoe UI", sans-serif;
+    font-weight: max(380, calc(480 - var(--weight-trim)));
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .mast-brand,
+  .mast-tag-wrap {
+    --base: 1.95;
+    font-size: calc(var(--base) * var(--scale, 1) * 1mm);
+    letter-spacing: 0.045em;
+  }
+
+  .mast-brand {
+    --base: 2.7;
+    color: #1a2c46;
+    font-family: "Fraunces Recto", "Fraunces Variable", Palatino, "Palatino Linotype", serif;
+    font-weight: max(460, calc(520 - var(--weight-trim)));
+    font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 1;
+    letter-spacing: 0.22em;
+  }
+
+  .mast-tag-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.3mm;
+    font-weight: max(380, calc(470 - var(--weight-trim)));
+  }
+
+  .mast-logo {
+    --base: 11;
+    display: block;
+    flex: none;
+    width: auto;
+    height: calc(var(--base) * var(--scale, 1) * 1mm);
+    object-fit: contain;
+  }
+
+  .mast-sep {
+    margin: 0;
+  }
+
+  .sheet {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 5.4mm 7.2mm 4.6mm;
+    background-color: var(--navy);
+    background-image: radial-gradient(
+      ellipse 72% 50% at 50% 44%,
+      rgb(255 236 214 / var(--halo)) 0%,
+      rgb(22 36 55 / 0) 70%
+    );
+  }
+
+  .intro {
+    flex: none;
+    text-align: center;
+  }
+
+  h1 {
+    --base: 5.15;
+    margin: 0;
+    color: var(--gold);
+    font-family: "Fraunces Variable", Palatino, "Palatino Linotype", serif;
+    font-size: calc(var(--base) * var(--scale, 1) * 1mm);
+    font-weight: max(240, calc(520 - var(--weight-trim)));
+    letter-spacing: 0.045em;
+    line-height: 1.08;
+    text-transform: uppercase;
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  .lead,
+  .sap {
+    margin: 0;
+    color: #f4efe6;
+    font-weight: max(220, calc(380 - var(--weight-trim)));
+    line-height: 1.35;
+  }
+
+  .lead {
+    --base: 2.62;
+    margin-top: 3.4mm;
+    font-size: calc(var(--base) * var(--scale, 1) * 1mm);
+  }
+
+  .sap {
+    --base: 2.35;
+    margin-top: 2.8mm;
+    font-size: calc(var(--base) * var(--scale, 1) * 1mm);
+  }
+
+  .services {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-evenly;
+    min-height: 0;
+    margin-top: 2mm;
+  }
+
+  .service {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 4.2mm;
+    align-items: center;
+  }
+
+  .service-icon {
+    --base: 13.5;
+    width: calc(var(--base) * var(--scale, 1) * 1mm);
+    height: calc(var(--base) * var(--scale, 1) * 1mm);
+    color: #f3ece3;
+  }
+
+  .icon-filter {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .service-icon svg,
+  .service-icon :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .service-icon.has-image .icon-art {
+    display: none;
+  }
+
+  .service-icon.is-hidden {
+    display: none;
+  }
+
+  h2 {
+    --base: 3.25;
+    margin: 0;
+    color: var(--gold);
+    font-family: "Fraunces Variable", Palatino, "Palatino Linotype", serif;
+    font-size: calc(var(--base) * var(--scale, 1) * 1mm);
+    font-weight: max(240, calc(540 - var(--weight-trim)));
+    letter-spacing: 0.055em;
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+
+  .service ul {
+    margin: 1mm 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service li {
+    --base: 2.5;
+    position: relative;
+    padding-left: 1.35em;
+    color: #f4efe6;
+    font-size: calc(var(--base) * var(--scale, 1) * 1mm);
+    font-weight: max(220, calc(380 - var(--weight-trim)));
+    line-height: 1.32;
+  }
+
+  .service li + li {
+    margin-top: 0.55mm;
+  }
+
+  .service li::before {
+    content: "";
+    position: absolute;
+    top: 0.42em;
+    left: 0.05em;
+    width: 0.38em;
+    height: 0.38em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .fin {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 3.2mm;
+    row-gap: 3.4mm;
+    align-items: center;
+  }
+
+  .cta {
+    --base: 3.05;
+    margin: 0;
+    color: #f6eee3;
+    font-family: "Fraunces Variable", Palatino, "Palatino Linotype", serif;
+    font-size: calc(var(--base) * var(--scale, 1) * 1mm);
+    font-weight: max(240, calc(460 - var(--weight-trim)));
+    line-height: 1.28;
+  }
+
+  .contact {
+    --base: 2.4;
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #f4efe6;
+    font-size: calc(var(--base) * var(--scale, 1) * 1mm);
+    font-weight: max(220, calc(420 - var(--weight-trim)));
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+
+  /*
+    Plancher du QR sur le DL : 25 % de la largeur et 12 % de la hauteur.
+    Le cadre est carré et prend la plus grande de ces deux mesures,
+    pour qu’une image carrée respecte les deux en même temps.
+  */
+  .qr-slot {
+    position: relative;
+    width: max(25cqw, 12cqh, calc(var(--qr-w) * 1cqw), calc(var(--qr-h) * 1cqh));
+    height: max(25cqw, 12cqh, calc(var(--qr-w) * 1cqw), calc(var(--qr-h) * 1cqh));
+    justify-self: end;
+    overflow: hidden;
+    background: transparent;
+    border-radius: calc(var(--qr-radius) * 1mm);
+  }
+
+  .qr-slot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 0.25mm dashed rgb(246 238 227 / 0.62);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .qr-slot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: inherit;
+  }
+
+  .qr-slot:has(:global(img)) {
+    background: #fff;
+  }
+
+  .qr-slot:has(:global(img))::after {
+    content: none;
+  }
+</style>

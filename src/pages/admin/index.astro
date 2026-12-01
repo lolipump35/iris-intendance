@@ -9,10 +9,62 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     title="Comptes Google autorisés"
     lede="L'administration sera ouverte par une connexion Google, limitée aux adresses prévues. Aucune session n'est active dans cette version."
   >
-    <ul class="space-y-2 text-sm leading-relaxed text-ink/75">
+    <ul class="space-y-2 text-sm leading-relaxed text-mute">
       <li>Connexion Google, sans mot de passe maison.</li>
       <li>Rôle unique prévu : administrateur.</li>
       <li>Les secrets resteront dans les variables du Worker.</li>
     </ul>
+    {
+      import.meta.env.DEV && (
+        <form id="admin-session" class="space-y-3 rounded-2xl bg-paper p-4 ring-1 ring-line" autocomplete="off">
+          <p class="text-sm font-medium">Session locale de développement</p>
+          <label class="block text-sm">
+            <span class="font-medium">E-mail autorisé</span>
+            <input class="quote-field mt-1" name="email" type="email" value="admin@iris-intendance.fr" required />
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <button class="inline-flex cursor-pointer rounded-full bg-iris px-4 py-2 text-sm font-medium text-white" type="submit">
+              Activer le mode édition
+            </button>
+            <button class="inline-flex cursor-pointer rounded-full bg-paper px-4 py-2 text-sm ring-1 ring-line" type="button" data-edit-off>
+              Quitter le mode édition
+            </button>
+          </div>
+          <p class="text-sm text-mute" data-admin-status role="status"></p>
+        </form>
+      )
+    }
   </ModulePage>
+  {
+    import.meta.env.DEV && (
+      <script>
+        const form = document.querySelector<HTMLFormElement>("#admin-session");
+        const status = form?.querySelector<HTMLElement>("[data-admin-status]");
+        async function send(editMode: boolean) {
+          const email = new FormData(form!).get("email");
+          const response = await fetch("/api/admin/session", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ email, editMode }),
+          });
+          const body = (await response.json().catch(() => ({}))) as { message?: string; editMode?: boolean };
+          if (status) {
+            status.textContent = response.ok
+              ? body.editMode
+                ? "Mode édition actif. Ouvrez la page d'accueil."
+                : "Mode édition désactivé."
+              : body.message || "Session refusée.";
+          }
+        }
+        form?.addEventListener("submit", (event) => {
+          event.preventDefault();
+          void send(true);
+        });
+        form?.querySelector("[data-edit-off]")?.addEventListener("click", () => {
+          void send(false);
+        });
+      </script>
+    )
+  }
 </BaseLayout>

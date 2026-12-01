@@ -1,0 +1,50 @@
+---
+interface Props {
+  /** Playback ID public Mux. Aucun jeton ni signature n'est envoyé. */
+  playbackId: string;
+  title?: string;
+  /** Seconde de la vidéo utilisée comme miniature, avant la lecture. */
+  posterTime?: number;
+  /** URL https ou chemin du site, affiché avant la lecture. */
+  poster?: string;
+}
+
+const { playbackId, title = "", posterTime, poster = "" } = Astro.props;
+const id = playbackId.trim();
+const ready = /^[A-Za-z0-9]+$/.test(id);
+const posterUrl = poster.trim();
+const thumbnailTime = Number.isFinite(posterTime) && (posterTime as number) >= 0 ? String(posterTime) : undefined;
+---
+
+<div class="relative aspect-video w-full overflow-hidden rounded-[1.75rem] bg-iris-deep ring-1 ring-line">
+  {
+    ready ? (
+      <mux-player
+        class="mux-frame"
+        playback-id={id}
+        stream-type="on-demand"
+        preload="metadata"
+        playsinline
+        thumbnail-time={thumbnailTime}
+        poster={posterUrl || undefined}
+        metadata-video-title={title || undefined}
+        accent-color="#B08D57"
+      />
+    ) : posterUrl ? (
+      <img src={posterUrl} alt="" class="absolute inset-0 h-full w-full object-cover" />
+    ) : (
+      <div class="absolute inset-0" aria-hidden="true">
+        <div class="absolute -top-8 left-[12%] size-56 rounded-full bg-iris-soft/70 blur-3xl" />
+        <div class="absolute right-[8%] bottom-0 size-64 rounded-full bg-brass/35 blur-3xl" />
+        <div class="absolute inset-0 bg-iris/35" />
+      </div>
+    )
+  }
+</div>
+{
+  ready && (
+    <script>
+      import "@mux/mux-player";
+    </script>
+  )
+}

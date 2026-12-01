@@ -3,6 +3,8 @@ import { site } from "../../config/site";
 import Container from "../ui/Container.astro";
 import QrCode from "../ui/QrCode.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
+
+const welcomeUrl = site.url;
 ---
 
 <section id="qr" class="scroll-mt-24 py-16 sm:py-20" aria-labelledby="qr-titre">
@@ -12,11 +14,16 @@ import SectionHeading from "../ui/SectionHeading.astro";
         id="qr-titre"
         eyebrow="À emporter"
         title="Le site, dans un QR code"
-        lede="Le code ouvre la page d'accueil. La fleur d'iris est posée sur un disque clair, assez petit pour laisser le code lisible par un téléphone."
+        lede="Le code ouvre la page d'arrivée, avec la vidéo et le rappel écrit des prestations. Le logo est posé sur un disque clair, assez petit pour que le téléphone puisse encore le lire."
       />
       <div class="mx-auto w-full max-w-64">
-        <QrCode value={site.url} label={`QR code vers ${site.url}`} />
-        <p class="mt-3 text-center text-xs break-all text-ink/60">{site.url}</p>
+        <QrCode value={welcomeUrl} label={`QR code vers ${welcomeUrl}`} />
+        <p class="mt-3 text-center text-xs break-all text-mute">{welcomeUrl}</p>
+        <p class="mt-2 text-center">
+          <a class="text-xs font-medium text-iris underline decoration-iris/30 underline-offset-4" href="/qr-iris-intendance.png" download>
+            Télécharger le QR code
+          </a>
+        </p>
       </div>
     </div>
   </Container>

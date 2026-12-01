@@ -17,10 +17,10 @@ const plans = carePlans.filter((plan) => plan.id === "annuel" || plan.id === "bi
     <ul class="grid gap-3">
       {
         plans.map((plan) => (
-          <li class="rounded-2xl bg-paper px-5 py-4 ring-1 ring-ink/10">
+          <li class="rounded-2xl bg-paper px-5 py-4 ring-1 ring-line">
             <p class="text-xs font-medium tracking-[0.14em] text-leaf uppercase">{plan.horizon}</p>
             <p class="mt-1 font-serif text-2xl">{plan.title}</p>
-            <p class="mt-2 text-sm leading-relaxed text-ink/70">{plan.summary}</p>
+            <p class="mt-2 text-sm leading-relaxed text-mute">{plan.summary}</p>
           </li>
         ))
       }
