@@ -1,0 +1,98 @@
+---
+import Container from "../../components/ui/Container.astro";
+import { listStihlTools } from "../../data/stihl-tools";
+import { listToolSheets } from "../../lib/tool-sheets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const tools = listStihlTools();
+const used = new Set(tools.map((tool) => tool.slug));
+const extras = listToolSheets().filter((sheet) => !used.has(sheet.slug));
+---
+
+<BaseLayout
+  title="Documentation des outils"
+  description="Fiches d'utilisation et de sécurité des outils, réservées à l'administration Iris."
+  noIndex
+>
+  <main id="contenu" class="min-h-[70vh] py-14 sm:py-20">
+    <Container>
+      <div class="max-w-2xl">
+        <p class="text-sm font-medium tracking-[0.16em] text-brass uppercase">Documentation</p>
+        <h1 class="mt-2 font-serif text-3xl font-medium tracking-tight text-iris sm:text-4xl">Les outils du parc</h1>
+        <p class="mt-4 text-base leading-relaxed text-mute sm:text-lg">
+          Une fiche par machine : schéma, réglages, interdits et check-list avant intervention.
+        </p>
+      </div>
+      <label class="mt-8 block max-w-md">
+        <span class="sr-only">Rechercher un outil</span>
+        <input class="quote-field" type="search" placeholder="Rechercher un outil" data-tool-search />
+      </label>
+      <ul class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-6" data-tool-list>
+        {
+          tools.map((tool, index) => (
+            <li
+              class:list={[index < 2 ? "xl:col-span-3" : "xl:col-span-2"]}
+              data-tool-card
+              data-tool-text={`${tool.title} ${tool.subtitle} ${tool.badge}`.toLowerCase()}
+            >
+              <a
+                href={`/documentation/${tool.slug}`}
+                class="group flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[1.5rem] bg-paper ring-1 ring-line transition duration-150 hover:-translate-y-0.5 hover:ring-brass hover:shadow-[0_18px_36px_-24px_rgb(19_41_75_/_0.45)]"
+              >
+                <span class="tool-card-visual block bg-[#162436] px-6 pt-4" aria-hidden="true">
+                  <Fragment set:html={tool.svg} />
+                </span>
+                <span class="flex flex-1 flex-col p-5">
+                  <span class="text-[0.68rem] font-medium tracking-[0.14em] text-leaf uppercase">{tool.badge}</span>
+                  <span class="mt-2 font-serif text-2xl text-iris group-hover:text-brass">{tool.title}</span>
+                  <span class="mt-2 text-sm leading-relaxed text-mute">{tool.subtitle}</span>
+                  <span class="mt-5 text-sm text-mute">
+                    {tool.kpis[0]?.label} · {tool.kpis[0]?.value}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+        {
+          extras.map((sheet) => (
+            <li class="xl:col-span-2" data-tool-card data-tool-text={`${sheet.title} ${sheet.summary}`.toLowerCase()}>
+              <a
+                href={`/documentation/${sheet.slug}`}
+                class="group flex h-full flex-col rounded-[1.5rem] bg-paper p-5 ring-1 ring-line transition duration-150 hover:-translate-y-0.5 hover:ring-brass"
+              >
+                <span class="font-serif text-2xl text-iris group-hover:text-brass">{sheet.title}</span>
+                <span class="mt-2 text-sm leading-relaxed text-mute">{sheet.summary}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-6 text-sm text-mute" data-tool-empty hidden>Aucun outil ne correspond à cette recherche.</p>
+    </Container>
+  </main>
+</BaseLayout>
+
+<script>
+  function bindToolSearch() {
+    const input = document.querySelector<HTMLInputElement>("[data-tool-search]");
+    const cards = document.querySelectorAll<HTMLElement>("[data-tool-card]");
+    const empty = document.querySelector<HTMLElement>("[data-tool-empty]");
+    if (!input || input.dataset.bound === "true") return;
+    input.dataset.bound = "true";
+    const apply = () => {
+      const query = input.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const match = !query || (card.dataset.toolText ?? "").includes(query);
+        card.hidden = !match;
+        if (match) visible += 1;
+      });
+      if (empty) empty.hidden = visible > 0;
+    };
+    input.addEventListener("input", apply);
+  }
+
+  bindToolSearch();
+  document.addEventListener("astro:page-load", bindToolSearch);
+</script>

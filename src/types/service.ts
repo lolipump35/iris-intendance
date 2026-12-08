@@ -19,6 +19,12 @@ export interface ServiceSection {
   paragraphs: string[];
 }
 
+/** Un temps du passage, affiché autrement qu'en liste brute. */
+export interface PassageMoment {
+  title: string;
+  text: string;
+}
+
 /** Photo de la prestation. Laisser `src` vide tant que le fichier n'est pas dans `public/`. */
 export interface ServiceVisual {
   src: string;
@@ -34,6 +40,9 @@ export interface ServiceFamily {
   summary: string;
   lead: string;
   includes: string[];
+  moments: PassageMoment[];
+  /** true : le crédit d'impôt de 50 % peut s'appliquer, sous conditions. */
+  sapEligible: boolean;
   visual: ServiceVisual;
   criterionLabel: string;
   bands: SurfaceBand[];
@@ -41,7 +50,7 @@ export interface ServiceFamily {
   price: PriceHint;
 }
 
-export type CareCadence = "ponctuel" | "annuel" | "bisannuel";
+export type CareCadence = "ponctuel" | "annuel";
 
 export interface CarePlan {
   id: CareCadence;

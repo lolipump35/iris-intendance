@@ -6,7 +6,7 @@ export const site = {
   name: "Iris",
   tagline: "Intendance des résidents secondaires",
   description:
-    "Iris veille sur les résidences secondaires : intérieurs, vitres, terrasses, jardins, ouvertures et fermetures. Toute estimation en ligne est indicative et non contractuelle.",
+    "Iris veille sur les résidences secondaires : intérieurs, vitres, terrasses, jardins et visites de contrôle. Toute estimation en ligne est indicative et non contractuelle.",
   url: import.meta.env.PUBLIC_SITE_URL || "https://iris-intendance.fr",
   locale: "fr-FR",
   email: "bonjour@example.com",
@@ -21,4 +21,4 @@ export function absoluteUrl(path: string) {
 export const disclaimerLead = "Estimation indicative, non contractuelle.";
 
 export const disclaimerBody =
-  "Le montant est affiné selon le logement, son état et les besoins réels, puis confirmé par un devis avant intervention.";
+  "Le montant est un ordre de grandeur, affiné selon le logement et son état.";

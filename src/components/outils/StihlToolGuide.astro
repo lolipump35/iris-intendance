@@ -1,0 +1,425 @@
+---
+import type { StihlTool } from "../../data/stihl-tools";
+
+interface Props {
+  tool: StihlTool;
+}
+
+const { tool } = Astro.props;
+const steps = tool.stepTitles ?? ["Avant le démarrage", "Pendant le travail", "Après le chantier"];
+const tableTitle = tool.tableTitle ?? "3. Tableau récapitulatif & réglages";
+const download = {
+  title: tool.title,
+  badge: tool.badge,
+  subtitle: tool.subtitle,
+  kpis: tool.kpis,
+  before: tool.before,
+  during: tool.during,
+  after: tool.after,
+  stepTitles: steps,
+  tableTitle,
+  donts: tool.donts,
+  tableHeaders: tool.tableHeaders,
+  tableRows: tool.tableRows,
+  checklist: tool.checklist,
+};
+---
+
+<div class="stihl-guide" data-stihl data-stihl-payload={JSON.stringify(download)}>
+  <div class="wrap">
+    <a class="back" href="/documentation">← Tous les outils</a>
+    <header class="hero">
+      <div>
+        <span class="badge">{tool.badge}</span>
+        <h1>{tool.title}</h1>
+        <p>{tool.subtitle}</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-download="md">⬇ Télécharger .MD</button>
+          <button class="btn btn-secondary" type="button" data-download="txt">⬇ Check-list .TXT</button>
+          <button class="btn btn-secondary" type="button" data-download="csv">⬇ Tableau .CSV</button>
+          <button class="btn btn-secondary" type="button" data-print>🖨 Imprimer / PDF</button>
+        </div>
+      </div>
+      <div class="diagram-box">
+        <Fragment set:html={tool.svg} />
+        <div class="hotspot-info" data-hotspot-info>Cliquez sur un numéro (1 à 4) sur le schéma pour afficher le détail technique.</div>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      {
+        tool.kpis.map((kpi) => (
+          <div class="kpi-card">
+            <div class="kpi-label">{kpi.label}</div>
+            <div class="kpi-value">{kpi.value}</div>
+            <div class="kpi-sub">{kpi.sub}</div>
+          </div>
+        ))
+      }
+    </div>
+
+    <section class="card">
+      <h2>1. Conseils d’utilisation (Documentation officielle STIHL)</h2>
+      <div class="grid-3">
+        <div class="step-box">
+          <h3>{steps[0]}</h3>
+          <ul>{tool.before.map((item) => <li set:html={item} />)}</ul>
+        </div>
+        <div class="step-box">
+          <h3>{steps[1]}</h3>
+          <ul>{tool.during.map((item) => <li set:html={item} />)}</ul>
+        </div>
+        <div class="step-box">
+          <h3>{steps[2]}</h3>
+          <ul>{tool.after.map((item) => <li set:html={item} />)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Points importants à NE PAS FAIRE (Interdits de sécurité)</h2>
+      <div class="danger-grid">
+        {
+          tool.donts.map((item) => (
+            <div class="danger-item">
+              <strong>{item.title}</strong>
+              <p>{item.desc}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{tableTitle}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>{tool.tableHeaders.map((header) => <th>{header}</th>)}</tr>
+          </thead>
+          <tbody>
+            {
+              tool.tableRows.map((row) => (
+                <tr>
+                  {row.map((cell, index) => (index === 0 ? <td><strong>{cell}</strong></td> : <td>{cell}</td>))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Check-list rapide avant intervention</h2>
+      <div class="checklist">
+        {
+          tool.checklist.map((item) => (
+            <label class="check-item">
+              <input type="checkbox" /> {item}
+            </label>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .stihl-guide {
+    --stihl-orange: #f37021;
+    --stihl-orange-dark: #d95b12;
+    --bg-card: #ffffff;
+    --text-main: #182230;
+    --text-muted: #5a6577;
+    --border-subtle: #e2e5ea;
+    --navy-accent: #162436;
+    --danger-bg: #fff4f2;
+    --danger-border: #f5c2b8;
+    --danger-text: #b42318;
+    --success-bg: #f0fdf4;
+    --success-text: #15803d;
+    --radius: 14px;
+    --shadow: 0 8px 24px rgba(22, 36, 54, 0.06);
+    color: var(--text-main);
+    line-height: 1.55;
+    padding: 8px 16px 48px;
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  .back {
+    display: inline-flex;
+    margin-bottom: 14px;
+    color: var(--navy-accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .hero {
+    background: var(--navy-accent);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--stihl-orange);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .hero h1 {
+    font-size: 1.85rem;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  .hero p { color: #cbd5e1; font-size: 0.94rem; margin-bottom: 18px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 9px 13px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+
+  .btn-primary { background: var(--stihl-orange); color: #fff; }
+  .btn-primary:hover { background: var(--stihl-orange-dark); }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .btn-secondary:hover { background: rgba(255, 255, 255, 0.22); }
+
+  .diagram-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .hotspot-info {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: rgba(243, 112, 33, 0.18);
+    border-left: 3px solid var(--stihl-orange);
+    border-radius: 6px;
+    font-size: 0.81rem;
+    color: #f8fafc;
+    text-align: left;
+    min-height: 44px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card, .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .kpi-card { padding: 15px; }
+  .kpi-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .kpi-value { font-size: 1.3rem; font-weight: 700; color: var(--navy-accent); }
+  .kpi-sub { font-size: 0.79rem; color: var(--stihl-orange-dark); font-weight: 600; }
+
+  .card { padding: 24px; margin-bottom: 20px; }
+  .card h2 {
+    font-size: 1.2rem;
+    color: var(--navy-accent);
+    margin-bottom: 14px;
+  }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step-box {
+    background: #fafaf9;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 15px;
+  }
+  .step-box h3 { font-size: 0.96rem; color: var(--navy-accent); margin-bottom: 8px; }
+  .step-box ul { padding-left: 18px; font-size: 0.87rem; color: #334155; }
+  .step-box li { margin-bottom: 6px; }
+
+  .danger-grid, .checklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .checklist { gap: 10px; }
+  .danger-item {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .danger-item strong { display: block; color: var(--danger-text); font-size: 0.9rem; margin-bottom: 3px; }
+  .danger-item p { font-size: 0.84rem; color: #475569; margin: 0; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border-subtle); }
+  th { background: #f8fafc; color: var(--navy-accent); font-weight: 700; }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.87rem;
+  }
+  .check-item.checked {
+    background: var(--success-bg);
+    border-color: #bbf7d0;
+    color: var(--success-text);
+    text-decoration: line-through;
+  }
+  .check-item input { accent-color: var(--stihl-orange); width: 16px; height: 16px; }
+
+  @media (max-width: 840px) {
+    .hero, .grid-3, .danger-grid, .checklist { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media print {
+    .actions, .back { display: none; }
+    .card, .hero, .kpi-card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+
+<script>
+  function plain(html: string) {
+    return html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+  }
+
+  function saveFile(filename: string, content: string, mimeType: string) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function fileStem(title: string) {
+    return title.replace(/[^a-zA-Z0-9]/g, "_");
+  }
+
+  function bindStihlGuide() {
+    const root = document.querySelector<HTMLElement>("[data-stihl]");
+    if (!root || root.dataset.bound === "true" || !root.dataset.stihlPayload) return;
+    const tool = JSON.parse(root.dataset.stihlPayload) as {
+      title: string;
+      badge: string;
+      subtitle: string;
+      kpis: { label: string; value: string; sub: string }[];
+      before: string[];
+      during: string[];
+      after: string[];
+      stepTitles: string[];
+      tableTitle: string;
+      donts: { title: string; desc: string }[];
+      tableHeaders: string[];
+      tableRows: string[][];
+      checklist: string[];
+    };
+    root.dataset.bound = "true";
+    const info = root.querySelector<HTMLElement>("[data-hotspot-info]");
+    root.querySelectorAll<SVGGElement>("[data-hotspot]").forEach((spot) => {
+      spot.addEventListener("click", () => {
+        if (info) info.textContent = spot.dataset.hotspot || "";
+      });
+    });
+    root.querySelectorAll<HTMLInputElement>(".check-item input").forEach((box) => {
+      box.addEventListener("change", () => box.parentElement?.classList.toggle("checked", box.checked));
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-download]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const stem = fileStem(tool.title);
+        const kind = button.dataset.download;
+        if (kind === "md") {
+          const md = `# Fiche Récapitulative — ${tool.title} (${tool.badge})
+
+${tool.subtitle}
+
+## Caractéristiques clés
+${tool.kpis.map((kpi) => `- **${kpi.label} :** ${kpi.value} (${kpi.sub})`).join("\n")}
+
+## 1. Conseils d'utilisation
+### ${tool.stepTitles[0]}
+${tool.before.map((item) => `- ${plain(item)}`).join("\n")}
+
+### ${tool.stepTitles[1]}
+${tool.during.map((item) => `- ${plain(item)}`).join("\n")}
+
+### ${tool.stepTitles[2]}
+${tool.after.map((item) => `- ${plain(item)}`).join("\n")}
+
+## 2. Points importants à NE PAS FAIRE
+${tool.donts.map((item) => `- **${item.title} :** ${item.desc}`).join("\n")}
+
+## ${tool.tableTitle.replace(/^\d+\.\s*/, "")}
+| ${tool.tableHeaders.join(" | ")} |
+| ${tool.tableHeaders.map(() => ":---").join(" | ")} |
+${tool.tableRows.map((row) => `| ${row.join(" | ")} |`).join("\n")}
+`;
+          saveFile(`${stem}_Guide.md`, md, "text/markdown;charset=utf-8");
+        }
+        if (kind === "txt") {
+          const txt = `CHECK-LIST TERRAIN — ${tool.title}
+==========================================
+${tool.checklist.map((item) => `[ ] ${item}`).join("\n")}
+`;
+          saveFile(`${stem}_Checklist.txt`, txt, "text/plain;charset=utf-8");
+        }
+        if (kind === "csv") {
+          const csv = [tool.tableHeaders.map((header) => `"${header}"`).join(";"), ...tool.tableRows.map((row) => row.map((cell) => `"${cell}"`).join(";"))].join("\n");
+          saveFile(`${stem}_Tableau.csv`, csv, "text/csv;charset=utf-8");
+        }
+      });
+    });
+    root.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+  }
+
+  bindStihlGuide();
+  document.addEventListener("astro:page-load", bindStihlGuide);
+</script>

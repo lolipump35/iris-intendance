@@ -2,55 +2,53 @@
 import { carePlans } from "../../config/services";
 import Container from "../ui/Container.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
-import Button from "../ui/Button.astro";
 ---
 
 <section id="formules" class="scroll-mt-24 py-16 sm:py-20" aria-labelledby="formules-titre">
   <Container>
     <SectionHeading
       id="formules-titre"
-      eyebrow="Accompagnement"
-      title="Un passage, une année, ou deux saisons"
-      lede="Le rythme se cale sur l'usage de la résidence. L'abonnement annuel ou sur deux ans reste une formule à confirmer par devis."
+      eyebrow="Formules"
+      title="Ponctuelle, ou l'année"
+      lede="Deux façons de faire intervenir Iris. L'accompagnement annuel se joue au printemps et à l'automne."
     />
-    <ul class="mt-8 grid gap-4 lg:grid-cols-3">
+    <ul class="mt-8 grid gap-4 md:grid-cols-2">
       {
         carePlans.map((plan) => (
           <li>
             <a
               href={`/devis?rythme=${plan.id}`}
               class:list={[
-                "flex h-full cursor-pointer flex-col rounded-[1.5rem] p-6 ring-1 transition duration-150 hover:-translate-y-0.5 hover:ring-brass hover:shadow-[0_18px_36px_-24px_rgb(26_62_110_/_0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass",
-                plan.id === "annuel"
-                  ? "bg-iris-deep text-paper ring-iris-deep"
-                  : "bg-paper text-ink ring-line",
+                "flex h-full flex-col rounded-[1.5rem] p-6 ring-1 transition duration-150 hover:-translate-y-0.5 hover:ring-brass sm:p-8",
+                plan.id === "annuel" ? "bg-iris-deep text-paper ring-iris-deep" : "bg-paper text-ink ring-line",
               ]}
             >
             <p class:list={["text-xs font-medium tracking-[0.14em] uppercase", plan.id === "annuel" ? "text-brass-light" : "text-brass"]}>
               {plan.horizon}
             </p>
-            <h3 class="mt-2 font-serif text-2xl">{plan.title}</h3>
-            <p class:list={["mt-3 text-sm leading-relaxed", plan.id === "annuel" ? "text-paper/80" : "text-mute"]}>
+            <h3 class="mt-2 font-serif text-3xl">{plan.title}</h3>
+            <p class:list={["mt-3 leading-relaxed", plan.id === "annuel" ? "text-paper/80" : "text-mute"]}>
               {plan.summary}
             </p>
-            <ul class="mt-5 space-y-2 text-sm">
+            <ul class="mt-6 space-y-3 text-sm">
               {plan.points.map((point) => (
-                <li class="flex gap-2">
-                  <span aria-hidden="true">·</span>
+                <li class="flex gap-3">
+                  <span class:list={["mt-1 size-1.5 shrink-0 rounded-full", plan.id === "annuel" ? "bg-brass-light" : "bg-brass"]} aria-hidden="true" />
                   <span>{point}</span>
                 </li>
               ))}
             </ul>
-            <p class:list={["mt-6 text-sm leading-relaxed", plan.id === "annuel" ? "text-paper/75" : "text-mute"]}>
-              {plan.priceNote}
-            </p>
+            {
+              plan.priceNote ? (
+                <p class:list={["mt-6 text-sm leading-relaxed", plan.id === "annuel" ? "text-paper/75" : "text-mute"]}>
+                  {plan.priceNote}
+                </p>
+              ) : null
+            }
             </a>
           </li>
         ))
       }
     </ul>
-    <div class="mt-8">
-      <Button href="/devis">Parler d'une formule</Button>
-    </div>
   </Container>
 </section>

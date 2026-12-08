@@ -11,9 +11,10 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  noIndex?: boolean;
 }
 
-const { title = site.name, description = site.description } = Astro.props;
+const { title = site.name, description = site.description, noIndex = false } = Astro.props;
 const fullTitle = title === site.name ? `${site.name} · ${site.tagline}` : `${title} · ${site.name}`;
 const canonical = new URL(Astro.url.pathname, site.url).toString();
 ---
@@ -25,6 +26,7 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#FAF5EF" />
     <meta property="og:title" content={fullTitle} />

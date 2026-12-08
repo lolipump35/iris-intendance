@@ -1,30 +1,21 @@
 ---
-import QuoteForm from "../components/devis/QuoteForm.astro";
-import Disclaimer from "../components/ui/Disclaimer.astro";
+import Estimator from "../components/devis/Estimator.astro";
 import Container from "../components/ui/Container.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const rythme = Astro.url.searchParams.get("rythme");
+const preset = rythme === "annuel" || rythme === "ponctuel" ? rythme : "";
 ---
 
 <BaseLayout
-  title="Demande de devis"
-  description="Décrivez le logement et les prestations souhaitées. La demande part sans appel téléphonique."
+  title="Devis"
+  description="Estimez un passage ou un suivi annuel : prestations, surfaces, déplacement depuis Concarneau. Montant indicatif, validé ensemble avant intervention."
 >
-  <main id="contenu" class="min-h-[70vh] py-14 sm:py-20">
+  <main id="contenu" class="min-h-[70vh] py-12 sm:py-16">
     <Container>
-      <div class="max-w-3xl">
-        <p class="text-sm font-medium tracking-[0.16em] text-leaf uppercase">Devis</p>
-        <h1 class="mt-3 font-serif text-4xl leading-tight font-medium tracking-tight sm:text-5xl">
-          Une demande, sans appel
-        </h1>
-        <p class="mt-5 text-lg leading-relaxed text-mute">
-          Indiquez le logement, la surface et les prestations. Iris revient vers vous avec une fourchette, puis un devis.
-        </p>
-        <div class="mt-8">
-          <Disclaimer />
-        </div>
-        <div class="mt-8 rounded-[1.75rem] bg-paper p-5 ring-1 ring-line sm:p-8">
-          <QuoteForm />
-        </div>
+      <p class="text-sm font-medium tracking-[0.16em] text-brass uppercase">Devis</p>
+      <div class="mt-8">
+        <Estimator preset={preset} />
       </div>
     </Container>
   </main>

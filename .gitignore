@@ -18,6 +18,9 @@ pnpm-debug.log*
 .env.production
 .dev.vars
 
+# demandes de devis (coordonnées)
+data/devis-inbox.json
+
 # cloudflare
 .wrangler/
 .output/

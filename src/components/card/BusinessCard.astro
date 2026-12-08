@@ -1,0 +1,127 @@
+---
+interface Props {
+  face: "recto" | "verso";
+}
+
+const { face } = Astro.props;
+const src = face === "recto" ? "/lab/card-logo.png" : "/lab/card-qr.png";
+const label = face === "recto" ? "Recto de la carte de visite" : "Verso de la carte de visite";
+---
+
+<article
+  class="card"
+  data-card={face}
+  data-show-bleed="on"
+  data-show-cut="on"
+  data-show-safe="on"
+  aria-label={label}
+>
+  <div class="art">
+    <img src={src} alt="" draggable="false" data-art />
+    {face === "verso" && <p class="phone">07 68 81 90 26</p>}
+  </div>
+  <div class="bleed-mark" data-guide="bleed"></div>
+  <div class="cut-mark" data-guide="cut"></div>
+  <div class="safe-mark" data-guide="safe"></div>
+</article>
+
+<style>
+  .card {
+    --trim-w: 85;
+    --trim-h: 55;
+    --art: 88;
+    --dx: 0;
+    --dy: 0;
+
+    position: relative;
+    box-sizing: border-box;
+    width: calc((var(--trim-w) + var(--bleed, 3) * 2) * 1mm);
+    height: calc((var(--trim-h) + var(--bleed, 3) * 2) * 1mm);
+    background: var(--card-beige, #f4efe6);
+    overflow: hidden;
+  }
+
+  .card[data-card="recto"] {
+    --art: 92;
+  }
+
+  .card[data-card="verso"] {
+    --art: 72;
+  }
+
+  .art {
+    position: absolute;
+    left: calc((var(--bleed) + var(--safe)) * 1mm);
+    top: calc((var(--bleed) + var(--safe)) * 1mm);
+    width: calc((var(--trim-w) - var(--safe) * 2) * 1mm);
+    height: calc((var(--trim-h) - var(--safe) * 2) * 1mm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6mm;
+    transform: translate(calc(var(--dx) * 1mm), calc(var(--dy) * 1mm));
+  }
+
+  .art img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(var(--art) * 1%);
+    max-height: calc(var(--art) * 1%);
+    object-fit: contain;
+    user-select: none;
+  }
+
+  .card[data-card="verso"] .art img {
+    max-height: min(calc(var(--art) * 1%), calc(100% - 5.2mm * var(--phone, 100) / 100));
+  }
+
+  .phone {
+    margin: 0;
+    color: #1a2c44;
+    font-family: "Outfit Variable", "Segoe UI", sans-serif;
+    font-size: calc(2.15mm * var(--phone, 100) / 100);
+    font-weight: 450;
+    letter-spacing: 0.18em;
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .bleed-mark,
+  .cut-mark,
+  .safe-mark {
+    position: absolute;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+
+  .bleed-mark {
+    inset: 0;
+    border: calc(var(--bleed) * 1mm) solid rgb(26 44 70 / 0.07);
+  }
+
+  .cut-mark {
+    left: calc(var(--bleed) * 1mm);
+    top: calc(var(--bleed) * 1mm);
+    width: calc(var(--trim-w) * 1mm);
+    height: calc(var(--trim-h) * 1mm);
+    border: 0.28mm dashed #1a2c46;
+  }
+
+  .safe-mark {
+    left: calc((var(--bleed) + var(--safe)) * 1mm);
+    top: calc((var(--bleed) + var(--safe)) * 1mm);
+    width: calc((var(--trim-w) - var(--safe) * 2) * 1mm);
+    height: calc((var(--trim-h) - var(--safe) * 2) * 1mm);
+    border: 0.28mm dashed #8d6a32;
+  }
+
+  .card[data-show-bleed="off"] .bleed-mark,
+  .card[data-show-cut="off"] .cut-mark,
+  .card[data-show-safe="off"] .safe-mark {
+    display: none;
+  }
+</style>

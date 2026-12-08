@@ -1,15 +1,22 @@
 ---
 import { site } from "../../config/site";
-import Button from "../ui/Button.astro";
 import Container from "../ui/Container.astro";
 
-const pathname = Astro.url.pathname;
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 const links = [
-  { href: "/#prestations", label: "Prestations" },
-  { href: "/#formules", label: "Formules" },
-  { href: "/#contact", label: "Contact" },
-  { href: "/compte", label: "Connexion" },
+  { href: "/#prestations", label: "Prestations", nav: "prestations" },
+  { href: "/#formules", label: "Formules", nav: "formules" },
+  { href: "/devis", label: "Devis", nav: "devis" },
+  { href: "/#contact", label: "Contact", nav: "contact" },
+  { href: "/compte", label: "Connexion", nav: "connexion" },
 ];
+
+function currentNav(nav: string) {
+  if (nav === "devis" && pathname === "/devis") return "page";
+  if (nav === "connexion" && pathname === "/compte") return "page";
+  if (nav === "prestations" && pathname.startsWith("/prestations")) return "page";
+  return undefined;
+}
 ---
 
 <header
@@ -32,23 +39,28 @@ const links = [
       </span>
     </a>
 
-    <nav class="hidden items-center gap-6 md:flex" aria-label="Navigation principale">
+    <nav class="relative hidden items-center gap-1 md:flex" data-section-nav aria-label="Navigation principale">
+      <span class="nav-glass" data-nav-glass aria-hidden="true"></span>
       {
         links.map((link) => (
           <a
             href={link.href}
-            class="text-sm text-mute hover:text-iris"
-            aria-current={pathname === link.href ? "page" : undefined}
+            class:list={[
+              "nav-link relative z-[1] rounded-full px-2.5 py-1.5 text-[0.8125rem] hover:text-iris lg:px-3 lg:text-sm",
+              link.nav === "devis" ? "font-medium text-brass-deep" : "text-mute",
+            ]}
+            data-nav={link.nav}
+            aria-current={currentNav(link.nav)}
           >
             {link.label}
           </a>
         ))
       }
-      <Button href="/devis" variant="emphasis">Devis</Button>
     </nav>
 
+    <p class="nav-chip md:hidden" data-nav-chip aria-hidden="true"></p>
+
     <div class="flex items-center gap-2 md:hidden">
-      <Button href="/devis" variant="emphasis" class="px-4 py-2">Devis</Button>
       <details class="menu relative">
         <summary class="cursor-pointer rounded-full px-3 py-2 text-sm font-medium" aria-label="Ouvrir le menu">
           Menu
@@ -71,9 +83,115 @@ const links = [
 </header>
 
 <script>
-  document.querySelectorAll("details.menu a").forEach((link) => {
-    link.addEventListener("click", () => {
-      link.closest("details")?.removeAttribute("open");
+  const sections = ["prestations", "formules", "contact"];
+
+  function activeNav() {
+    const path = location.pathname.replace(/\/$/, "") || "/";
+    if (path === "/devis") return "devis";
+    if (path === "/compte") return "connexion";
+    if (path.startsWith("/prestations")) return "prestations";
+    if (path.startsWith("/documentation")) return "documentation";
+    if (path !== "/") return null;
+    if (window.scrollY <= 48 || !document.getElementById("prestations")) return null;
+    const line = window.scrollY + 96;
+    let current: string | null = null;
+    for (const id of sections) {
+      const section = document.getElementById(id);
+      if (section && section.offsetTop <= line) current = id;
+    }
+    return current;
+  }
+
+  function placeNavGlass() {
+    const nav = document.querySelector<HTMLElement>("[data-section-nav]");
+    const glass = nav?.querySelector<HTMLElement>("[data-nav-glass]");
+    const chip = document.querySelector<HTMLElement>("[data-nav-chip]");
+    const current = activeNav();
+
+    nav?.querySelectorAll<HTMLElement>("[data-nav]").forEach((link) => {
+      const on = link.dataset.nav === current;
+      link.classList.toggle("is-current", on);
+      if (on) link.setAttribute("aria-current", link.dataset.nav === "prestations" || link.dataset.nav === "formules" || link.dataset.nav === "contact" ? "true" : "page");
+      else link.removeAttribute("aria-current");
     });
-  });
+
+    if (glass && nav) {
+      const link = current ? nav.querySelector<HTMLElement>(`[data-nav="${current}"]`) : null;
+      if (!link) glass.classList.remove("is-on");
+      else {
+        const navBox = nav.getBoundingClientRect();
+        const box = link.getBoundingClientRect();
+        glass.style.width = `${box.width}px`;
+        glass.style.height = `${box.height}px`;
+        glass.style.transform = `translate(${box.left - navBox.left}px, ${box.top - navBox.top}px)`;
+        glass.classList.add("is-on");
+      }
+    }
+
+    if (chip) {
+      const link = current ? document.querySelector<HTMLElement>(`[data-section-nav] [data-nav="${current}"]`) : null;
+      chip.textContent = link?.textContent?.trim() ?? "";
+      chip.classList.toggle("is-on", Boolean(current));
+    }
+  }
+
+  function closeMobileMenu(link: HTMLElement) {
+    if (link.getAttribute("data-menu-bound") === "true") return;
+    link.setAttribute("data-menu-bound", "true");
+    link.addEventListener("click", () => link.closest("details")?.removeAttribute("open"));
+  }
+
+  async function mountDocsLink() {
+    let role: string | null = null;
+    try {
+      const session = await fetch("/api/auth/session", { credentials: "same-origin" });
+      const body = (await session.json().catch(() => ({}))) as { role?: string | null };
+      role = body.role ?? null;
+    } catch {
+      role = null;
+    }
+    const navs = [document.querySelector<HTMLElement>("[data-section-nav]"), document.querySelector<HTMLElement>("details.menu nav")];
+    for (const nav of navs) {
+      if (!nav) continue;
+      const existing = nav.querySelector<HTMLElement>("[data-nav='documentation']");
+      if (role !== "admin") {
+        existing?.remove();
+        continue;
+      }
+      if (existing) continue;
+      const link = document.createElement("a");
+      link.href = "/documentation";
+      link.dataset.nav = "documentation";
+      link.textContent = "Documentation";
+      const mobile = Boolean(link && nav.closest("details"));
+      link.className = mobile
+        ? "block rounded-xl px-3 py-2 text-sm hover:bg-sand"
+        : "nav-link relative z-[1] rounded-full px-2.5 py-1.5 text-[0.8125rem] text-mute hover:text-iris lg:px-3 lg:text-sm";
+      const account = nav.querySelector("a[href='/compte']");
+      if (account) nav.insertBefore(link, account);
+      else nav.append(link);
+      if (mobile) closeMobileMenu(link);
+    }
+    placeNavGlass();
+  }
+
+  const marker = window as Window & { __irisNav?: boolean };
+  if (!marker.__irisNav) {
+    marker.__irisNav = true;
+    let frame = 0;
+    window.addEventListener(
+      "scroll",
+      () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(placeNavGlass);
+      },
+      { passive: true },
+    );
+    window.addEventListener("resize", placeNavGlass);
+    document.addEventListener("astro:page-load", () => {
+      document.querySelectorAll("details.menu a").forEach((link) => closeMobileMenu(link as HTMLElement));
+      void mountDocsLink();
+    });
+  }
+  void mountDocsLink();
 </script>

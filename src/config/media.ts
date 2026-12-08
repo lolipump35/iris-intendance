@@ -35,7 +35,7 @@ export const videos: VideoItem[] = [
 export const arrivalVideo = {
   playbackId: stored.playbackId,
   poster: stored.poster,
-  title: "La résidence tenue en votre absence",
-  caption: "Ce que couvre un passage, et comment la fourchette se lit selon la surface.",
+  title: "Votre propriété prête pour chacun de vos séjours.",
+  caption: "Intérieur et extérieur prêts à votre arrivée en toute sérénité.",
   posterTime: undefined as number | undefined,
 };

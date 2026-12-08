@@ -1,73 +1,87 @@
 ---
-import type { ServiceFamily } from "../../types/service";
+import { afterSap } from "../../config/estimates";
+import type { SurfaceBand } from "../../types/service";
 
 interface Props {
-  service: ServiceFamily;
+  bands: SurfaceBand[];
+  unit: string;
+  note: string;
+  sapEligible: boolean;
 }
 
-const { service } = Astro.props;
-const group = `surface-${service.slug}`;
+const { bands, unit, note, sapEligible } = Astro.props;
 ---
 
-<div data-surface-picker>
-  <fieldset>
-    <legend class="text-sm font-medium text-ink">Choisir une tranche pour la mettre en avant</legend>
-    <div class="mt-3 flex flex-wrap gap-2">
-      {
-        service.bands.map((band, index) => (
-          <label class="cursor-pointer">
-            <input
-              class="peer sr-only"
-              type="radio"
-              name={group}
-              value={band.id}
-              checked={index === 0}
-            />
-            <span class="inline-flex rounded-full bg-sand px-3 py-1.5 text-sm ring-1 ring-line peer-checked:bg-iris peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-iris">
-              {band.label}
-            </span>
-          </label>
-        ))
-      }
-    </div>
-  </fieldset>
-  <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+<div class="mt-8" data-surface-picker>
+  <p class="text-sm font-medium text-ink">Choisir une surface</p>
+  <div class="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Surface">
     {
-      service.bands.map((band) => (
-        <li
-          data-band={band.id}
-          class="rounded-2xl bg-sand p-4 ring-1 ring-line data-[selected]:bg-paper data-[selected]:ring-2 data-[selected]:ring-brass"
-        >
-          <h3 class="text-sm font-medium">{band.label}</h3>
-          <p class="mt-1 font-serif text-2xl tracking-tight">
-            {band.range}
-            <span class="ml-1 font-sans text-sm font-normal text-mute">{service.price.unit}</span>
-          </p>
-          <p class="mt-1 text-sm text-mute">{service.criterionLabel}</p>
-        </li>
+      bands.map((band, index) => (
+        <label class="cursor-pointer">
+          <input
+            class="peer sr-only"
+            type="radio"
+            name="surface"
+            value={band.id}
+            checked={index === 0}
+          />
+          <span class="inline-flex rounded-full bg-white px-3 py-2 text-sm text-ink ring-1 ring-line peer-checked:bg-iris peer-checked:text-linen peer-checked:ring-iris">
+            {band.label}
+          </span>
+        </label>
       ))
     }
-  </ul>
+  </div>
+
+  <div class="mt-6 grid gap-3 sm:grid-cols-2">
+    {
+      bands.map((band, index) => (
+        <article
+          class:list={["rounded-[1.25rem] bg-sand/70 px-4 py-4", index === 0 ? "" : "hidden"]}
+          data-band={band.id}
+          data-active={index === 0 ? "true" : "false"}
+        >
+          <p class="text-xs tracking-[0.12em] text-mute uppercase">{band.label}</p>
+          <p class="mt-2 font-serif text-3xl text-ink">{band.range}</p>
+          <p class="mt-1 text-sm text-mute">{unit}, avant avantage fiscal</p>
+          {
+            sapEligible ? (
+              <p class="mt-3 text-sm leading-relaxed text-ink">
+                Après avantage de 50 % : {afterSap(band.low).toLocaleString("fr-FR")} – {afterSap(band.high).toLocaleString("fr-FR")} €
+              </p>
+            ) : (
+              <p class="mt-3 text-sm leading-relaxed text-mute">Cette prestation n'entre pas dans le service à la personne.</p>
+            )
+          }
+        </article>
+      ))
+    }
+  </div>
+  {note ? <p class="mt-4 max-w-xl text-sm leading-relaxed text-mute">{note}</p> : null}
+  <p class="mt-3 text-xs leading-relaxed text-mute/80">* Estimation indicative, non contractuelle. L'avantage de 50 % dépend des conditions du service à la personne et de votre situation fiscale.</p>
 </div>
 
 <script>
-  function paint(root: HTMLElement) {
-    const selected = root.querySelector<HTMLInputElement>("input:checked")?.value;
-    root.querySelectorAll<HTMLElement>("[data-band]").forEach((item) => {
-      if (item.dataset.band === selected) item.setAttribute("data-selected", "");
-      else item.removeAttribute("data-selected");
-    });
-  }
-
-  function bind() {
+  function bindSurfacePickers() {
     document.querySelectorAll<HTMLElement>("[data-surface-picker]").forEach((root) => {
       if (root.dataset.bound === "true") return;
       root.dataset.bound = "true";
-      root.addEventListener("change", () => paint(root));
-      paint(root);
+      const cards = [...root.querySelectorAll<HTMLElement>("[data-band]")];
+      const show = (id: string) => {
+        cards.forEach((card) => {
+          const on = card.dataset.band === id;
+          card.classList.toggle("hidden", !on);
+          card.dataset.active = on ? "true" : "false";
+        });
+      };
+      root.querySelectorAll<HTMLInputElement>('input[name="surface"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          if (input.checked) show(input.value);
+        });
+      });
     });
   }
 
-  bind();
-  document.addEventListener("astro:page-load", bind);
+  bindSurfacePickers();
+  document.addEventListener("astro:page-load", bindSurfacePickers);
 </script>

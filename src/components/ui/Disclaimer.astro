@@ -4,19 +4,17 @@ interface Props {
   quiet?: boolean;
 }
 const { compact = false, quiet = false } = Astro.props;
-import { disclaimerBody, disclaimerLead } from "../../config/site";
+import { disclaimerLead } from "../../config/site";
 ---
 
 <aside
   role="note"
   class:list={[
-    quiet ? "text-mute" : "rounded-2xl border border-brass bg-paper text-ink",
-    !quiet && (compact ? "px-4 py-3" : "px-5 py-4"),
+    quiet ? "text-mute/75" : "text-mute/80",
+    quiet ? "" : "px-0 py-0",
   ]}
 >
-  <p class:list={["leading-relaxed", quiet ? "text-xs" : compact ? "text-sm" : "text-sm sm:text-base"]}>
-    <strong class:list={["font-medium", quiet ? "text-mute" : "text-iris-deep"]}>{disclaimerLead}</strong>
-    {" "}
-    {disclaimerBody}
+  <p class:list={["leading-relaxed", quiet || !compact ? "text-xs" : "text-xs"]}>
+    <span class="text-mute/80">* {disclaimerLead}</span>
   </p>
 </aside>

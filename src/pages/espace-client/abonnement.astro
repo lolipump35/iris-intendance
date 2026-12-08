@@ -4,14 +4,14 @@ import ModulePage from "../../components/ui/ModulePage.astro";
 import { carePlans } from "../../config/services";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-const plans = carePlans.filter((plan) => plan.id === "annuel" || plan.id === "bisannuel");
+const plans = carePlans.filter((plan) => plan.id === "annuel");
 ---
 
-<BaseLayout title="Abonnement" description="Abonnement annuel ou sur deux ans pour l'entretien d'une résidence.">
+  <BaseLayout title="Abonnement" description="Accompagnement annuel pour l'entretien d'une résidence.">
   <ModulePage
     kicker="Espace client"
     title="Abonnement"
-    lede="Aucun abonnement n'est actif ici. La fiche client reprendra la formule annuelle ou la formule deux ans, avec sa date de renouvellement."
+    lede="Aucun abonnement n'est actif ici. La fiche client reprendra l'accompagnement annuel, avec ses passages de printemps et d'automne."
   >
     <Disclaimer compact />
     <ul class="grid gap-3">

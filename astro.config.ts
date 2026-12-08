@@ -6,9 +6,11 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type ViteUserConfig } from "astro/config";
 import { site } from "./src/config/site";
 import { handleApi } from "./src/server/api";
+import { canReadToolDocs, isToolDocsPath } from "./src/server/tool-docs-access";
 import { setAccountsIo } from "./src/server/accounts";
 import { setImageIo, setPublicFileWriter } from "./src/server/images";
 import { setArrivalVideoIo } from "./src/server/video-store";
+import { setQuoteIo } from "./src/server/quote-inbox";
 
 const disk = {
   read: (path: string) => readFile(path, "utf8"),
@@ -18,6 +20,13 @@ const disk = {
 setArrivalVideoIo(disk);
 setAccountsIo(disk);
 setImageIo(disk);
+setQuoteIo({
+  read: disk.read,
+  write: async (path, body) => {
+    await mkdir(dirname(path), { recursive: true });
+    await disk.write(path, body);
+  },
+});
 
 /** Racine du dépôt, lue par les stores pendant `astro dev`. */
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
@@ -44,7 +53,7 @@ function loadServerEnv(): Record<string, string> {
 (globalThis as { __irisEnv?: Record<string, string> }).__irisEnv = loadServerEnv();
 
 function irisApiPlugin(): NonNullable<ViteUserConfig["plugins"]>[number] {
-  const attach = (server: {
+  const attach = (preview: boolean) => (server: {
     middlewares: {
       use: (
         handler: (
@@ -64,6 +73,31 @@ function irisApiPlugin(): NonNullable<ViteUserConfig["plugins"]>[number] {
       const raw = req.url ?? "";
       (globalThis as { __irisProjectRoot?: string }).__irisProjectRoot = projectRoot;
       (globalThis as { __irisEnv?: Record<string, string> }).__irisEnv = loadServerEnv();
+      const pathOnly = raw.split("?")[0] ?? raw;
+      // Les pages statiques ne reçoivent pas le cookie : le contrôle se fait avant le rendu.
+      if (isToolDocsPath(pathOnly)) {
+        const cookie = req.headers.cookie;
+        const cookieHeader = Array.isArray(cookie) ? cookie.join("; ") : (cookie ?? null);
+        if (!(await canReadToolDocs(cookieHeader))) {
+          res.statusCode = 404;
+          res.setHeader("content-type", "text/html; charset=utf-8");
+          res.setHeader("cache-control", "private, no-store");
+          if (preview) {
+            try {
+              res.end(await readFile(fileURLToPath(new URL("./dist/404.html", import.meta.url)), "utf8"));
+            } catch {
+              res.end("Page introuvable");
+            }
+          } else {
+            const host = (Array.isArray(req.headers.host) ? req.headers.host[0] : req.headers.host) || "localhost:4321";
+            const notFound = await fetch(`http://${host}/404`);
+            res.end(await notFound.text());
+          }
+          return;
+        }
+        res.setHeader("cache-control", "private, no-store");
+        res.setHeader("x-robots-tag", "noindex, nofollow");
+      }
       if (!raw.startsWith("/api/")) {
         next();
         return;
@@ -103,15 +137,15 @@ function irisApiPlugin(): NonNullable<ViteUserConfig["plugins"]>[number] {
 
   return {
     name: "iris-api",
-    configureServer: attach,
-    configurePreviewServer: attach,
+    configureServer: attach(false),
+    configurePreviewServer: attach(true),
   };
 }
 
 interface NodeResponse {
   statusCode: number;
   setHeader: (name: string, value: string | string[]) => void;
-  end: (body?: Buffer) => void;
+  end: (body?: Buffer | string) => void;
 }
 
 export default defineConfig({

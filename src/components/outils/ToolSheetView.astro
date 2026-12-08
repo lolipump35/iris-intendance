@@ -1,0 +1,76 @@
+---
+import { renderInline, renderPieces, type ToolSheet } from "../../lib/tool-sheet";
+
+interface Props {
+  sheet: ToolSheet;
+}
+
+const { sheet } = Astro.props;
+---
+
+<article class="space-y-10">
+  <section>
+    <h2 class="font-serif text-2xl font-medium text-iris">{sheet.overviewTitle}</h2>
+    <div class="mt-4" set:html={renderPieces(sheet.overview)} />
+  </section>
+
+  {
+    sheet.advice.length > 0 && (
+      <section>
+        <h2 class="font-serif text-2xl font-medium text-iris">{sheet.adviceTitle}</h2>
+        <div class="mt-4 grid gap-3">
+          {sheet.advice.map((block) => (
+            <section class="rounded-2xl bg-paper px-5 py-4 ring-1 ring-line">
+              {block.title && <h3 class="font-serif text-xl font-medium text-iris">{block.title}</h3>}
+              <div class:list={[block.title && "mt-3"]} set:html={renderPieces(block.pieces)} />
+            </section>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    sheet.forbidden.length > 0 && (
+      <section class="rounded-2xl bg-[#f8ecec] px-5 py-5 ring-1 ring-[#e4c4c4]">
+        <h2 class="font-serif text-2xl font-medium text-[#7a2433]">{sheet.forbiddenTitle}</h2>
+        <div class="mt-4" set:html={renderPieces(sheet.forbidden, "tool-list is-alert")} />
+      </section>
+    )
+  }
+
+  {
+    sheet.rows.length > 0 && (
+      <section>
+        <h2 class="font-serif text-2xl font-medium text-iris">{sheet.tableTitle}</h2>
+        <div class="mt-4 overflow-x-auto rounded-2xl bg-paper ring-1 ring-line">
+          <table class="w-full min-w-[34rem] border-collapse text-left text-sm">
+            <thead class="bg-sand text-iris">
+              <tr>
+                <th class="w-[34%] px-4 py-3 font-medium" set:html={renderInline(sheet.tableHeaders[0])} />
+                <th class="px-4 py-3 font-medium" set:html={renderInline(sheet.tableHeaders[1])} />
+              </tr>
+            </thead>
+            <tbody>
+              {sheet.rows.map((row) => (
+                <tr class="border-t border-line align-top">
+                  <th class="px-4 py-3 font-medium text-ink" scope="row" set:html={renderInline(row.label)} />
+                  <td class="px-4 py-3 leading-relaxed text-mute" set:html={renderInline(row.value)} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    sheet.extras.map((block) => (
+      <section>
+        <h2 class="font-serif text-2xl font-medium text-iris">{block.title}</h2>
+        <div class="mt-4" set:html={renderPieces(block.pieces)} />
+      </section>
+    ))
+  }
+</article>

@@ -1,0 +1,855 @@
+---
+import "@fontsource-variable/fraunces/soft.css";
+import "@fontsource-variable/outfit/wght.css";
+import BusinessCard from "../../components/card/BusinessCard.astro";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lab carte de visite · Iris</title>
+  </head>
+  <body>
+    <div class="lab">
+      <aside class="panel">
+        <p class="kicker">Lab</p>
+        <h1>Carte de visite</h1>
+        <p class="intro">
+          Format horizontal 85 × 55 mm, fond perdu de 3 mm (91 × 61 mm à l’impression). Le recto et le verso partagent le même beige. Les repères ne sortent pas à l’export.
+        </p>
+        <div class="save-row">
+          <button id="save-lab" type="button">Enregistrer</button>
+          <button id="export-lab" type="button">Exporter les deux faces</button>
+          <p id="save-status" class="hint">Le dernier réglage reste dans ce navigateur.</p>
+        </div>
+
+        <section class="block" aria-labelledby="fond-titre">
+          <h2 id="fond-titre">Fond</h2>
+          <label class="field color-field">
+            <span>Beige commun</span>
+            <input id="beige" type="color" value="#f4efe6" />
+            <input id="beige-hex" type="text" value="#F4EFE6" spellcheck="false" maxlength="7" />
+          </label>
+          <p class="hint">Une seule couleur pour les deux faces. Le logo et le QR sont posés dessus, sans être redessinés.</p>
+        </section>
+
+        <section class="block" aria-labelledby="reperes-titre">
+          <h2 id="reperes-titre">Repères d’impression</h2>
+          <label class="check">
+            <input id="show-bleed" type="checkbox" checked />
+            Fond perdu
+          </label>
+          <label class="check">
+            <input id="show-cut" type="checkbox" checked />
+            Zone de coupe (85 × 55 mm)
+          </label>
+          <label class="check">
+            <input id="show-safe" type="checkbox" checked />
+            Zone de sécurité
+          </label>
+          <label class="field">
+            <span>Fond perdu <output id="bleed-out">3,0</output>&nbsp;mm</span>
+            <input id="bleed" type="range" min="0" max="5" step="0.5" value="3" />
+          </label>
+          <label class="field">
+            <span>Marge de sécurité <output id="safe-out">3,0</output>&nbsp;mm</span>
+            <input id="safe" type="range" min="2" max="6" step="0.5" value="3" />
+          </label>
+          <p id="format-read" class="hint">Impression 91 × 61 mm. Coupe 85 × 55 mm.</p>
+        </section>
+
+        <section class="block" aria-labelledby="recto-titre">
+          <h2 id="recto-titre">Recto · logo</h2>
+          <label class="field">
+            <span>Taille <output id="recto-scale-out">92</output>&nbsp;%</span>
+            <input id="recto-scale" type="range" min="40" max="100" step="1" value="92" />
+          </label>
+          <label class="field">
+            <span>Décalage horizontal <output id="recto-x-out">0</output>&nbsp;mm</span>
+            <input id="recto-x" type="range" min="-6" max="6" step="0.5" value="0" />
+          </label>
+          <label class="field">
+            <span>Décalage vertical <output id="recto-y-out">0</output>&nbsp;mm</span>
+            <input id="recto-y" type="range" min="-6" max="6" step="0.5" value="0" />
+          </label>
+          <label class="field">
+            <span>Fichier</span>
+            <input id="recto-file" type="file" accept="image/*" />
+          </label>
+          <label class="field">
+            <span>Ou une adresse</span>
+            <input id="recto-url" type="text" placeholder="/lab/card-logo.png" spellcheck="false" />
+          </label>
+          <div class="actions">
+            <button id="recto-download" type="button">Télécharger le recto</button>
+            <button id="recto-reset" type="button">Logo d’origine</button>
+          </div>
+          <p class="hint">L’image tient dans la zone de sécurité, entière, sans être étirée.</p>
+        </section>
+
+        <section class="block" aria-labelledby="verso-titre">
+          <h2 id="verso-titre">Verso · QR code</h2>
+          <label class="field">
+            <span>Taille <output id="verso-scale-out">72</output>&nbsp;%</span>
+            <input id="verso-scale" type="range" min="40" max="100" step="1" value="72" />
+          </label>
+          <label class="field">
+            <span>Taille du numéro <output id="phone-size-out">100</output>&nbsp;%</span>
+            <input id="phone-size" type="range" min="70" max="220" step="1" value="100" />
+          </label>
+          <label class="field">
+            <span>Décalage horizontal <output id="verso-x-out">0</output>&nbsp;mm</span>
+            <input id="verso-x" type="range" min="-6" max="6" step="0.5" value="0" />
+          </label>
+          <label class="field">
+            <span>Décalage vertical <output id="verso-y-out">0</output>&nbsp;mm</span>
+            <input id="verso-y" type="range" min="-6" max="6" step="0.5" value="0" />
+          </label>
+          <label class="field">
+            <span>Fichier</span>
+            <input id="verso-file" type="file" accept="image/*" />
+          </label>
+          <label class="field">
+            <span>Ou une adresse</span>
+            <input id="verso-url" type="text" placeholder="/lab/card-qr.png" spellcheck="false" />
+          </label>
+          <div class="actions">
+            <button id="verso-download" type="button">Télécharger le verso</button>
+            <button id="verso-reset" type="button">QR d’origine</button>
+          </div>
+          <p class="hint">Le QR reste carré, avec sa marge claire. Il n’est ni rogné ni redessiné.</p>
+        </section>
+
+        <section class="block" aria-labelledby="ecran-titre">
+          <h2 id="ecran-titre">Écran</h2>
+          <label class="field">
+            <span>Échelle d’affichage <output id="zoom-out">100</output>&nbsp;%</span>
+            <input id="zoom" type="range" min="40" max="140" step="1" value="100" />
+          </label>
+          <div class="actions">
+            <button id="zoom-fit" type="button">Ajuster à l’écran</button>
+            <button id="print" type="button">Imprimer</button>
+          </div>
+          <p class="hint">L’échelle ne change pas la carte. L’export sort au fond perdu, à 300 ppp.</p>
+        </section>
+      </aside>
+
+      <main class="stage" id="stage">
+        <div class="board" id="board">
+          <div class="pair" id="pair">
+            <figure class="face">
+              <figcaption>Recto</figcaption>
+              <BusinessCard face="recto" />
+            </figure>
+            <figure class="face">
+              <figcaption>Verso</figcaption>
+              <BusinessCard face="verso" />
+            </figure>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      import { toPng } from "html-to-image";
+
+      const pair = document.querySelector<HTMLElement>("#pair");
+      const board = document.querySelector<HTMLElement>("#board");
+      const stage = document.querySelector<HTMLElement>("#stage");
+      const saveButton = document.querySelector<HTMLButtonElement>("#save-lab");
+      const exportButton = document.querySelector<HTMLButtonElement>("#export-lab");
+      const rectoDownload = document.querySelector<HTMLButtonElement>("#recto-download");
+      const versoDownload = document.querySelector<HTMLButtonElement>("#verso-download");
+      const saveStatus = document.querySelector<HTMLElement>("#save-status");
+      const beige = document.querySelector<HTMLInputElement>("#beige");
+      const beigeHex = document.querySelector<HTMLInputElement>("#beige-hex");
+      const showBleed = document.querySelector<HTMLInputElement>("#show-bleed");
+      const showCut = document.querySelector<HTMLInputElement>("#show-cut");
+      const showSafe = document.querySelector<HTMLInputElement>("#show-safe");
+      const bleed = document.querySelector<HTMLInputElement>("#bleed");
+      const bleedOut = document.querySelector<HTMLOutputElement>("#bleed-out");
+      const safe = document.querySelector<HTMLInputElement>("#safe");
+      const safeOut = document.querySelector<HTMLOutputElement>("#safe-out");
+      const formatRead = document.querySelector<HTMLElement>("#format-read");
+      const zoom = document.querySelector<HTMLInputElement>("#zoom");
+      const zoomOut = document.querySelector<HTMLOutputElement>("#zoom-out");
+      const phoneSize = document.querySelector<HTMLInputElement>("#phone-size");
+      const phoneSizeOut = document.querySelector<HTMLOutputElement>("#phone-size-out");
+      const zoomFit = document.querySelector<HTMLButtonElement>("#zoom-fit");
+      const printButton = document.querySelector<HTMLButtonElement>("#print");
+
+      const faces = ["recto", "verso"] as const;
+      type Face = (typeof faces)[number];
+
+      const controls = Object.fromEntries(
+        faces.map((face) => [
+          face,
+          {
+            scale: document.querySelector<HTMLInputElement>(`#${face}-scale`),
+            scaleOut: document.querySelector<HTMLOutputElement>(`#${face}-scale-out`),
+            x: document.querySelector<HTMLInputElement>(`#${face}-x`),
+            xOut: document.querySelector<HTMLOutputElement>(`#${face}-x-out`),
+            y: document.querySelector<HTMLInputElement>(`#${face}-y`),
+            yOut: document.querySelector<HTMLOutputElement>(`#${face}-y-out`),
+            file: document.querySelector<HTMLInputElement>(`#${face}-file`),
+            url: document.querySelector<HTMLInputElement>(`#${face}-url`),
+            reset: document.querySelector<HTMLButtonElement>(`#${face}-reset`),
+          },
+        ]),
+      ) as Record<
+        Face,
+        {
+          scale: HTMLInputElement | null;
+          scaleOut: HTMLOutputElement | null;
+          x: HTMLInputElement | null;
+          xOut: HTMLOutputElement | null;
+          y: HTMLInputElement | null;
+          yOut: HTMLOutputElement | null;
+          file: HTMLInputElement | null;
+          url: HTMLInputElement | null;
+          reset: HTMLButtonElement | null;
+        }
+      >;
+
+      if (
+        !pair ||
+        !board ||
+        !stage ||
+        !saveButton ||
+        !exportButton ||
+        !rectoDownload ||
+        !versoDownload ||
+        !saveStatus ||
+        !beige ||
+        !beigeHex ||
+        !showBleed ||
+        !showCut ||
+        !showSafe ||
+        !bleed ||
+        !bleedOut ||
+        !safe ||
+        !safeOut ||
+        !formatRead ||
+        !zoom ||
+        !zoomOut ||
+        !phoneSize ||
+        !phoneSizeOut ||
+        !zoomFit ||
+        !printButton ||
+        faces.some((face) => Object.values(controls[face]).some((node) => !node))
+      ) {
+        throw new Error("Lab carte incomplet");
+      }
+
+      const recto = controls.recto;
+      const verso = controls.verso;
+      const defaults = { recto: "/lab/card-logo.png", verso: "/lab/card-qr.png" };
+      const storageKey = "iris-card-lab";
+      let restoring = false;
+
+      type FaceState = { scale: number; x: number; y: number; src: string };
+      type Snapshot = {
+        beige: string;
+        bleed: number;
+        safe: number;
+        guides: { bleed: boolean; cut: boolean; safe: boolean };
+        zoom: number;
+        phone: number;
+        recto: FaceState;
+        verso: FaceState;
+      };
+
+      function cardOf(face: Face) {
+        return pair.querySelector<HTMLElement>(`[data-card="${face}"]`);
+      }
+
+      function mm(value: number) {
+        return value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      }
+
+      function emptySnapshot(): Snapshot {
+        return {
+          beige: "#f4efe6",
+          bleed: 3,
+          safe: 3,
+          guides: { bleed: true, cut: true, safe: true },
+          zoom: 100,
+          phone: 100,
+          recto: { scale: 92, x: 0, y: 0, src: "" },
+          verso: { scale: 72, x: 0, y: 0, src: "" },
+        };
+      }
+
+      function readSnapshot(): Snapshot {
+        const base = emptySnapshot();
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw) as Partial<Snapshot>;
+          return {
+            ...base,
+            ...parsed,
+            guides: { ...base.guides, ...parsed.guides },
+            recto: { ...base.recto, ...parsed.recto },
+            verso: { ...base.verso, ...parsed.verso },
+          };
+        } catch {
+          return base;
+        }
+      }
+
+      function writeSnapshot(snapshot: Snapshot) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(snapshot));
+          saveStatus.textContent = "Dernier état enregistré dans ce navigateur.";
+        } catch {
+          saveStatus.textContent = "L’enregistrement n’a pas pu être conservé dans ce navigateur.";
+        }
+      }
+
+      async function storedImage(src: string) {
+        if (!src.startsWith("blob:")) return src;
+        const response = await fetch(src);
+        const blob = await response.blob();
+        return await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function applyBeige(value: string) {
+        const next = /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : "#f4efe6";
+        pair.style.setProperty("--card-beige", next);
+        beige.value = next;
+        beigeHex.value = next.toUpperCase();
+      }
+
+      function applyGuides() {
+        for (const card of pair.querySelectorAll<HTMLElement>("[data-card]")) {
+          card.dataset.showBleed = showBleed.checked ? "on" : "off";
+          card.dataset.showCut = showCut.checked ? "on" : "off";
+          card.dataset.showSafe = showSafe.checked ? "on" : "off";
+        }
+      }
+
+      function applyMeasures() {
+        const bleedMm = Number(bleed.value);
+        const safeMm = Number(safe.value);
+        pair.style.setProperty("--bleed", String(bleedMm));
+        pair.style.setProperty("--safe", String(safeMm));
+        bleedOut.value = mm(bleedMm);
+        safeOut.value = mm(safeMm);
+        const printW = 85 + bleedMm * 2;
+        const printH = 55 + bleedMm * 2;
+        formatRead.textContent = `Impression ${mm(printW)} × ${mm(printH)} mm. Coupe 85 × 55 mm.`;
+      }
+
+      function applyFace(face: Face) {
+        const card = cardOf(face);
+        const control = controls[face];
+        if (!card || !control.scale || !control.x || !control.y || !control.scaleOut || !control.xOut || !control.yOut) return;
+        card.style.setProperty("--art", control.scale.value);
+        card.style.setProperty("--dx", control.x.value);
+        card.style.setProperty("--dy", control.y.value);
+        control.scaleOut.value = control.scale.value;
+        control.xOut.value = mm(Number(control.x.value));
+        control.yOut.value = mm(Number(control.y.value));
+      }
+
+      function applyPhone(value = Number(phoneSize.value)) {
+        const next = Math.min(220, Math.max(70, Math.round(value)));
+        cardOf("verso")?.style.setProperty("--phone", String(next));
+        phoneSize.value = String(next);
+        phoneSizeOut.value = String(next);
+      }
+
+      function applyZoom(value = Number(zoom.value)) {
+        const next = Math.min(140, Math.max(40, Math.round(value)));
+        board.style.setProperty("--zoom", String(next / 100));
+        zoom.value = String(next);
+        zoomOut.value = String(next);
+      }
+
+      function setArt(face: Face, src: string) {
+        const image = cardOf(face)?.querySelector<HTMLImageElement>("[data-art]");
+        const control = controls[face];
+        if (!image || !control.url) return;
+        image.src = src || defaults[face];
+        control.url.value = src.startsWith("blob:") || src.startsWith("data:") ? "" : src;
+      }
+
+      function currentFace(face: Face): FaceState {
+        const control = controls[face];
+        const image = cardOf(face)?.querySelector<HTMLImageElement>("[data-art]");
+        const src = image?.getAttribute("src") ?? "";
+        return {
+          scale: Number(control.scale?.value),
+          x: Number(control.x?.value),
+          y: Number(control.y?.value),
+          src: src === defaults[face] ? "" : src,
+        };
+      }
+
+      async function currentSnapshot(): Promise<Snapshot> {
+        const rectoState = currentFace("recto");
+        const versoState = currentFace("verso");
+        if (rectoState.src.startsWith("blob:")) rectoState.src = await storedImage(rectoState.src);
+        if (versoState.src.startsWith("blob:")) versoState.src = await storedImage(versoState.src);
+        return {
+          beige: beigeHex.value.toLowerCase(),
+          bleed: Number(bleed.value),
+          safe: Number(safe.value),
+          guides: { bleed: showBleed.checked, cut: showCut.checked, safe: showSafe.checked },
+          zoom: Number(zoom.value),
+          phone: Number(phoneSize.value),
+          recto: rectoState,
+          verso: versoState,
+        };
+      }
+
+      async function remember() {
+        if (restoring) return;
+        writeSnapshot(await currentSnapshot());
+      }
+
+      function restore() {
+        const snapshot = readSnapshot();
+        restoring = true;
+        applyBeige(snapshot.beige);
+        bleed.value = String(snapshot.bleed);
+        safe.value = String(snapshot.safe);
+        showBleed.checked = snapshot.guides.bleed;
+        showCut.checked = snapshot.guides.cut;
+        showSafe.checked = snapshot.guides.safe;
+        for (const face of faces) {
+          const control = controls[face];
+          const state = snapshot[face];
+          if (!control.scale || !control.x || !control.y) continue;
+          control.scale.value = String(state.scale);
+          control.x.value = String(state.x);
+          control.y.value = String(state.y);
+          setArt(face, state.src);
+          applyFace(face);
+        }
+        applyMeasures();
+        applyGuides();
+        applyZoom(snapshot.zoom);
+        applyPhone(snapshot.phone);
+        restoring = false;
+      }
+
+      function fit() {
+        const availableW = stage.clientWidth - 48;
+        const availableH = stage.clientHeight - 36;
+        const scale = Math.min(1.4, availableW / pair.offsetWidth, availableH / pair.offsetHeight);
+        applyZoom(Math.round(scale * 100));
+        void remember();
+      }
+
+      async function exportFace(face: Face) {
+        const card = cardOf(face);
+        if (!card) return;
+        const previous = {
+          bleed: card.dataset.showBleed,
+          cut: card.dataset.showCut,
+          safe: card.dataset.showSafe,
+        };
+        card.dataset.showBleed = "off";
+        card.dataset.showCut = "off";
+        card.dataset.showSafe = "off";
+        try {
+          const bleedMm = Number(bleed.value);
+          const width = Math.round(((85 + bleedMm * 2) / 25.4) * 300);
+          const height = Math.round(((55 + bleedMm * 2) / 25.4) * 300);
+          const captured = await toPng(card, {
+            pixelRatio: 3,
+            width: card.offsetWidth,
+            height: card.offsetHeight,
+            filter: (node) => !(node instanceof HTMLImageElement && !node.getAttribute("src")),
+          });
+          const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const next = new Image();
+            next.onload = () => resolve(next);
+            next.onerror = () => reject(new Error("image"));
+            next.src = captured;
+          });
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("canvas");
+          context.drawImage(image, 0, 0, width, height);
+          const link = document.createElement("a");
+          link.href = canvas.toDataURL("image/png");
+          link.download = `iris-carte-${face}.png`;
+          link.click();
+        } finally {
+          card.dataset.showBleed = previous.bleed;
+          card.dataset.showCut = previous.cut;
+          card.dataset.showSafe = previous.safe;
+        }
+      }
+
+      async function downloadFace(face: Face) {
+        const label = face === "recto" ? "Recto" : "Verso";
+        saveStatus.textContent = `Enregistrement, puis export du ${label.toLowerCase()}…`;
+        await remember();
+        try {
+          await exportFace(face);
+          const bleedMm = Number(bleed.value);
+          saveStatus.textContent = `${label} enregistré, fond perdu compris (${mm(85 + bleedMm * 2)} × ${mm(55 + bleedMm * 2)} mm).`;
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          saveStatus.textContent = `L’export n’a pas abouti. ${detail}`;
+        }
+      }
+
+      saveButton.addEventListener("click", () => void remember());
+      rectoDownload.addEventListener("click", () => void downloadFace("recto"));
+      versoDownload.addEventListener("click", () => void downloadFace("verso"));
+      exportButton.addEventListener("click", async () => {
+        saveStatus.textContent = "Enregistrement, puis export…";
+        await remember();
+        try {
+          await exportFace("recto");
+          await new Promise((resolve) => window.setTimeout(resolve, 250));
+          await exportFace("verso");
+          const bleedMm = Number(bleed.value);
+          saveStatus.textContent = `Deux images enregistrées, fond perdu compris (${mm(85 + bleedMm * 2)} × ${mm(55 + bleedMm * 2)} mm).`;
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          saveStatus.textContent = `L’export n’a pas abouti. ${detail}`;
+        }
+      });
+
+      beige.addEventListener("input", () => {
+        applyBeige(beige.value);
+        void remember();
+      });
+      beigeHex.addEventListener("change", () => {
+        applyBeige(beigeHex.value.trim());
+        void remember();
+      });
+
+      for (const box of [showBleed, showCut, showSafe]) {
+        box.addEventListener("change", () => {
+          applyGuides();
+          void remember();
+        });
+      }
+      for (const slider of [bleed, safe]) {
+        slider.addEventListener("input", () => {
+          applyMeasures();
+          void remember();
+        });
+      }
+
+      for (const face of faces) {
+        const control = controls[face];
+        for (const slider of [control.scale, control.x, control.y]) {
+          slider?.addEventListener("input", () => {
+            applyFace(face);
+            void remember();
+          });
+        }
+        control.file?.addEventListener("change", () => {
+          const file = control.file?.files?.[0];
+          if (!file) return;
+          setArt(face, URL.createObjectURL(file));
+          void remember();
+        });
+        control.url?.addEventListener("change", () => {
+          setArt(face, control.url?.value.trim() ?? "");
+          void remember();
+        });
+        control.reset?.addEventListener("click", () => {
+          if (control.file) control.file.value = "";
+          setArt(face, "");
+          void remember();
+        });
+        const card = cardOf(face);
+        card?.addEventListener("dragover", (event) => {
+          event.preventDefault();
+          card.classList.add("is-dropping");
+        });
+        card?.addEventListener("dragleave", () => card.classList.remove("is-dropping"));
+        card?.addEventListener("drop", (event) => {
+          event.preventDefault();
+          card.classList.remove("is-dropping");
+          const file = event.dataTransfer?.files?.[0];
+          if (!file || !file.type.startsWith("image/")) return;
+          setArt(face, URL.createObjectURL(file));
+          void remember();
+        });
+      }
+
+      phoneSize.addEventListener("input", () => {
+        applyPhone();
+        void remember();
+      });
+      zoom.addEventListener("input", () => {
+        applyZoom();
+        void remember();
+      });
+      zoomFit.addEventListener("click", fit);
+      printButton.addEventListener("click", () => window.print());
+
+      restore();
+      applyBeige(beigeHex.value);
+      applyMeasures();
+      applyGuides();
+      applyFace("recto");
+      applyFace("verso");
+      if (localStorage.getItem(storageKey) === null) fit();
+    </script>
+  </body>
+</html>
+
+<style>
+  :global(body) {
+    margin: 0;
+    background: #e7dfd8;
+    color: #1a2838;
+    font-family: "Outfit Variable", "Segoe UI", sans-serif;
+  }
+
+  .lab {
+    display: grid;
+    grid-template-columns: 22rem minmax(0, 1fr);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .panel {
+    padding: 1.4rem 1.25rem 2rem;
+    overflow: auto;
+    background: #f7f3ee;
+    border-right: 1px solid rgb(26 40 56 / 0.08);
+  }
+
+  .kicker {
+    margin: 0;
+    color: #6e5226;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .panel h1 {
+    margin: 0.35rem 0 0;
+    font-family: "Fraunces Variable", Palatino, serif;
+    font-size: 1.7rem;
+    font-weight: 520;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .intro,
+  .hint {
+    color: rgb(26 40 56 / 0.78);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .intro {
+    margin: 0.8rem 0 0;
+  }
+
+  .save-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.8rem;
+    margin-top: 0.9rem;
+  }
+
+  .save-row .hint {
+    margin: 0;
+    flex: 1 1 12rem;
+  }
+
+  .block {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(26 40 56 / 0.1);
+  }
+
+  .block h2 {
+    margin: 0 0 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.86rem;
+  }
+
+  .field span {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .color-field {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  .color-field span {
+    grid-column: 1 / -1;
+  }
+
+  input[type="color"] {
+    width: 2.6rem;
+    height: 2.2rem;
+    padding: 0;
+    border: 1px solid rgb(26 40 56 / 0.18);
+    background: #fff;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: #162437;
+  }
+
+  input[type="text"],
+  input[type="file"] {
+    width: 100%;
+    font: inherit;
+  }
+
+  input[type="text"] {
+    padding: 0.45rem 0.55rem;
+    border: 1px solid rgb(26 40 56 / 0.18);
+    background: #fff;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.55rem;
+    font-size: 0.86rem;
+  }
+
+  button {
+    font: inherit;
+    font-size: 0.86rem;
+    padding: 0.45rem 0.7rem;
+    color: #f6eee3;
+    background: #162437;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .stage {
+    min-height: 0;
+    height: 100%;
+    overflow: auto;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+  }
+
+  .board {
+    --zoom: 1;
+    transform: scale(var(--zoom));
+    transform-origin: center center;
+  }
+
+  .pair {
+    --card-beige: #f4efe6;
+    --bleed: 3;
+    --safe: 3;
+    display: flex;
+    gap: 10mm;
+    align-items: flex-start;
+  }
+
+  .face {
+    margin: 0;
+  }
+
+  .face figcaption {
+    margin: 0 0 2.5mm;
+    color: rgb(26 40 56 / 0.62);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .card.is-dropping {
+    outline: 0.4mm solid #8d6a32;
+  }
+
+  @page {
+    size: 91mm 61mm;
+    margin: 0;
+  }
+
+  @media print {
+    .panel,
+    .face figcaption {
+      display: none;
+    }
+
+    .lab,
+    .stage,
+    .board,
+    .pair {
+      display: block;
+      height: auto;
+      overflow: visible;
+      padding: 0;
+      background: none;
+      transform: none;
+    }
+
+    .board {
+      transform: none;
+    }
+
+    .face {
+      break-after: page;
+    }
+
+    :global([data-guide]) {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 980px) {
+    .lab {
+      grid-template-columns: 1fr;
+      height: auto;
+      overflow: visible;
+    }
+
+    .stage {
+      height: auto;
+    }
+
+    .pair {
+      flex-direction: column;
+    }
+  }
+</style>

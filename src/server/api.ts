@@ -19,6 +19,10 @@ import { loadArrivalVideoFromDisk, readArrivalVideo, writeArrivalVideo } from ".
 import { loadImagesFromDisk, normalizeImage, readImages, saveUploadedImage, writeImage } from "./images";
 import { mediaEditorSource } from "./media-editor";
 import { isAdminEmail, readUserSession } from "./user-session";
+import { resolveDistance, resolveLocality, resolvePlaces } from "./distance";
+import { saveQuoteRequest } from "./quote-inbox";
+import { planQuotes, priceQuote, type QuoteInput } from "../lib/quote";
+import { pricing, type ServiceId, type WasteVolume } from "../config/pricing";
 
 interface Route {
   info: Record<string, unknown>;
@@ -261,6 +265,135 @@ async function handleUpload(request: Request): Promise<Response> {
   return json({ ok: true, url });
 }
 
+function asCadence(value: unknown): QuoteInput["cadence"] {
+  return value === "annuel" ? "annuel" : "ponctuel";
+}
+
+function asServices(value: unknown): ServiceId[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is ServiceId => typeof item === "string" && item in pricing.services);
+}
+
+function asWaste(value: unknown): QuoteInput["waste"] {
+  if (value === "evacuation" || value === "compost") return value;
+  return "sur-place";
+}
+
+function asLawn(value: unknown): QuoteInput["lawnState"] {
+  return value === "haut" ? "haut" : "regulier";
+}
+
+function asSides(value: unknown): 1 | 2 {
+  return Number(value) === 2 ? 2 : 1;
+}
+
+function asVolume(value: unknown): WasteVolume {
+  return value === "leger" || value === "important" ? value : "moyen";
+}
+
+function asNumber(value: unknown) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+}
+
+async function handleDistance(request: Request): Promise<Response> {
+  if (request.method !== "POST") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
+  const body = (await request.json().catch(() => null)) as { address?: unknown } | null;
+  const address = String(body?.address ?? "").trim();
+  if (address.length < 2) return json({ ok: false, code: "INVALID", message: "Indiquez une commune ou une adresse." }, 400);
+  return json(await resolveDistance(address));
+}
+
+async function handleGeocode(request: Request): Promise<Response> {
+  if (request.method !== "POST") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
+  const body = (await request.json().catch(() => null)) as { lat?: unknown; lng?: unknown } | null;
+  const place = await resolveLocality(Number(body?.lat), Number(body?.lng));
+  if (!place.ok) return json({ ok: false, code: "UNAVAILABLE", message: place.message }, 200);
+  return json(place);
+}
+
+async function handlePlaces(request: Request): Promise<Response> {
+  if (request.method !== "GET") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
+  const query = new URL(request.url).searchParams.get("q") ?? "";
+  return json({ ok: true, suggestions: await resolvePlaces(query) });
+}
+
+async function handleQuote(request: Request): Promise<Response> {
+  if (request.method !== "POST") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const firstName = String(body?.firstName ?? "").trim();
+  const lastName = String(body?.lastName ?? "").trim();
+  const email = String(body?.email ?? "").trim();
+  const phone = String(body?.phone ?? "").trim();
+  const address = String(body?.address ?? "").trim();
+  const services = asServices(body?.services);
+  if (firstName.length < 1 || lastName.length < 1) {
+    return json({ ok: false, code: "INVALID", message: "Le nom et le prénom sont nécessaires." }, 400);
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ ok: false, code: "INVALID", message: "L'e-mail n'est pas lisible." }, 400);
+  }
+  if (phone.replace(/\D/g, "").length < 8) {
+    return json({ ok: false, code: "INVALID", message: "Le téléphone est nécessaire pour vous joindre." }, 400);
+  }
+  if (address.length < 2) {
+    return json({ ok: false, code: "INVALID", message: "Indiquez la commune de la propriété." }, 400);
+  }
+  if (services.length === 0) {
+    return json({ ok: false, code: "INVALID", message: "Choisissez au moins une prestation." }, 400);
+  }
+  const distance = await resolveDistance(address);
+  const quoteInput: QuoteInput = {
+    cadence: asCadence(body?.cadence),
+    services,
+    interieursM2: asNumber(body?.interieursM2),
+    windows: asNumber(body?.windows),
+    windowsHeight: asNumber(body?.windowsHeight),
+    terrasseM2: asNumber(body?.terrasseM2),
+    jardinM2: asNumber(body?.jardinM2),
+    lawnM2: asNumber(body?.lawnM2),
+    lawnState: asLawn(body?.lawnState),
+    hedgeLengthM: asNumber(body?.hedgeLengthM),
+    hedgeHeightM: asNumber(body?.hedgeHeightM),
+    hedgeSides: asSides(body?.hedgeSides),
+    shrubCount: asNumber(body?.shrubCount),
+    shrubHeightM: asNumber(body?.shrubHeightM),
+    waste: asWaste(body?.waste),
+    wasteVolume: asVolume(body?.wasteVolume),
+    km: distance.km,
+    minutes: distance.minutes,
+  };
+  const totals = priceQuote({ ...quoteInput, cadence: "ponctuel" });
+  const now = new Date();
+  const quotedOn = new Date(String(body?.quotedOn ?? ""));
+  const closeEnough = !Number.isNaN(quotedOn.getTime()) && Math.abs(quotedOn.getTime() - now.getTime()) < 48 * 60 * 60 * 1000;
+  const plan = planQuotes(quoteInput, closeEnough ? quotedOn : now);
+  const saved = await saveQuoteRequest({
+    at: new Date().toISOString(),
+    firstName,
+    lastName,
+    email,
+    phone,
+    address,
+    message: String(body?.message ?? "").trim().slice(0, 2000),
+    quoteInput,
+    distance,
+    totals,
+    plan,
+    indicative: true,
+    contractual: false,
+  });
+  return json({
+    ok: true,
+    id: saved.id,
+    indicative: true,
+    contractual: false,
+    distance,
+    totals,
+    plan,
+  });
+}
+
 /** Point d'entrée des routes /api, partagé par le dev local et le Worker Cloudflare. */
 export async function handleApi(request: Request): Promise<Response> {
   const path = new URL(request.url).pathname.replace(/\/$/, "") || "/";
@@ -274,6 +407,10 @@ export async function handleApi(request: Request): Promise<Response> {
   if (path === "/api/media/images") return handleImages(request);
   if (path === "/api/media/upload") return handleUpload(request);
   if (path === "/api/media/accueil") return handleArrivalVideo(request);
+  if (path === "/api/distance") return handleDistance(request);
+  if (path === "/api/places") return handlePlaces(request);
+  if (path === "/api/geocode") return handleGeocode(request);
+  if (path === "/api/devis") return handleQuote(request);
   const route = routes[path];
   if (!route) return json({ ok: false, code: "NOT_FOUND" }, 404);
   if (request.method === "GET") return json(route.info);

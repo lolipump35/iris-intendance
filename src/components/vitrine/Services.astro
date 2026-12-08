@@ -1,7 +1,6 @@
 ---
 import { serviceFamilies } from "../../config/services";
 import Container from "../ui/Container.astro";
-import Disclaimer from "../ui/Disclaimer.astro";
 import SectionHeading from "../ui/SectionHeading.astro";
 import ServiceCard from "./ServiceCard.astro";
 ---
@@ -12,7 +11,7 @@ import ServiceCard from "./ServiceCard.astro";
       id="prestations-titre"
       eyebrow="Prestations"
       title="Ce que Iris prend en charge"
-      lede="Chaque carte ouvre la page de la prestation, avec sa fourchette selon la surface. Le montant retenu est celui du devis."
+      lede="Cinq passages, du sol intérieur au jardin. Chaque page détaille ce que comprend la visite, et une estimation selon la surface."
     />
     <ul class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-6">
       {
@@ -23,8 +22,6 @@ import ServiceCard from "./ServiceCard.astro";
         ))
       }
     </ul>
-    <div class="mt-6 max-w-3xl">
-      <Disclaimer quiet />
-    </div>
+    <p class="mt-6 text-xs leading-relaxed text-mute/75">* Estimation indicative, non contractuelle.</p>
   </Container>
 </section>

@@ -1,0 +1,426 @@
+---
+import { pricing, type ServiceId } from "../../config/pricing";
+import { serviceFamilies } from "../../config/services";
+import ServiceVisual from "../vitrine/ServiceVisual.astro";
+import Measure from "./Measure.astro";
+
+interface Props {
+  preset?: "" | "ponctuel" | "annuel";
+}
+
+const { preset = "" } = Astro.props;
+const steps = [
+  { id: "1", label: "Prestations", annual: false },
+  { id: "2", label: "Mesures", annual: false },
+  { id: "3", label: "Estimation", annual: false },
+  { id: "4", label: "Engagement", annual: false },
+  { id: "5", label: "Passages", annual: true },
+  { id: "6", label: "Coordonnées", annual: false },
+];
+
+function isSap(id: string) {
+  return id in pricing.services && pricing.services[id as ServiceId].sap;
+}
+
+const clarify: Record<string, string> = {
+  interieurs: "Sols, aspiration et poussière. Le linge, la cuisine et le repassage ne sont pas compris.",
+  vitres: "Une vitre correspond à une surface vitrée entière, intérieur et extérieur inclus.",
+  terrasses: "Lavage des sols extérieurs et du mobilier laissé sur place. Le démoussage lourd se chiffre à part.",
+  jardins: "Tonte, haie et petits arbustes. Un arbre ou une zone particulière se regarde ensemble, sur place.",
+  ouverture: "Terrain et intérieur : aération, vérification, repérage. Rien n'est réparé pendant la visite.",
+};
+---
+
+<form class="devis-flow" data-estimator data-preset={preset} novalidate>
+  <div class="mx-auto grid max-w-5xl items-start gap-8 md:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-14">
+    <nav class="devis-rail md:sticky md:top-24" aria-label="Étapes du devis" data-stepper>
+      <span class="devis-rail-track" aria-hidden="true"></span>
+      <span class="devis-rail-fill" aria-hidden="true"></span>
+      <ol class="devis-rail-list">
+        {
+          steps.map((step) => (
+            <li data-annual-only={step.annual ? "true" : undefined} hidden={step.annual}>
+              <button type="button" class="devis-rail-btn" data-goto={step.id} disabled>
+                <span class="devis-dot" data-dot={step.id}>{step.id}</span>
+                <span class="devis-rail-label">{step.label}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="min-h-[32rem]">
+      <p class="text-sm text-mute" data-step-count>Étape 1 sur 5 · Prestations</p>
+
+      <section class="devis-step devis-step-services mt-4" data-panel="1" aria-labelledby="etape-1">
+        <h1 id="etape-1" class="font-serif text-4xl leading-tight font-medium tracking-tight">Quelles prestations ?</h1>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">
+          Aucune n'est retenue pour l'instant. Le package coche les cinq d'un coup ; vous pouvez ensuite en retirer.
+        </p>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          <button type="button" class="service-pick service-pick--pack sm:col-span-2" data-pack aria-pressed="false">
+            <span class="pick-check" aria-hidden="true">✓</span>
+            <span class="block px-5 py-5 text-left sm:px-6">
+              <span class="text-xs font-medium tracking-[0.14em] text-brass uppercase">Tout le passage</span>
+              <span class="pick-title mt-2 block font-serif text-3xl text-ink">Package tout inclus</span>
+              <span class="pick-summary mt-2 block max-w-xl text-sm leading-relaxed text-mute">
+                Intérieurs, vitres, terrasses, jardins et visite de contrôle, regroupés en une seule sélection.
+              </span>
+              <span class="pick-note mt-2 block max-w-xl text-xs leading-relaxed text-mute">
+                Un clic retient les cinq prestations affichées ici. Un second clic les retire. Chaque carte reste modifiable ensuite.
+              </span>
+            </span>
+          </button>
+          {
+            serviceFamilies.map((service) => (
+              <button type="button" class="service-pick" data-service={service.id} aria-pressed="false">
+                <span class="pick-check" aria-hidden="true">✓</span>
+                <div
+                  data-media="image"
+                  data-image-id={service.id}
+                  data-src={service.visual.src}
+                  data-alt={service.visual.alt}
+                  data-x="50"
+                  data-y="50"
+                  data-scale="1"
+                >
+                  <ServiceVisual visual={service.visual} />
+                </div>
+                <span class="block px-4 py-4 text-left">
+                  <span class="flex flex-wrap items-center gap-2">
+                    <span class="pick-title font-serif text-2xl text-ink">{service.title}</span>
+                    {isSap(service.id) && <span class="sap-badge">SAP −50 %</span>}
+                  </span>
+                  <span class="pick-summary mt-1 block text-sm leading-relaxed text-mute">{service.summary}</span>
+                  <span class="pick-note mt-2 block text-xs leading-relaxed text-mute">{clarify[service.id]}</span>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="devis-validate">
+          <p class="text-sm text-ink" data-selection-count>Aucune prestation retenue</p>
+          <button type="button" class="devis-next" data-validate-services disabled>Valider ma sélection</button>
+        </div>
+      </section>
+
+      <section class="devis-step mt-4" data-panel="2" hidden aria-labelledby="etape-2">
+        <h1 id="etape-2" class="font-serif text-4xl leading-tight font-medium tracking-tight">Les mesures du passage</h1>
+        <aside class="devis-criteria mt-6">
+          <p class="text-sm font-medium text-ink">Pour un devis précis</p>
+          <ul class="mt-3 space-y-1.5 text-sm leading-relaxed text-mute">
+            <li data-criteria-for="interieurs" hidden>Intérieurs — la surface habitable, en m².</li>
+            <li data-criteria-for="vitres" hidden>Vitres — le nombre de vitres. Celles en hauteur, seulement s'il y en a.</li>
+            <li data-criteria-for="terrasses" hidden>Terrasses — la surface, en m².</li>
+            <li data-criteria-for="jardins" hidden>Jardins — au moins une mesure : m² à tondre, ou longueur et hauteur de haie, ou nombre d'arbustes. L'état du gazon et les côtés de la haie précisent le temps.</li>
+            <li data-criteria-for="ouverture" hidden>Visite de contrôle — rien à mesurer, le passage est au forfait.</li>
+            <li data-criteria-for="commune">Commune du logement — à choisir dans les suggestions, à l'étape suivante. Elle fixe le déplacement.</li>
+          </ul>
+        </aside>
+        <div class="mt-8 space-y-4">
+          {
+            serviceFamilies.map((service) => (
+              <article hidden class="devis-card overflow-hidden rounded-[1.5rem] bg-paper ring-1 ring-line" data-config={service.id}>
+                <div class="grid sm:grid-cols-[9rem_minmax(0,1fr)]">
+                  <div
+                    data-media="image"
+                    data-image-id={service.id}
+                    data-src={service.visual.src}
+                    data-alt=""
+                    data-x="50"
+                    data-y="50"
+                    data-scale="1"
+                  >
+                    <ServiceVisual visual={service.visual} class="h-full min-h-28 sm:aspect-auto" />
+                  </div>
+                  <div class="space-y-4 p-5">
+                    <div>
+                      <h3 class="font-serif text-2xl">{service.title}</h3>
+                      <p class="mt-1 text-sm leading-relaxed text-mute">{service.summary}</p>
+                    </div>
+                    {service.id === "interieurs" && (
+                      <Measure name="interieursM2" label="Surface à entretenir" hint="m² habitables" min={pricing.services.interieurs.min} max={pricing.services.interieurs.max} step={pricing.services.interieurs.step} presets={pricing.services.interieurs.presets} />
+                    )}
+                    {service.id === "vitres" && (
+                      <div class="space-y-4">
+                        <Measure name="windows" label="Nombre de vitres" hint="1 vitre = 1 surface vitrée entière, intérieur et extérieur inclus" min={pricing.services.vitres.min} max={pricing.services.vitres.max} step={1} presets={pricing.services.vitres.presets} />
+                        <div>
+                          <p class="text-sm font-medium">Vitres difficiles d'accès ou en hauteur</p>
+                          <p class="mt-0.5 text-xs text-mute">Elles demandent plus de temps, et parfois une échelle.</p>
+                          <div class="mt-3 flex items-center gap-3">
+                            <button type="button" class="grid size-9 place-items-center rounded-full bg-sand text-lg" data-nudge="windowsHeight" data-dir="-1" aria-label="Une vitre en hauteur de moins">−</button>
+                            <input class="quote-field w-20 text-center" data-pair="windowsHeight" name="windowsHeight" type="number" min="0" value="0" />
+                            <button type="button" class="grid size-9 place-items-center rounded-full bg-sand text-lg" data-nudge="windowsHeight" data-dir="1" aria-label="Une vitre en hauteur de plus">+</button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {service.id === "terrasses" && (
+                      <Measure name="terrasseM2" label="Surface de terrasse et d'allées" hint="m²" min={pricing.services.terrasses.min} max={pricing.services.terrasses.max} step={pricing.services.terrasses.step} presets={pricing.services.terrasses.presets} />
+                    )}
+                    {service.id === "jardins" && (
+                      <div class="space-y-3">
+                        <section class="measure-block" data-need="lawn">
+                          <h4 class="font-serif text-xl">Tonte du gazon</h4>
+                          <p class="mt-1 text-sm leading-relaxed text-mute">Pelouse et finition des bordures, sur la surface enherbée convenue.</p>
+                          <p class="mt-1 text-xs leading-relaxed text-mute">Un gazon laissé haut demande nettement plus de temps qu'un passage régulier.</p>
+                          <div class="mt-4">
+                            <Measure name="lawnM2" label="Surface à tondre" hint="m². Laissez 0 si la tonte n'est pas demandée." min={0} max={2000} step={10} presets={[80, 150, 300, 600]} />
+                          </div>
+                          <fieldset class="mt-4">
+                            <legend class="text-sm font-medium">État actuel du gazon</legend>
+                            <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                              <label class="cursor-pointer">
+                                <input class="peer sr-only" type="radio" name="lawnState" value="regulier" checked />
+                                <span class="block rounded-2xl bg-paper px-4 py-3 text-sm ring-1 ring-transparent peer-checked:ring-iris">
+                                  Entretien régulier
+                                  <span class="mt-0.5 block text-xs text-mute">Hauteur courante, passage type tous les deux mois.</span>
+                                </span>
+                              </label>
+                              <label class="cursor-pointer">
+                                <input class="peer sr-only" type="radio" name="lawnState" value="haut" />
+                                <span class="block rounded-2xl bg-paper px-4 py-3 text-sm ring-1 ring-transparent peer-checked:ring-iris">
+                                  Gazon haut
+                                  <span class="mt-0.5 block text-xs text-mute">Non entretenu depuis longtemps.</span>
+                                </span>
+                              </label>
+                            </div>
+                          </fieldset>
+                        </section>
+
+                        <section class="measure-block" data-need="hedge">
+                          <h4 class="font-serif text-xl">Taille de la haie</h4>
+                          <p class="mt-1 text-sm leading-relaxed text-mute">Haie accessible, sans élagage d'arbres.</p>
+                          <p class="mt-1 text-xs leading-relaxed text-mute">La longueur, la hauteur et le nombre de côtés changent le temps de taille.</p>
+                          <div class="mt-4 space-y-4">
+                            <Measure name="hedgeLengthM" label="Longueur" hint="mètres linéaires. 0 si aucune haie." min={0} max={300} step={1} presets={[10, 20, 40, 80]} />
+                            <Measure name="hedgeHeightM" label="Hauteur" hint="mètres" min={0} max={5} step={0.1} presets={[1, 1.5, 2, 3]} />
+                          </div>
+                          <fieldset class="mt-4">
+                            <legend class="text-sm font-medium">Côtés à tailler</legend>
+                            <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                              <label class="cursor-pointer">
+                                <input class="peer sr-only" type="radio" name="hedgeSides" value="1" checked />
+                                <span class="block rounded-2xl bg-paper px-4 py-3 text-sm ring-1 ring-transparent peer-checked:ring-iris">Un seul côté</span>
+                              </label>
+                              <label class="cursor-pointer">
+                                <input class="peer sr-only" type="radio" name="hedgeSides" value="2" />
+                                <span class="block rounded-2xl bg-paper px-4 py-3 text-sm ring-1 ring-transparent peer-checked:ring-iris">Les deux côtés</span>
+                              </label>
+                            </div>
+                          </fieldset>
+                        </section>
+
+                        <section class="measure-block" data-need="shrubs">
+                          <h4 class="font-serif text-xl">Petits arbustes</h4>
+                          <p class="mt-1 text-sm leading-relaxed text-mute">Taille légère d'arbustes accessibles, pas un élagage.</p>
+                          <p class="mt-1 text-xs leading-relaxed text-mute">Le nombre et la hauteur servent d'ordre de grandeur. Le terrain réel peut en compter d'autres.</p>
+                          <div class="mt-4 space-y-4">
+                            <Measure name="shrubCount" label="Nombre d'arbustes" hint="0 si ce passage ne les concerne pas" min={0} max={40} step={1} presets={[3, 6, 10, 20]} />
+                            <Measure name="shrubHeightM" label="Hauteur" hint="mètres, hauteur moyenne des arbustes concernés" min={0} max={4} step={0.1} presets={[0.8, 1.2, 1.8, 2.5]} />
+                          </div>
+                        </section>
+
+                        <fieldset class="measure-block">
+                          <legend class="font-serif text-xl">Déchets verts</legend>
+                          <p class="mt-1 text-sm leading-relaxed text-mute">Ce qu'on fait des tontes, tailles et feuilles de ce passage.</p>
+                          <p class="mt-1 text-xs leading-relaxed text-mute">L'évacuation en déchèterie est proposée en premier. La garder sur place ou la composter ne ajoute rien.</p>
+                          <div class="mt-4 grid gap-2 sm:grid-cols-3">
+                            <label class="cursor-pointer">
+                              <input class="peer sr-only" type="radio" name="waste" value="evacuation" checked />
+                              <span class="waste-option">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h13l2-4H6z" /><path d="M4 15v2M14 15v2M7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16 11V7h4l1 4" /></svg>
+                                Déchetterie
+                                <span class="mt-0.5 block text-xs text-mute">Dépôt, chargement et trajet.</span>
+                              </span>
+                            </label>
+                            <label class="cursor-pointer">
+                              <input class="peer sr-only" type="radio" name="waste" value="sur-place" />
+                              <span class="waste-option">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17c2-4 4-4 7-4s5 0 7 4" /><path d="M8 13c.4-2 1.2-4 4-6 2.2 2 3 4 3.2 6" /><path d="M4 19h16" /></svg>
+                                Conservés sur place
+                                <span class="mt-0.5 block text-xs text-mute">0 € d'évacuation.</span>
+                              </span>
+                            </label>
+                            <label class="cursor-pointer">
+                              <input class="peer sr-only" type="radio" name="waste" value="compost" />
+                              <span class="waste-option">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-4 0-6-2.4-6-5.2C6 11.2 9 9 12 4c3 5 6 7.2 6 10.8C18 17.6 16 20 12 20z" /><path d="M12 20V11" /></svg>
+                                Compostés
+                                <span class="mt-0.5 block text-xs text-mute">0 € d'évacuation.</span>
+                              </span>
+                            </label>
+                          </div>
+                          <label class="mt-4 block text-sm" data-waste-volume>
+                            <span class="font-medium">Volume estimé pour la déchèterie</span>
+                            <select class="quote-field mt-1" name="wasteVolume">
+                              <option value="leger">{pricing.waste.volumes.leger.label}</option>
+                              <option value="moyen" selected>{pricing.waste.volumes.moyen.label}</option>
+                              <option value="important">{pricing.waste.volumes.important.label}</option>
+                            </select>
+                          </label>
+                        </fieldset>
+                        <p class="text-xs leading-relaxed text-mute">Estimation indicative, non contractuelle. Le terrain peut compter des arbres ou d'autres zones à évaluer ensemble.</p>
+                      </div>
+                    )}
+                    {service.id === "ouverture" && (
+                      <div class="space-y-2 text-sm leading-relaxed text-mute">
+                        <p>Contrôle de l'état général du terrain et de l'intérieur : aération, regard sur ce qui va bien, et repérage de ce qu'il faudrait remettre en état.</p>
+                        <p>Utile lorsque le propriétaire ne vient pas régulièrement. Le passage est chiffré au forfait.</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <p class="devis-error mt-4" data-measure-note role="alert"></p>
+        <div class="mt-6 flex justify-end">
+          <button type="button" class="devis-next" data-continue>Continuer</button>
+        </div>
+      </section>
+
+      <section class="devis-step mt-4" data-panel="3" hidden aria-labelledby="etape-3">
+        <h1 id="etape-3" class="font-serif text-4xl leading-tight font-medium tracking-tight">Votre estimation</h1>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">
+          Les montants restent flous tant que la commune du logement n'est pas choisie. Le déplacement part de Concarneau.
+        </p>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start">
+          <div class="relative min-w-0 flex-1">
+            <label class="devis-search" for="devis-commune">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" /><circle cx="12" cy="10" r="2.2" /></svg>
+              <input id="devis-commune" name="address" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="devis-suggestions" placeholder="Commune ou code postal" required />
+            </label>
+            <div id="devis-suggestions" class="devis-suggest" data-places hidden role="listbox"></div>
+          </div>
+          <button type="button" class="devis-locate" data-locate>Me géolocaliser</button>
+        </div>
+        <p class="mt-3 text-sm leading-relaxed text-mute">La commune, choisie dans les suggestions, fixe le déplacement et les frais. Sans elle, les montants restent flous.</p>
+        <p class="mt-2 text-xs leading-relaxed text-mute" data-distance-live>Choisissez une suggestion pour afficher les montants. La géolocalisation reste facultative.</p>
+        <p class="mt-6 text-sm leading-relaxed text-mute" data-prorata></p>
+        <div class="quote-veil mt-6 rounded-[1.75rem] bg-paper ring-1 ring-line" data-quote="estimate">
+          <div class="px-5 py-2 sm:px-7" data-quote-body></div>
+          <div class="space-y-3 px-5 py-6 sm:px-7">
+            <div class="quote-money quote-money-ref">
+              <p>Montant indicatif</p>
+              <p class="quote-figure" data-quote-total>—</p>
+            </div>
+            <div class="quote-money quote-money-pay">
+              <p>À régler</p>
+              <p class="quote-figure" data-quote-rest>—</p>
+              <p class="quote-money-hint">Après avantage fiscal, pour ce passage.</p>
+            </div>
+            <div class="quote-money quote-money-back">
+              <p>Avantage fiscal récupérable</p>
+              <p class="quote-figure" data-quote-credit>—</p>
+              <p class="quote-money-hint">50 % de la part SAP, à déclarer. Ce n'est pas une remise encaissée tout de suite.</p>
+            </div>
+            <p class="border-t border-line pt-3 text-sm leading-relaxed text-ink">Estimation indicative non contractuelle.</p>
+            <p class="sap-legend">
+              <span class="sap-badge">SAP −50 %</span>
+              <span>Ce sigle identifie une prestation éligible aux Services à la personne. L'avantage fiscal de 50 % ne porte que sur cette part, lors de la déclaration d'impôts.</span>
+            </p>
+          </div>
+        </div>
+        <div class="mt-8 flex justify-end">
+          <button type="button" class="devis-next" data-to-engagement>Continuer</button>
+        </div>
+      </section>
+
+      <section class="devis-step mt-4" data-panel="4" hidden aria-labelledby="etape-4">
+        <h1 id="etape-4" class="font-serif text-4xl leading-tight font-medium tracking-tight">Quel rythme souhaitez-vous ?</h1>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">Un passage seul, ou deux passages dont le premier est remisé.</p>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          <button type="button" class="choice-card" data-choose="ponctuel">
+            <span class="text-xs font-medium tracking-[0.14em] text-brass uppercase">Un passage</span>
+            <span class="mt-3 block font-serif text-3xl text-ink">Prestation ponctuelle</span>
+            <span class="mt-3 block text-sm leading-relaxed text-mute">Une intervention choisie, sans suite sur l'année. La demande suit tout de suite.</span>
+          </button>
+          <button type="button" class="choice-card" data-choose="annuel">
+            <span class="choice-ribbon">−10 % sur le premier passage</span>
+            <span class="text-xs font-medium tracking-[0.14em] text-brass uppercase">L'année</span>
+            <span class="mt-3 block font-serif text-3xl text-ink">Suivi annuel</span>
+            <span class="mt-3 block text-sm leading-relaxed text-mute">
+              Un premier passage dès que possible, puis un second au printemps — ou à l'automne si le printemps est déjà là.
+            </span>
+          </button>
+        </div>
+        <input class="sr-only" type="radio" name="cadence" value="ponctuel" tabindex="-1" />
+        <input class="sr-only" type="radio" name="cadence" value="annuel" tabindex="-1" />
+      </section>
+
+      <section class="devis-step mt-4" data-panel="5" hidden aria-labelledby="etape-5">
+        <h1 id="etape-5" class="font-serif text-4xl leading-tight font-medium tracking-tight">Deux passages, deux estimations</h1>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">
+          Le premier passage est remisé de 10 %. Le second est au tarif du passage. L'avantage fiscal se calcule sur chacun.
+        </p>
+        <div class="mt-8 space-y-4" data-passages></div>
+        <p class="mt-6 text-sm leading-relaxed text-ink">Estimation indicative non contractuelle.</p>
+        <p class="sap-legend">
+          <span class="sap-badge">SAP −50 %</span>
+          <span>Ce sigle identifie une prestation éligible aux Services à la personne. L'avantage fiscal de 50 % ne porte que sur cette part, lors de la déclaration d'impôts.</span>
+        </p>
+        <div class="mt-8 flex justify-end">
+          <button type="button" class="devis-next" data-to-contact>Continuer vers les coordonnées</button>
+        </div>
+      </section>
+
+      <section class="devis-step mt-4" data-panel="6" hidden aria-labelledby="etape-6">
+        <div data-quote-sheet>
+          <h1 id="etape-6" class="font-serif text-4xl leading-tight font-medium tracking-tight">Vos coordonnées</h1>
+          <p class="mt-3 text-sm leading-relaxed text-mute">Pas de compte à créer. Le téléphone sert à valider le passage ensemble.</p>
+          <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            <label class="block text-sm">
+              <span class="font-medium">Prénom</span>
+              <input class="quote-field mt-1" name="firstName" type="text" autocomplete="given-name" required />
+            </label>
+            <label class="block text-sm">
+              <span class="font-medium">Nom</span>
+              <input class="quote-field mt-1" name="lastName" type="text" autocomplete="family-name" required />
+            </label>
+            <label class="block text-sm">
+              <span class="font-medium">E-mail</span>
+              <input class="quote-field mt-1" name="email" type="email" autocomplete="email" required />
+            </label>
+            <label class="block text-sm">
+              <span class="font-medium">Téléphone</span>
+              <input class="quote-field mt-1" name="phone" type="tel" autocomplete="tel" required />
+            </label>
+            <label class="block text-sm sm:col-span-2">
+              <span class="font-medium">Précisions <span class="font-normal text-mute">(facultatif)</span></span>
+              <textarea class="quote-field mt-1 min-h-24" name="message"></textarea>
+            </label>
+          </div>
+          <div class="mt-8 space-y-4" data-plan-recap></div>
+          <div class="mt-6 space-y-3">
+            <p class="text-sm leading-relaxed text-ink">Estimation indicative non contractuelle — validée ensemble avant intervention.</p>
+            <p class="sap-legend">
+              <span class="sap-badge">SAP −50 %</span>
+              <span>Ce sigle identifie une prestation éligible aux Services à la personne. L'avantage fiscal de 50 % ne porte que sur cette part, lors de la déclaration d'impôts.</span>
+            </p>
+            <button class="devis-next" type="submit" data-send>Envoyer ma demande de devis</button>
+            <p class="text-sm leading-relaxed text-mute" data-status role="status"></p>
+          </div>
+        </div>
+        <div class="rounded-[1.75rem] bg-paper px-6 py-14 text-center ring-1 ring-line sm:px-12" data-confirmation hidden>
+          <p class="text-xs font-medium tracking-[0.16em] text-brass uppercase">Demande envoyée</p>
+          <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight">C'est noté.</h1>
+          <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-mute">
+            Iris vous contacte au numéro indiqué pour confirmer ce passage. Référence <span data-confirmation-id></span>.
+          </p>
+        </div>
+      </section>
+
+      <button type="button" class="mt-8 text-sm text-mute hover:text-ink" data-back hidden>← Étape précédente</button>
+    </div>
+  </div>
+</form>
+
+<script>
+  import { mountEstimator } from "./estimator";
+
+  mountEstimator();
+  document.addEventListener("astro:page-load", mountEstimator);
+</script>

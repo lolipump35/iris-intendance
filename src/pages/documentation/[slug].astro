@@ -1,0 +1,67 @@
+---
+import Container from "../../components/ui/Container.astro";
+import StihlToolGuide from "../../components/outils/StihlToolGuide.astro";
+import ToolSheetView from "../../components/outils/ToolSheetView.astro";
+import { getStihlTool, listStihlTools, type StihlTool } from "../../data/stihl-tools";
+import { getToolSheet, listToolSheets } from "../../lib/tool-sheets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { ToolSheet } from "../../lib/tool-sheet";
+
+export function getStaticPaths() {
+  const stihl = listStihlTools().map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool, sheet: null as ToolSheet | null },
+  }));
+  const used = new Set(stihl.map((entry) => entry.params.slug));
+  const markdown = listToolSheets()
+    .filter((sheet) => !used.has(sheet.slug))
+    .map((sheet) => ({
+      params: { slug: sheet.slug },
+      props: { tool: null as StihlTool | null, sheet },
+    }));
+  return [...stihl, ...markdown];
+}
+
+interface Props {
+  tool: StihlTool | null;
+  sheet: ToolSheet | null;
+}
+
+const { tool, sheet } = Astro.props;
+const currentSheet = sheet ? (getToolSheet(sheet.slug) ?? sheet) : null;
+const currentTool = tool ? (getStihlTool(tool.slug) ?? tool) : null;
+const title = currentTool?.title ?? currentSheet?.title ?? "Outil";
+const description = currentTool?.subtitle ?? currentSheet?.summary ?? "";
+---
+
+<BaseLayout title={title} description={description} noIndex>
+  {
+    currentTool ? (
+      <main id="contenu" class="bg-[#f5f4f0] py-8 sm:py-10">
+        <StihlToolGuide tool={currentTool} />
+      </main>
+    ) : (
+      currentSheet && (
+        <main id="contenu" class="min-h-[70vh] py-12 sm:py-16">
+          <Container>
+            <a
+              href="/documentation"
+              class="inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2.5 text-sm font-medium text-iris ring-1 ring-line transition hover:ring-brass"
+            >
+              <span aria-hidden="true">←</span>
+              Tous les outils
+            </a>
+            <p class="mt-8 text-sm font-medium tracking-[0.16em] text-leaf uppercase">Documentation · Outils</p>
+            <h1 class="mt-3 max-w-3xl font-serif text-4xl leading-tight font-medium tracking-tight text-iris sm:text-5xl">
+              {currentSheet.title}
+            </h1>
+            <p class="mt-5 max-w-3xl text-lg leading-relaxed text-mute">{currentSheet.lede || currentSheet.summary}</p>
+            <div class="mt-10 max-w-3xl">
+              <ToolSheetView sheet={currentSheet} />
+            </div>
+          </Container>
+        </main>
+      )
+    )
+  }
+</BaseLayout>
