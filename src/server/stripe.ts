@@ -2,7 +2,7 @@ import { stripeAccountEmail, stripeClient, stripeMerchantName, terminalLocationI
 
 export async function createConnectionToken() {
   const locationId = terminalLocationId();
-  const token = await stripeClient().terminal.connectionTokens.create();
+  const token = await (await stripeClient()).terminal.connectionTokens.create();
   return { secret: token.secret, locationId, simulated: false as const };
 }
 
@@ -12,7 +12,7 @@ export async function createPaymentLink(input: { label: string; amountCents: num
   const metadata: Record<string, string> = {};
   if (input.reference) metadata.reference = input.reference;
   if (email) metadata.customer_email = email;
-  const link = await stripeClient().paymentLinks.create({
+  const link = await (await stripeClient()).paymentLinks.create({
     line_items: [
       {
         quantity: 1,
@@ -43,7 +43,7 @@ export async function createCardPresentIntent(input: { label: string; amountCent
   const metadata: Record<string, string> = {};
   if (input.reference) metadata.reference = input.reference;
   if (email) metadata.customer_email = email;
-  const intent = await stripeClient().paymentIntents.create({
+  const intent = await (await stripeClient()).paymentIntents.create({
     amount: input.amountCents,
     currency: "eur",
     allowed_payment_method_types: ["card_present"],

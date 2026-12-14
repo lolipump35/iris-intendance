@@ -1,4 +1,5 @@
 import type { AdminSession } from "../types/auth";
+import { serverEnv } from "./server-env";
 
 const COOKIE = "iris_admin";
 const DEV_SECRET = "iris-dev-only-admin-session";
@@ -9,8 +10,7 @@ export interface AdminAccess extends AdminSession {
 }
 
 function envValue(name: string): string {
-  if (typeof process === "undefined") return "";
-  return process.env[name]?.trim() ?? "";
+  return serverEnv(name);
 }
 
 function sessionSecret(): string {

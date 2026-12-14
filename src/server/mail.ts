@@ -3,10 +3,10 @@ import { entities } from "../config/entities";
 import { invoicePdf } from "../lib/invoice-pdf";
 import { formatCents } from "../lib/money";
 import type { DossierInvoice, DossierRecord } from "./pilotage-store";
+import { serverEnv } from "./server-env";
 
 function envValue(name: string): string {
-  const fromFile = (globalThis as { __irisEnv?: Record<string, string> }).__irisEnv?.[name];
-  return (fromFile ?? process.env[name] ?? "").trim();
+  return serverEnv(name);
 }
 
 function client() {
@@ -33,6 +33,12 @@ function quoteReference(dossier: DossierRecord): string {
   const year = new Date(dossier.createdAt).getFullYear();
   const slug = dossier.id.replace(/^dos-/, "").replace(/[^a-z0-9]/gi, "").slice(0, 10).toUpperCase();
   return `DV${year}-${slug}`;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let text = "";
+  for (const byte of bytes) text += String.fromCharCode(byte);
+  return btoa(text);
 }
 
 function escapeHtml(value: string): string {
@@ -69,7 +75,7 @@ export async function sendInvoiceEmail(dossier: DossierRecord, invoice: DossierI
     subject,
     text,
     html,
-    attachments: [{ filename: `${invoice.number}.pdf`, content: Buffer.from(pdf) }],
+    attachments: [{ filename: `${invoice.number}.pdf`, content: bytesToBase64(pdf) }],
   });
   if (error) throw new Error(error.message);
 }

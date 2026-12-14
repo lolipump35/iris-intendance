@@ -1,14 +1,14 @@
-import Stripe from "stripe";
+import { serverEnv } from "../server/server-env";
 
 function envValue(name: string): string {
-  const fromFile = (globalThis as { __irisEnv?: Record<string, string> }).__irisEnv?.[name];
-  return (fromFile ?? process.env[name] ?? "").trim();
+  return serverEnv(name);
 }
 
 /** Même règle qu'Avis Google : une clé live, le mode test est refusé. */
-export function stripeClient() {
+export async function stripeClient() {
   const key = envValue("STRIPE_SECRET_KEY");
   if (!key.startsWith("sk_live_")) throw new Error("STRIPE_SECRET_KEY live manquante");
+  const { default: Stripe } = await import("stripe");
   return new Stripe(key);
 }
 

@@ -1,10 +1,14 @@
 /** Secrets Cloudflare prévus. À poser dans .dev.vars ou les variables du Worker. */
 export interface IrisBindings {
+  AUTH_SECRET?: string;
+  ADMIN_EMAILS?: string;
+  ADMIN_SESSION_SECRET?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM?: string;
   PAYMENT_WEBHOOK_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  GOOGLE_MAPS_API_KEY?: string;
   GOOGLE_CALENDAR_ID?: string;
   GOOGLE_CLIENT_EMAIL?: string;
   GOOGLE_PRIVATE_KEY?: string;

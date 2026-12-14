@@ -1,10 +1,15 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
-
 export interface ChecklistStore {
   checks: string[];
   answers: Record<string, "oui" | "non">;
   fields: Record<string, string>;
+}
+
+type Io = { read: (path: string) => Promise<string>; write: (path: string, body: string) => Promise<void> };
+
+let io: Io | null = null;
+
+export function setChecklistIo(next: Io): void {
+  io = next;
 }
 
 export function emptyChecklistStore(): ChecklistStore {
@@ -42,9 +47,9 @@ function checklistFile(): string | null {
 
 export async function readChecklistFile(): Promise<ChecklistStore | null> {
   const path = checklistFile();
-  if (!path) return null;
+  if (!path || !io) return null;
   try {
-    return parseChecklistStore(JSON.parse(await readFile(path, "utf8")));
+    return parseChecklistStore(JSON.parse(await io.read(path)));
   } catch {
     return null;
   }
@@ -52,8 +57,7 @@ export async function readChecklistFile(): Promise<ChecklistStore | null> {
 
 export async function writeChecklistFile(store: ChecklistStore): Promise<boolean> {
   const path = checklistFile();
-  if (!path) return false;
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, `${JSON.stringify(store, null, 2)}\n`, "utf8");
+  if (!path || !io) return false;
+  await io.write(path, `${JSON.stringify(store, null, 2)}\n`);
   return true;
 }
