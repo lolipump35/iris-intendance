@@ -716,7 +716,7 @@ mux-player.mux-frame {
   background: var(--color-sand);
 }
 
-.devis-flow:not([data-place="1"]) .quote-figure {
+.devis-flow:not([data-place="1"]) .quote-figure:not(.quote-duration) {
   filter: blur(7px);
   user-select: none;
 }

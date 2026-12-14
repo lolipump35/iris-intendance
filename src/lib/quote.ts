@@ -1,3 +1,4 @@
+import { durations } from "../config/durations";
 import { pricing, type ServiceId, type WasteVolume } from "../config/pricing";
 import { annualSlots, type PassageSlot } from "./schedule";
 
@@ -276,6 +277,103 @@ export function priceQuote(input: QuoteInput): QuoteTotals {
     fixedSap,
     fixedHors,
   };
+}
+
+export interface DurationEstimate {
+  /** Exécution sur le terrain, matériel compris. */
+  onSiteMinutes: number;
+  /** Trajet aller-retour et évacuation des déchets. */
+  annexMinutes: number;
+}
+
+function roundMinutes(value: number) {
+  return Math.max(0, Math.round(value));
+}
+
+/** Durée indicative d'un passage. Les temps de travail sont des hypothèses, le trajet et les déchets reprennent les minutes déjà chiffrées. */
+export function estimateDuration(input: QuoteInput): DurationEstimate {
+  const chosen = new Set(input.services);
+  let onSite = 0;
+
+  if (chosen.has("interieurs")) {
+    const rate = pricing.services.interieurs;
+    const m2 = quantity(input.interieursM2, rate.min, rate.max);
+    onSite += roundMinutes(durations.interieurs.setupMinutes + m2 * durations.interieurs.perM2);
+  }
+
+  if (chosen.has("vitres")) {
+    const rate = pricing.services.vitres;
+    const windows = quantity(input.windows, rate.min, rate.max);
+    const height = quantity(input.windowsHeight, 0, windows);
+    onSite += roundMinutes(windows * durations.vitres.perWindow + height * durations.vitres.heightExtra);
+  }
+
+  if (chosen.has("terrasses")) {
+    const rate = pricing.services.terrasses;
+    const m2 = quantity(input.terrasseM2, rate.min, rate.max);
+    onSite += roundMinutes(durations.terrasses.setupMinutes + m2 * durations.terrasses.perM2);
+  }
+
+  if (chosen.has("jardins")) {
+    const rate = pricing.services.jardins;
+    const lawnM2 = Math.max(0, input.lawnM2 ?? 0);
+    const hedgeLength = Math.max(0, input.hedgeLengthM ?? 0);
+    const hedgeHeight = Math.max(0, input.hedgeHeightM ?? 0);
+    const shrubs = Math.max(0, input.shrubCount ?? 0);
+    const detailed = lawnM2 > 0 || (hedgeLength > 0 && hedgeHeight > 0) || shrubs > 0;
+
+    if (!detailed && (input.jardinM2 ?? 0) > 0) {
+      const m2 = quantity(input.jardinM2 ?? 0, 20, rate.max);
+      onSite += roundMinutes(durations.legacyGarden.setupMinutes + m2 * durations.legacyGarden.perM2);
+    }
+
+    if (lawnM2 > 0) {
+      const variable = lawnM2 * durations.lawn.perM2;
+      const scaled = input.lawnState === "haut" ? variable * durations.lawn.overgrownFactor : variable;
+      onSite += roundMinutes(durations.lawn.setupMinutes + scaled);
+    }
+
+    if (hedgeLength > 0 && hedgeHeight > 0) {
+      const sides = input.hedgeSides === 2 ? 2 : 1;
+      const heightFactor = hedgeHeight / durations.hedge.referenceHeightM;
+      onSite += roundMinutes(hedgeLength * durations.hedge.perMeterPerSide * sides * heightFactor);
+    }
+
+    if (shrubs > 0) {
+      const extra = Math.max(0, (input.shrubHeightM ?? 0) - durations.shrubs.includedHeightM);
+      onSite += roundMinutes(shrubs * (durations.shrubs.perShrub + extra * durations.shrubs.perExtraMeter));
+    }
+  }
+
+  if (chosen.has("ouverture")) onSite += durations.ouvertureMinutes;
+  if (chosen.size > 0) onSite += durations.gearMinutes;
+
+  let annex = 0;
+  const withFees = input.includeFixedFees !== false;
+  if (withFees && input.km != null && chosen.size > 0) {
+    const oneWay = input.minutes ?? (input.km / pricing.travel.assumedKmh) * 60;
+    annex += roundMinutes(oneWay * 2);
+  }
+  const gardenWork =
+    chosen.has("jardins") &&
+    ((input.lawnM2 ?? 0) > 0 ||
+      ((input.hedgeLengthM ?? 0) > 0 && (input.hedgeHeightM ?? 0) > 0) ||
+      (input.shrubCount ?? 0) > 0 ||
+      (input.jardinM2 ?? 0) > 0);
+  if (gardenWork && input.waste === "evacuation") {
+    annex += pricing.waste.volumes[input.wasteVolume]?.minutes ?? pricing.waste.volumes.moyen.minutes;
+  }
+
+  return { onSiteMinutes: onSite, annexMinutes: annex };
+}
+
+export function formatMinutes(total: number) {
+  const minutes = Math.max(0, Math.round(total));
+  if (minutes < 60) return `${minutes.toLocaleString("fr-FR")} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (rest === 0) return `${hours.toLocaleString("fr-FR")} h`;
+  return `${hours.toLocaleString("fr-FR")} h ${String(rest).padStart(2, "0")}`;
 }
 
 export function formatEuro(amount: number) {

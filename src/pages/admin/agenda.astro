@@ -1,0 +1,28 @@
+---
+import AdminNav from "../../components/admin/AdminNav.astro";
+import Container from "../../components/ui/Container.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Agenda" description="Prestations synchronisées avec l'agenda Google partagé.">
+  <main id="contenu" class="min-h-[70vh] pt-12 pb-24 sm:pt-16">
+    <Container>
+      <AdminNav />
+      <p class="text-sm font-medium tracking-[0.16em] text-brass uppercase">Administration</p>
+      <h1 class="mt-3 font-serif text-4xl leading-tight font-medium tracking-tight">Agenda</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-mute">
+        Les prestations posées ici sont écrites dans l'agenda Google partagé, fuseau de Paris. Une marge de 30 minutes sépare deux passages. Les autres événements de cet agenda restent visibles et bloquent un créneau trop proche.
+      </p>
+      <div data-agenda>
+        <p class="mt-8 text-sm text-mute">Chargement de l'agenda…</p>
+      </div>
+    </Container>
+  </main>
+</BaseLayout>
+
+<script>
+  import { mountAgenda } from "../../components/admin/agenda";
+
+  mountAgenda();
+  document.addEventListener("astro:page-load", mountAgenda);
+</script>

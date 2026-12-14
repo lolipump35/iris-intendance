@@ -1,0 +1,27 @@
+---
+import AdminNav from "../../components/admin/AdminNav.astro";
+import Button from "../../components/ui/Button.astro";
+import Container from "../../components/ui/Container.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Suite"
+  description="Le 70/30, la facturation et les demandes restent sur l'accueil. L'URSSAF n'a pas de taux tant qu'il n'est pas confirmé."
+>
+  <main id="contenu" class="min-h-[70vh] pt-12 pb-24 sm:pt-16">
+    <Container>
+      <AdminNav />
+      <p class="text-sm font-medium tracking-[0.16em] text-brass uppercase">Administration</p>
+      <h1 class="mt-3 font-serif text-4xl leading-tight font-medium tracking-tight">Suite</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-mute">
+        Le partage 70/30, la facturation et les demandes se consultent depuis
+        <a class="font-medium text-iris underline decoration-line underline-offset-2 hover:text-iris-deep" href="/admin">l'accueil</a>.
+        L'URSSAF n'a pas de taux tant qu'il n'est pas confirmé.
+      </p>
+      <div class="mt-8">
+        <Button href="/devis">Estimer un devis</Button>
+      </div>
+    </Container>
+  </main>
+</BaseLayout>

@@ -1,0 +1,235 @@
+<article
+  class="magnet is-round"
+  data-magnet
+  data-show-bleed="on"
+  data-show-cut="on"
+  data-show-safe="on"
+  data-show-logo="on"
+  data-show-qr="on"
+  data-show-phone="on"
+  data-show-web="on"
+  data-show-band="on"
+  data-show-note="off"
+  aria-label="Affiche aimantée de voiture"
+>
+  <div class="hero">
+    <div class="brand">
+      <img class="logo" src="/lab/card-logo.png?v=2" alt="" draggable="false" data-logo />
+      <p class="note" data-note>Mention</p>
+    </div>
+    <div class="qr-frame" data-qr-frame>
+      <img src="/lab/card-qr.png" alt="" draggable="false" data-qr />
+    </div>
+  </div>
+  <footer class="band">
+    <span class="rule" aria-hidden="true"></span>
+    <p class="contact">
+      <span class="phone" data-phone>Tél : 07 68 81 90 26</span>
+      <span class="sep" aria-hidden="true">|</span>
+      <span class="web" data-web>www.iris-intendance.fr</span>
+    </p>
+  </footer>
+  <div class="bleed-mark" data-guide="bleed"></div>
+  <div class="cut-mark" data-guide="cut"></div>
+  <div class="safe-mark" data-guide="safe"></div>
+</article>
+
+<style>
+  .magnet {
+    --trim-w: 600;
+    --trim-h: 400;
+    --bleed: 3;
+    --safe: 6;
+    --radius: 8;
+    --band: 36;
+    --logo: 128;
+    --qr: 62;
+    --ldx: 0;
+    --ldy: 0;
+    --qdx: 0;
+    --qdy: 0;
+    --phone: 6.6;
+    --web: 6.6;
+    --cream: #f4efe6;
+    --navy: #13233c;
+    --gold: #c6a56a;
+    --ink: #f4efe6;
+
+    position: relative;
+    box-sizing: border-box;
+    width: calc((var(--trim-w) + var(--bleed) * 2) * 1mm);
+    height: calc((var(--trim-h) + var(--bleed) * 2) * 1mm);
+    overflow: hidden;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Outfit Variable", "Segoe UI", sans-serif;
+  }
+
+  .magnet.is-round {
+    border-radius: calc((var(--radius) + var(--bleed)) * 1mm);
+  }
+
+  .hero {
+    position: absolute;
+    left: calc((var(--bleed) + var(--safe)) * 1mm);
+    right: calc((var(--bleed) + var(--safe)) * 1mm);
+    top: calc((var(--bleed) + var(--safe)) * 1mm);
+    bottom: calc((var(--band) + var(--bleed)) * 1mm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6mm;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2mm;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .logo {
+    display: block;
+    width: auto;
+    height: calc(var(--logo) * 1mm);
+    max-width: none;
+    object-fit: contain;
+    flex-shrink: 0;
+    transform: translate(calc(var(--ldx) * 1mm), calc(var(--ldy) * 1mm));
+    user-select: none;
+  }
+
+  .note {
+    margin: 0;
+    color: var(--navy);
+    font-size: 4mm;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .qr-frame {
+    flex: none;
+    box-sizing: border-box;
+    width: calc(var(--qr) * 1mm);
+    height: calc(var(--qr) * 1mm);
+    padding: 1.8mm;
+    border: 0.7mm solid var(--gold);
+    border-radius: 2.4mm;
+    background: var(--cream);
+    transform: translate(calc(var(--qdx) * 1mm), calc(var(--qdy) * 1mm));
+  }
+
+  .qr-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+  }
+
+  .band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc((var(--band) + var(--bleed)) * 1mm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--navy);
+    color: var(--ink);
+  }
+
+  .rule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0.65mm;
+    background: var(--gold);
+  }
+
+  .contact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5mm;
+    width: 100%;
+    margin: 0;
+    padding: 1.5mm 10mm 0;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .phone {
+    font-size: calc(var(--phone) * 1mm);
+    font-weight: 500;
+    letter-spacing: 0.045em;
+  }
+
+  .web {
+    font-size: calc(var(--web) * 1mm);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .sep {
+    color: var(--gold);
+    font-size: calc(var(--phone) * 1mm);
+    font-weight: 400;
+  }
+
+  .bleed-mark,
+  .cut-mark,
+  .safe-mark {
+    position: absolute;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+
+  .bleed-mark {
+    inset: 0;
+    border: calc(var(--bleed) * 1mm) solid rgb(19 35 60 / 0.08);
+  }
+
+  .cut-mark {
+    left: calc(var(--bleed) * 1mm);
+    top: calc(var(--bleed) * 1mm);
+    width: calc(var(--trim-w) * 1mm);
+    height: calc(var(--trim-h) * 1mm);
+    border: 0.35mm dashed #13233c;
+    border-radius: calc(var(--radius) * 1mm);
+  }
+
+  .safe-mark {
+    left: calc((var(--bleed) + var(--safe)) * 1mm);
+    top: calc((var(--bleed) + var(--safe)) * 1mm);
+    width: calc((var(--trim-w) - var(--safe) * 2) * 1mm);
+    height: calc((var(--trim-h) - var(--safe) * 2) * 1mm);
+    border: 0.35mm dashed var(--gold);
+  }
+
+  .magnet[data-show-bleed="off"] .bleed-mark,
+  .magnet[data-show-cut="off"] .cut-mark,
+  .magnet[data-show-safe="off"] .safe-mark,
+  .magnet[data-show-logo="off"] .logo,
+  .magnet[data-show-qr="off"] .qr-frame,
+  .magnet[data-show-phone="off"] .phone,
+  .magnet[data-show-web="off"] .web,
+  .magnet[data-show-band="off"] .band,
+  .magnet[data-show-note="off"] .note {
+    display: none;
+  }
+
+  .magnet[data-show-phone="off"] .sep,
+  .magnet[data-show-web="off"] .sep {
+    display: none;
+  }
+
+  .magnet[data-show-band="off"] .hero {
+    bottom: calc((var(--bleed) + var(--safe)) * 1mm);
+  }
+</style>

@@ -1,0 +1,874 @@
+---
+import "@fontsource-variable/fraunces/soft.css";
+import "@fontsource-variable/outfit/wght.css";
+import CarMagnet from "../../components/magnet/CarMagnet.astro";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lab aimant voiture · Iris</title>
+  </head>
+  <body>
+    <div class="lab">
+      <aside class="panel">
+        <p class="kicker">Lab</p>
+        <h1>Aimant voiture</h1>
+        <p class="intro">
+          Affiche aimantée 60 × 40 cm (600 × 400 mm), fond perdu de 3 mm (606 × 406 mm à l’impression). Le logo est à gauche, le QR à droite, le bandeau bleu nuit porte le téléphone et le site. Les repères ne sortent pas à l’export.
+        </p>
+        <div class="save-row">
+          <button id="save-lab" type="button">Enregistrer</button>
+          <button id="export-lab" type="button">Télécharger le PNG</button>
+          <p id="save-status" class="hint">Le dernier réglage reste dans ce navigateur.</p>
+        </div>
+
+        <section class="block" aria-labelledby="couleurs-titre">
+          <h2 id="couleurs-titre">Couleurs</h2>
+          <label class="field color-field">
+            <span>Fond crème</span>
+            <input id="cream" type="color" value="#f4efe6" />
+            <input id="cream-hex" type="text" value="#F4EFE6" spellcheck="false" maxlength="7" />
+          </label>
+          <label class="field color-field">
+            <span>Bandeau</span>
+            <input id="navy" type="color" value="#13233c" />
+          </label>
+          <label class="field color-field">
+            <span>Texte du bandeau</span>
+            <input id="ink" type="color" value="#f4efe6" />
+          </label>
+          <label class="field color-field">
+            <span>Or</span>
+            <input id="gold" type="color" value="#c6a56a" />
+          </label>
+          <p class="hint">Le fond crème est celui du logo et du QR, pour qu’aucun cadre blanc n’apparaisse autour.</p>
+        </section>
+
+        <section class="block" aria-labelledby="reperes-titre">
+          <h2 id="reperes-titre">Repères</h2>
+          <label class="check"><input id="show-bleed" type="checkbox" checked /> Fond perdu</label>
+          <label class="check"><input id="show-cut" type="checkbox" checked /> Zone de coupe</label>
+          <label class="check"><input id="show-safe" type="checkbox" checked /> Zone de sécurité</label>
+          <label class="check"><input id="show-round" type="checkbox" checked /> Coins arrondis à l’écran</label>
+          <label class="field">
+            <span>Fond perdu <output id="bleed-out">3,0</output>&nbsp;mm</span>
+            <input id="bleed" type="range" min="0" max="5" step="0.5" value="3" />
+          </label>
+          <label class="field">
+            <span>Marge de sécurité <output id="safe-out">6,0</output>&nbsp;mm</span>
+            <input id="safe" type="range" min="3" max="12" step="0.5" value="6" />
+          </label>
+          <label class="field">
+            <span>Rayon des coins <output id="radius-out">8,0</output>&nbsp;mm</span>
+            <input id="radius" type="range" min="0" max="16" step="0.5" value="8" />
+          </label>
+          <p id="format-read" class="hint">Impression 606,0 × 406,0 mm. Coupe 600 × 400 mm.</p>
+        </section>
+
+        <section class="block" aria-labelledby="logo-titre">
+          <h2 id="logo-titre">Logo</h2>
+          <label class="check"><input id="show-logo" type="checkbox" checked /> Afficher le logo</label>
+          <label class="field">
+            <span>Taille <output id="logo-size-out">128</output>&nbsp;mm</span>
+            <input id="logo-size" type="range" min="40" max="300" step="1" value="128" />
+          </label>
+          <label class="field">
+            <span>Décalage horizontal <output id="logo-x-out">0,0</output>&nbsp;mm</span>
+            <input id="logo-x" type="range" min="-20" max="20" step="0.5" value="0" />
+          </label>
+          <label class="field">
+            <span>Décalage vertical <output id="logo-y-out">0,0</output>&nbsp;mm</span>
+            <input id="logo-y" type="range" min="-20" max="20" step="0.5" value="0" />
+          </label>
+          <label class="field">
+            <span>Fichier</span>
+            <input id="logo-file" type="file" accept="image/*" />
+          </label>
+          <label class="field">
+            <span>Ou une adresse</span>
+            <input id="logo-url" type="text" placeholder="/lab/card-logo.png" spellcheck="false" />
+          </label>
+          <button id="logo-reset" type="button">Logo d’origine</button>
+          <p class="hint">Le fond du fichier est retiré : le dessin se pose sur la crème de la carte, comme le QR.</p>
+        </section>
+
+        <section class="block" aria-labelledby="qr-titre">
+          <h2 id="qr-titre">QR code</h2>
+          <label class="check"><input id="show-qr" type="checkbox" checked /> Afficher le QR</label>
+          <label class="field">
+            <span>Taille du cadre <output id="qr-size-out">62</output>&nbsp;mm</span>
+            <input id="qr-size" type="range" min="36" max="90" step="1" value="62" />
+          </label>
+          <label class="field">
+            <span>Décalage horizontal <output id="qr-x-out">0,0</output>&nbsp;mm</span>
+            <input id="qr-x" type="range" min="-20" max="20" step="0.5" value="0" />
+          </label>
+          <label class="field">
+            <span>Décalage vertical <output id="qr-y-out">0,0</output>&nbsp;mm</span>
+            <input id="qr-y" type="range" min="-20" max="20" step="0.5" value="0" />
+          </label>
+          <label class="field">
+            <span>Fichier</span>
+            <input id="qr-file" type="file" accept="image/*" />
+          </label>
+          <label class="field">
+            <span>Ou une adresse</span>
+            <input id="qr-url" type="text" placeholder="/lab/card-qr.png" spellcheck="false" />
+          </label>
+          <button id="qr-reset" type="button">QR d’origine</button>
+          <p class="hint">Le QR reste carré, avec sa marge claire, dans le cadre doré. Il n’est ni rogné ni étiré.</p>
+        </section>
+
+        <section class="block" aria-labelledby="bandeau-titre">
+          <h2 id="bandeau-titre">Bandeau</h2>
+          <label class="check"><input id="show-band" type="checkbox" checked /> Afficher le bandeau</label>
+          <label class="field">
+            <span>Hauteur <output id="band-out">36</output>&nbsp;mm</span>
+            <input id="band" type="range" min="24" max="56" step="1" value="36" />
+          </label>
+          <label class="check"><input id="show-phone" type="checkbox" checked /> Téléphone</label>
+          <label class="field">
+            <span>Texte</span>
+            <input id="phone-text" type="text" value="Tél : 07 68 81 90 26" />
+          </label>
+          <label class="field">
+            <span>Taille du téléphone <output id="phone-size-out">6,6</output>&nbsp;mm</span>
+            <input id="phone-size" type="range" min="4" max="12" step="0.1" value="6.6" />
+          </label>
+          <label class="check"><input id="show-web" type="checkbox" checked /> Site</label>
+          <label class="field">
+            <span>Texte</span>
+            <input id="web-text" type="text" value="www.iris-intendance.fr" />
+          </label>
+          <label class="field">
+            <span>Taille du site <output id="web-size-out">6,6</output>&nbsp;mm</span>
+            <input id="web-size" type="range" min="4" max="12" step="0.1" value="6.6" />
+          </label>
+          <label class="check"><input id="show-note" type="checkbox" /> Mention optionnelle</label>
+          <label class="field">
+            <span>Mention</span>
+            <input id="note-text" type="text" value="" placeholder="Une ligne sous le logo" />
+          </label>
+        </section>
+
+        <section class="block" aria-labelledby="ecran-titre">
+          <h2 id="ecran-titre">Écran</h2>
+          <label class="field">
+            <span>Échelle d’affichage <output id="zoom-out">100</output>&nbsp;%</span>
+            <input id="zoom" type="range" min="25" max="140" step="1" value="40" />
+          </label>
+          <div class="actions">
+            <button id="zoom-fit" type="button">Ajuster à l’écran</button>
+            <button id="print" type="button">Imprimer ou PDF</button>
+          </div>
+          <p class="hint">L’échelle ne change pas l’aimant. Le PNG sort au fond perdu, à 300 ppp, sans coins coupés : l’imprimeur arrondit ensuite.</p>
+        </section>
+      </aside>
+
+      <main class="stage" id="stage">
+        <div class="board" id="board">
+          <CarMagnet />
+        </div>
+      </main>
+    </div>
+
+    <script>
+      import { toPng } from "html-to-image";
+
+      const magnet = document.querySelector<HTMLElement>("[data-magnet]");
+      const board = document.querySelector<HTMLElement>("#board");
+      const stage = document.querySelector<HTMLElement>("#stage");
+      const saveButton = document.querySelector<HTMLButtonElement>("#save-lab");
+      const exportButton = document.querySelector<HTMLButtonElement>("#export-lab");
+      const saveStatus = document.querySelector<HTMLElement>("#save-status");
+      const cream = document.querySelector<HTMLInputElement>("#cream");
+      const creamHex = document.querySelector<HTMLInputElement>("#cream-hex");
+      const navy = document.querySelector<HTMLInputElement>("#navy");
+      const ink = document.querySelector<HTMLInputElement>("#ink");
+      const gold = document.querySelector<HTMLInputElement>("#gold");
+      const showBleed = document.querySelector<HTMLInputElement>("#show-bleed");
+      const showCut = document.querySelector<HTMLInputElement>("#show-cut");
+      const showSafe = document.querySelector<HTMLInputElement>("#show-safe");
+      const showRound = document.querySelector<HTMLInputElement>("#show-round");
+      const bleed = document.querySelector<HTMLInputElement>("#bleed");
+      const bleedOut = document.querySelector<HTMLOutputElement>("#bleed-out");
+      const safe = document.querySelector<HTMLInputElement>("#safe");
+      const safeOut = document.querySelector<HTMLOutputElement>("#safe-out");
+      const radius = document.querySelector<HTMLInputElement>("#radius");
+      const radiusOut = document.querySelector<HTMLOutputElement>("#radius-out");
+      const formatRead = document.querySelector<HTMLElement>("#format-read");
+      const showLogo = document.querySelector<HTMLInputElement>("#show-logo");
+      const logoSize = document.querySelector<HTMLInputElement>("#logo-size");
+      const logoSizeOut = document.querySelector<HTMLOutputElement>("#logo-size-out");
+      const logoX = document.querySelector<HTMLInputElement>("#logo-x");
+      const logoXOut = document.querySelector<HTMLOutputElement>("#logo-x-out");
+      const logoY = document.querySelector<HTMLInputElement>("#logo-y");
+      const logoYOut = document.querySelector<HTMLOutputElement>("#logo-y-out");
+      const logoFile = document.querySelector<HTMLInputElement>("#logo-file");
+      const logoUrl = document.querySelector<HTMLInputElement>("#logo-url");
+      const logoReset = document.querySelector<HTMLButtonElement>("#logo-reset");
+      const showQr = document.querySelector<HTMLInputElement>("#show-qr");
+      const qrSize = document.querySelector<HTMLInputElement>("#qr-size");
+      const qrSizeOut = document.querySelector<HTMLOutputElement>("#qr-size-out");
+      const qrX = document.querySelector<HTMLInputElement>("#qr-x");
+      const qrXOut = document.querySelector<HTMLOutputElement>("#qr-x-out");
+      const qrY = document.querySelector<HTMLInputElement>("#qr-y");
+      const qrYOut = document.querySelector<HTMLOutputElement>("#qr-y-out");
+      const qrFile = document.querySelector<HTMLInputElement>("#qr-file");
+      const qrUrl = document.querySelector<HTMLInputElement>("#qr-url");
+      const qrReset = document.querySelector<HTMLButtonElement>("#qr-reset");
+      const showBand = document.querySelector<HTMLInputElement>("#show-band");
+      const band = document.querySelector<HTMLInputElement>("#band");
+      const bandOut = document.querySelector<HTMLOutputElement>("#band-out");
+      const showPhone = document.querySelector<HTMLInputElement>("#show-phone");
+      const phoneText = document.querySelector<HTMLInputElement>("#phone-text");
+      const phoneSize = document.querySelector<HTMLInputElement>("#phone-size");
+      const phoneSizeOut = document.querySelector<HTMLOutputElement>("#phone-size-out");
+      const showWeb = document.querySelector<HTMLInputElement>("#show-web");
+      const webText = document.querySelector<HTMLInputElement>("#web-text");
+      const webSize = document.querySelector<HTMLInputElement>("#web-size");
+      const webSizeOut = document.querySelector<HTMLOutputElement>("#web-size-out");
+      const showNote = document.querySelector<HTMLInputElement>("#show-note");
+      const noteText = document.querySelector<HTMLInputElement>("#note-text");
+      const zoom = document.querySelector<HTMLInputElement>("#zoom");
+      const zoomOut = document.querySelector<HTMLOutputElement>("#zoom-out");
+      const zoomFit = document.querySelector<HTMLButtonElement>("#zoom-fit");
+      const printButton = document.querySelector<HTMLButtonElement>("#print");
+
+      const nodes = [
+        magnet, board, stage, saveButton, exportButton, saveStatus, cream, creamHex, navy, ink, gold,
+        showBleed, showCut, showSafe, showRound, bleed, bleedOut, safe, safeOut, radius, radiusOut, formatRead,
+        showLogo, logoSize, logoSizeOut, logoX, logoXOut, logoY, logoYOut, logoFile, logoUrl, logoReset,
+        showQr, qrSize, qrSizeOut, qrX, qrXOut, qrY, qrYOut, qrFile, qrUrl, qrReset,
+        showBand, band, bandOut, showPhone, phoneText, phoneSize, phoneSizeOut, showWeb, webText, webSizeOut, webSize,
+        showNote, noteText, zoom, zoomOut, zoomFit, printButton,
+      ];
+      if (nodes.some((node) => !node) || !magnet) throw new Error("Lab aimant incomplet");
+
+      const storageKey = "iris-magnet-lab";
+      const defaultLogo = "/lab/card-logo.png?v=2";
+      const defaultQr = "/lab/card-qr.png";
+      let restoring = false;
+
+      type Snapshot = {
+        cream: string;
+        navy: string;
+        ink: string;
+        gold: string;
+        bleed: number;
+        safe: number;
+        radius: number;
+        round: boolean;
+        guides: { bleed: boolean; cut: boolean; safe: boolean };
+        logo: { show: boolean; size: number; x: number; y: number; src: string };
+        qr: { show: boolean; size: number; x: number; y: number; src: string };
+        band: { show: boolean; height: number };
+        phone: { show: boolean; text: string; size: number };
+        web: { show: boolean; text: string; size: number };
+        note: { show: boolean; text: string };
+        zoom: number;
+      };
+
+      function mm(value: number) {
+        return value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      }
+
+      function emptySnapshot(): Snapshot {
+        return {
+          cream: "#f4efe6",
+          navy: "#13233c",
+          ink: "#f4efe6",
+          gold: "#c6a56a",
+          bleed: 3,
+          safe: 6,
+          radius: 8,
+          round: true,
+          guides: { bleed: true, cut: true, safe: true },
+          logo: { show: true, size: 128, x: 0, y: 0, src: "" },
+          qr: { show: true, size: 62, x: 0, y: 0, src: "" },
+          band: { show: true, height: 36 },
+          phone: { show: true, text: "Tél : 07 68 81 90 26", size: 6.6 },
+          web: { show: true, text: "www.iris-intendance.fr", size: 6.6 },
+          note: { show: false, text: "" },
+          zoom: 40,
+        };
+      }
+
+      function readSnapshot(): Snapshot {
+        const base = emptySnapshot();
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw) as Partial<Snapshot>;
+          return {
+            ...base,
+            ...parsed,
+            guides: { ...base.guides, ...parsed.guides },
+            logo: { ...base.logo, ...parsed.logo },
+            qr: { ...base.qr, ...parsed.qr },
+            band: { ...base.band, ...parsed.band },
+            phone: { ...base.phone, ...parsed.phone },
+            web: { ...base.web, ...parsed.web },
+            note: { ...base.note, ...parsed.note },
+          };
+        } catch {
+          return base;
+        }
+      }
+
+      function writeSnapshot(snapshot: Snapshot) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(snapshot));
+          saveStatus.textContent = "Dernier état enregistré dans ce navigateur.";
+        } catch {
+          saveStatus.textContent = "L’enregistrement n’a pas pu être conservé dans ce navigateur.";
+        }
+      }
+
+      async function storedImage(src: string) {
+        if (!src.startsWith("blob:")) return src;
+        const response = await fetch(src);
+        const blob = await response.blob();
+        return await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function hex(value: string, fallback: string) {
+        return /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : fallback;
+      }
+
+      function applyColors() {
+        const creamValue = hex(creamHex.value.trim() || cream.value, "#f4efe6");
+        magnet.style.setProperty("--cream", creamValue);
+        magnet.style.setProperty("--navy", navy.value);
+        magnet.style.setProperty("--ink", ink.value);
+        magnet.style.setProperty("--gold", gold.value);
+        cream.value = creamValue;
+        creamHex.value = creamValue.toUpperCase();
+      }
+
+      function applyGuides() {
+        magnet.dataset.showBleed = showBleed.checked ? "on" : "off";
+        magnet.dataset.showCut = showCut.checked ? "on" : "off";
+        magnet.dataset.showSafe = showSafe.checked ? "on" : "off";
+        magnet.classList.toggle("is-round", showRound.checked);
+      }
+
+      function applyMeasures() {
+        magnet.style.setProperty("--bleed", bleed.value);
+        magnet.style.setProperty("--safe", safe.value);
+        magnet.style.setProperty("--radius", radius.value);
+        bleedOut.value = mm(Number(bleed.value));
+        safeOut.value = mm(Number(safe.value));
+        radiusOut.value = mm(Number(radius.value));
+        const printW = 600 + Number(bleed.value) * 2;
+        const printH = 400 + Number(bleed.value) * 2;
+        formatRead.textContent = `Impression ${mm(printW)} × ${mm(printH)} mm. Coupe 600 × 400 mm.`;
+      }
+
+      function applyBlocks() {
+        magnet.dataset.showLogo = showLogo.checked ? "on" : "off";
+        magnet.dataset.showQr = showQr.checked ? "on" : "off";
+        magnet.dataset.showBand = showBand.checked ? "on" : "off";
+        magnet.dataset.showPhone = showPhone.checked ? "on" : "off";
+        magnet.dataset.showWeb = showWeb.checked ? "on" : "off";
+        magnet.dataset.showNote = showNote.checked ? "on" : "off";
+        magnet.style.setProperty("--logo", logoSize.value);
+        magnet.style.setProperty("--ldx", logoX.value);
+        magnet.style.setProperty("--ldy", logoY.value);
+        magnet.style.setProperty("--qr", qrSize.value);
+        magnet.style.setProperty("--qdx", qrX.value);
+        magnet.style.setProperty("--qdy", qrY.value);
+        magnet.style.setProperty("--band", band.value);
+        magnet.style.setProperty("--phone", phoneSize.value);
+        magnet.style.setProperty("--web", webSize.value);
+        logoSizeOut.value = logoSize.value;
+        logoXOut.value = mm(Number(logoX.value));
+        logoYOut.value = mm(Number(logoY.value));
+        qrSizeOut.value = qrSize.value;
+        qrXOut.value = mm(Number(qrX.value));
+        qrYOut.value = mm(Number(qrY.value));
+        bandOut.value = band.value;
+        phoneSizeOut.value = mm(Number(phoneSize.value));
+        webSizeOut.value = mm(Number(webSize.value));
+        const phone = magnet.querySelector("[data-phone]");
+        const web = magnet.querySelector("[data-web]");
+        const note = magnet.querySelector("[data-note]");
+        if (phone) phone.textContent = phoneText.value;
+        if (web) web.textContent = webText.value;
+        if (note) note.textContent = noteText.value;
+      }
+
+      function applyZoom(value = Number(zoom.value)) {
+        const next = Math.min(140, Math.max(25, Math.round(value)));
+        board.style.setProperty("--zoom", String(next / 100));
+        zoom.value = String(next);
+        zoomOut.value = String(next);
+      }
+
+      async function embedLogo(image: HTMLImageElement) {
+        if (!image.complete || image.naturalWidth === 0) return;
+        if (image.dataset.embedded === "1") return;
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context) return;
+        context.drawImage(image, 0, 0);
+        const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = frame.data;
+        const width = canvas.width;
+        const height = canvas.height;
+        const spot = (x: number, y: number) => (width * y + x) * 4;
+        const edge = [spot(2, 2), spot(width - 3, 2), spot(2, height - 3), spot(width - 3, height - 3)];
+        if (edge.some((index) => pixels[index + 3] < 16)) {
+          image.dataset.embedded = "1";
+          return;
+        }
+        let red = 0;
+        let green = 0;
+        let blue = 0;
+        for (const index of edge) {
+          red += pixels[index];
+          green += pixels[index + 1];
+          blue += pixels[index + 2];
+        }
+        red /= edge.length;
+        green /= edge.length;
+        blue /= edge.length;
+        for (let index = 0; index < pixels.length; index += 4) {
+          const distance = Math.hypot(pixels[index] - red, pixels[index + 1] - green, pixels[index + 2] - blue);
+          const fade = distance <= 22 ? 0 : distance >= 56 ? 1 : (distance - 22) / 34;
+          pixels[index + 3] = Math.round(pixels[index + 3] * fade);
+        }
+        context.putImageData(frame, 0, 0);
+        image.dataset.embedded = "1";
+        image.src = canvas.toDataURL("image/png");
+      }
+
+      function setImage(kind: "logo" | "qr", src: string) {
+        const image = magnet.querySelector<HTMLImageElement>(kind === "logo" ? "[data-logo]" : "[data-qr]");
+        const field = kind === "logo" ? logoUrl : qrUrl;
+        const fallback = kind === "logo" ? defaultLogo : defaultQr;
+        if (!image) return;
+        image.dataset.embedded = "";
+        image.dataset.source = src || fallback;
+        image.src = src || fallback;
+        field.value = src.startsWith("blob:") || src.startsWith("data:") ? "" : src;
+        if (kind === "logo") {
+          const run = () => void embedLogo(image);
+          if (image.complete && image.naturalWidth > 0) run();
+          else image.addEventListener("load", run, { once: true });
+        }
+      }
+
+      async function currentSnapshot(): Promise<Snapshot> {
+        const logoNode = magnet.querySelector<HTMLImageElement>("[data-logo]");
+        const logoSrc = logoNode?.dataset.source || logoNode?.getAttribute("src") || "";
+        const qrSrc = magnet.querySelector("[data-qr]")?.getAttribute("src") ?? "";
+        return {
+          cream: creamHex.value.toLowerCase(),
+          navy: navy.value,
+          ink: ink.value,
+          gold: gold.value,
+          bleed: Number(bleed.value),
+          safe: Number(safe.value),
+          radius: Number(radius.value),
+          round: showRound.checked,
+          guides: { bleed: showBleed.checked, cut: showCut.checked, safe: showSafe.checked },
+          logo: {
+            show: showLogo.checked,
+            size: Number(logoSize.value),
+            x: Number(logoX.value),
+            y: Number(logoY.value),
+            src: logoSrc === defaultLogo ? "" : await storedImage(logoSrc),
+          },
+          qr: {
+            show: showQr.checked,
+            size: Number(qrSize.value),
+            x: Number(qrX.value),
+            y: Number(qrY.value),
+            src: qrSrc === defaultQr ? "" : await storedImage(qrSrc),
+          },
+          band: { show: showBand.checked, height: Number(band.value) },
+          phone: { show: showPhone.checked, text: phoneText.value, size: Number(phoneSize.value) },
+          web: { show: showWeb.checked, text: webText.value, size: Number(webSize.value) },
+          note: { show: showNote.checked, text: noteText.value },
+          zoom: Number(zoom.value),
+        };
+      }
+
+      async function remember() {
+        if (restoring) return;
+        writeSnapshot(await currentSnapshot());
+      }
+
+      function restore() {
+        const snapshot = readSnapshot();
+        restoring = true;
+        creamHex.value = snapshot.cream;
+        navy.value = snapshot.navy;
+        ink.value = snapshot.ink;
+        gold.value = snapshot.gold;
+        bleed.value = String(snapshot.bleed);
+        safe.value = String(snapshot.safe);
+        radius.value = String(snapshot.radius);
+        showRound.checked = snapshot.round;
+        showBleed.checked = snapshot.guides.bleed;
+        showCut.checked = snapshot.guides.cut;
+        showSafe.checked = snapshot.guides.safe;
+        showLogo.checked = snapshot.logo.show;
+        logoSize.value = String(snapshot.logo.size >= 110 ? Math.max(snapshot.logo.size, 128) : snapshot.logo.size);
+        logoX.value = String(snapshot.logo.x);
+        logoY.value = String(snapshot.logo.y);
+        setImage("logo", snapshot.logo.src);
+        showQr.checked = snapshot.qr.show;
+        qrSize.value = String(snapshot.qr.size);
+        qrX.value = String(snapshot.qr.x);
+        qrY.value = String(snapshot.qr.y);
+        setImage("qr", snapshot.qr.src);
+        showBand.checked = snapshot.band.show;
+        band.value = String(snapshot.band.height);
+        showPhone.checked = snapshot.phone.show;
+        phoneText.value = snapshot.phone.text;
+        phoneSize.value = String(snapshot.phone.size);
+        showWeb.checked = snapshot.web.show;
+        webText.value = snapshot.web.text;
+        webSize.value = String(snapshot.web.size);
+        showNote.checked = snapshot.note.show;
+        noteText.value = snapshot.note.text;
+        applyColors();
+        applyMeasures();
+        applyGuides();
+        applyBlocks();
+        applyZoom(snapshot.zoom);
+        restoring = false;
+      }
+
+      function fit() {
+        const scale = Math.min(1.4, (stage.clientWidth - 48) / magnet.offsetWidth, (stage.clientHeight - 36) / magnet.offsetHeight);
+        applyZoom(Math.round(Math.max(25, scale * 100)));
+        void remember();
+      }
+
+      async function exportPng() {
+        saveStatus.textContent = "Enregistrement, puis export…";
+        await remember();
+        const wasRound = magnet.classList.contains("is-round");
+        const previous = {
+          bleed: magnet.dataset.showBleed,
+          cut: magnet.dataset.showCut,
+          safe: magnet.dataset.showSafe,
+        };
+        magnet.classList.remove("is-round");
+        magnet.dataset.showBleed = "off";
+        magnet.dataset.showCut = "off";
+        magnet.dataset.showSafe = "off";
+        try {
+          const bleedMm = Number(bleed.value);
+          const width = Math.round(((600 + bleedMm * 2) / 25.4) * 300);
+          const height = Math.round(((400 + bleedMm * 2) / 25.4) * 300);
+          const captured = await toPng(magnet, {
+            pixelRatio: 3,
+            width: magnet.offsetWidth,
+            height: magnet.offsetHeight,
+            filter: (node) => !(node instanceof HTMLImageElement && !node.getAttribute("src")),
+          });
+          const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const next = new Image();
+            next.onload = () => resolve(next);
+            next.onerror = () => reject(new Error("image"));
+            next.src = captured;
+          });
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("canvas");
+          context.drawImage(image, 0, 0, width, height);
+          const link = document.createElement("a");
+          link.href = canvas.toDataURL("image/png");
+          link.download = "iris-aimant-voiture.png";
+          link.click();
+          saveStatus.textContent = `Image enregistrée, fond perdu compris (${mm(600 + bleedMm * 2)} × ${mm(400 + bleedMm * 2)} mm).`;
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          saveStatus.textContent = `L’export n’a pas abouti. ${detail}`;
+        } finally {
+          magnet.classList.toggle("is-round", wasRound);
+          magnet.dataset.showBleed = previous.bleed;
+          magnet.dataset.showCut = previous.cut;
+          magnet.dataset.showSafe = previous.safe;
+        }
+      }
+
+      saveButton.addEventListener("click", () => void remember());
+      exportButton.addEventListener("click", () => void exportPng());
+      cream.addEventListener("input", () => {
+        creamHex.value = cream.value;
+        applyColors();
+        void remember();
+      });
+      creamHex.addEventListener("change", () => {
+        applyColors();
+        void remember();
+      });
+      for (const input of [navy, ink, gold]) {
+        input.addEventListener("input", () => {
+          applyColors();
+          void remember();
+        });
+      }
+      for (const box of [showBleed, showCut, showSafe, showRound]) {
+        box.addEventListener("change", () => {
+          applyGuides();
+          void remember();
+        });
+      }
+      for (const slider of [bleed, safe, radius]) {
+        slider.addEventListener("input", () => {
+          applyMeasures();
+          void remember();
+        });
+      }
+      const blockInputs = [
+        showLogo, logoSize, logoX, logoY, showQr, qrSize, qrX, qrY, showBand, band,
+        showPhone, phoneText, phoneSize, showWeb, webText, webSize, showNote, noteText,
+      ];
+      for (const input of blockInputs) {
+        input.addEventListener("input", () => {
+          applyBlocks();
+          void remember();
+        });
+      }
+      logoFile.addEventListener("change", () => {
+        const file = logoFile.files?.[0];
+        if (!file) return;
+        setImage("logo", URL.createObjectURL(file));
+        void remember();
+      });
+      qrFile.addEventListener("change", () => {
+        const file = qrFile.files?.[0];
+        if (!file) return;
+        setImage("qr", URL.createObjectURL(file));
+        void remember();
+      });
+      logoUrl.addEventListener("change", () => {
+        setImage("logo", logoUrl.value.trim());
+        void remember();
+      });
+      qrUrl.addEventListener("change", () => {
+        setImage("qr", qrUrl.value.trim());
+        void remember();
+      });
+      logoReset.addEventListener("click", () => {
+        logoFile.value = "";
+        setImage("logo", "");
+        void remember();
+      });
+      qrReset.addEventListener("click", () => {
+        qrFile.value = "";
+        setImage("qr", "");
+        void remember();
+      });
+      zoom.addEventListener("input", () => {
+        applyZoom();
+        void remember();
+      });
+      zoomFit.addEventListener("click", fit);
+      printButton.addEventListener("click", () => window.print());
+
+      restore();
+      if (localStorage.getItem(storageKey) === null) fit();
+    </script>
+  </body>
+</html>
+
+<style>
+  :global(body) {
+    margin: 0;
+    background: #e7dfd8;
+    color: #1a2838;
+    font-family: "Outfit Variable", "Segoe UI", sans-serif;
+  }
+
+  .lab {
+    display: grid;
+    grid-template-columns: 22rem minmax(0, 1fr);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .panel {
+    padding: 1.4rem 1.25rem 2rem;
+    overflow: auto;
+    background: #f7f3ee;
+    border-right: 1px solid rgb(26 40 56 / 0.08);
+  }
+
+  .kicker {
+    margin: 0;
+    color: #6e5226;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .panel h1 {
+    margin: 0.35rem 0 0;
+    font-family: "Fraunces Variable", Palatino, serif;
+    font-size: 1.7rem;
+    font-weight: 520;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .intro,
+  .hint {
+    color: rgb(26 40 56 / 0.78);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .intro { margin: 0.8rem 0 0; }
+
+  .save-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.8rem;
+    margin-top: 0.9rem;
+  }
+
+  .save-row .hint { margin: 0; flex: 1 1 12rem; }
+
+  .block {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(26 40 56 / 0.1);
+  }
+
+  .block h2 {
+    margin: 0 0 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.86rem;
+  }
+
+  .field span {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .color-field {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  .color-field span { grid-column: 1 / -1; }
+
+  input[type="color"] {
+    width: 2.6rem;
+    height: 2.2rem;
+    padding: 0;
+    border: 1px solid rgb(26 40 56 / 0.18);
+    background: #fff;
+  }
+
+  input[type="range"] { width: 100%; accent-color: #162437; }
+
+  input[type="text"],
+  input[type="file"] { width: 100%; font: inherit; }
+
+  input[type="text"] {
+    padding: 0.45rem 0.55rem;
+    border: 1px solid rgb(26 40 56 / 0.18);
+    background: #fff;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.55rem;
+    font-size: 0.86rem;
+  }
+
+  button {
+    font: inherit;
+    font-size: 0.86rem;
+    padding: 0.45rem 0.7rem;
+    color: #f6eee3;
+    background: #162437;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .stage {
+    min-height: 0;
+    height: 100%;
+    overflow: auto;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+  }
+
+  .board {
+    --zoom: 0.4;
+    transform: scale(var(--zoom));
+    transform-origin: center center;
+  }
+
+  @page {
+    size: 606mm 406mm;
+    margin: 0;
+  }
+
+  @media print {
+    .panel { display: none; }
+    .lab, .stage, .board {
+      display: block;
+      height: auto;
+      overflow: visible;
+      padding: 0;
+      background: none;
+      transform: none;
+    }
+    :global([data-guide]) { display: none !important; }
+    :global([data-magnet]) { border-radius: 0 !important; }
+  }
+
+  @media (max-width: 980px) {
+    .lab {
+      grid-template-columns: 1fr;
+      height: auto;
+      overflow: visible;
+    }
+    .stage { height: auto; }
+  }
+</style>

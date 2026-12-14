@@ -1,0 +1,295 @@
+---
+import "@fontsource-variable/fraunces/soft.css";
+import "@fontsource-variable/outfit/wght.css";
+import { checklist, checklistCount } from "../../lab/checklist/items";
+import "../../styles/global.css";
+
+const answerButton =
+  "cursor-pointer rounded-full bg-sand px-4 py-1.5 text-sm font-medium text-iris";
+const linkClass =
+  "inline-flex rounded-full bg-sand px-3 py-1.5 text-sm font-medium text-iris";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lab checklist · Iris</title>
+  </head>
+  <body class="bg-linen text-ink">
+    <main class="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+      <p class="text-sm font-medium tracking-[0.16em] text-brass uppercase">Lab</p>
+      <h1 class="mt-3 font-serif text-4xl leading-tight font-medium tracking-tight">Checklist</h1>
+      <p class="mt-3 text-sm leading-relaxed text-mute">
+        Saisis les valeurs, suis les étapes des paiements et de l’agenda, puis valide chaque ligne. Chaque modification est écrite dans <span class="font-medium">data/lab-checklist.json</span>.
+      </p>
+      <p class="mt-6 text-sm font-medium text-iris" data-progress>
+        0 / {checklistCount} validés
+      </p>
+      <p class="mt-1 text-sm text-mute" data-disk role="status">Lecture du fichier…</p>
+
+      <div class="mt-8 space-y-8">
+        {
+          checklist.map((group) => (
+            <section class="rounded-2xl bg-paper p-4 ring-1 ring-line sm:p-5" aria-labelledby={group.id}>
+              <h2 id={group.id} class="font-serif text-2xl font-medium tracking-tight">
+                {group.title}
+              </h2>
+              <p class="mt-2 text-sm leading-relaxed text-mute">{group.intro}</p>
+              <ul class="mt-4 divide-y divide-line">
+                {group.items.map((item) => (
+                  <li class="py-4" data-item={item.id}>
+                    {item.kind === "yesno" ? (
+                      <div>
+                        <p class="text-sm font-medium" data-label>{item.label}</p>
+                        {item.detail && <p class="mt-0.5 text-sm leading-relaxed text-mute">{item.detail}</p>}
+                        <div class="mt-3 flex gap-2" data-yesno={item.id}>
+                          <button class={answerButton} type="button" data-answer="oui">Oui</button>
+                          <button class={answerButton} type="button" data-answer="non">Non</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <label class="flex cursor-pointer items-start gap-3">
+                        <input class="mt-0.5 size-4 shrink-0" type="checkbox" data-check={item.id} />
+                        <span>
+                          <span class="block text-sm font-medium" data-label>{item.label}</span>
+                          {item.detail && <span class="mt-0.5 block text-sm leading-relaxed text-mute">{item.detail}</span>}
+                        </span>
+                      </label>
+                    )}
+                    {item.fields && item.fields.length > 0 && (
+                      <div class:list={["mt-3 space-y-2", item.kind !== "yesno" && "pl-7"]}>
+                        {item.fields.map((field) => (
+                          <label class="block text-sm">
+                            <span class="font-medium">{field.label}</span>
+                            <input
+                              class="quote-field mt-1"
+                              type={field.secret ? "password" : "text"}
+                              data-field={field.id}
+                              placeholder={field.placeholder}
+                              autocomplete="off"
+                              spellcheck="false"
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    {item.links && item.links.length > 0 && (
+                      <div class:list={["mt-3 flex flex-wrap gap-2", item.kind !== "yesno" && "pl-7"]}>
+                        {item.links.map((link) => (
+                          <a class={linkClass} href={link.href} target="_blank" rel="noopener noreferrer">
+                            {link.label}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                    {item.steps && item.steps.length > 0 && (
+                      <ol class:list={["mt-3 list-decimal space-y-1 text-sm leading-relaxed text-mute", item.kind === "yesno" ? "pl-5" : "pl-12"]}>
+                        {item.steps.map((step) => (
+                          <li>{step}</li>
+                        ))}
+                      </ol>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+
+      <button
+        class="mt-8 cursor-pointer text-sm font-medium text-mute underline decoration-line underline-offset-2"
+        type="button"
+        data-reset
+      >
+        Tout effacer
+      </button>
+    </main>
+    <script>
+      const storageKey = "iris-lab-checklist";
+      const boxes = [...document.querySelectorAll<HTMLInputElement>("[data-check]")];
+      const fields = [...document.querySelectorAll<HTMLInputElement>("[data-field]")];
+      const yesnoGroups = [...document.querySelectorAll<HTMLElement>("[data-yesno]")];
+      const progress = document.querySelector<HTMLElement>("[data-progress]");
+
+      interface Store {
+        checks: string[];
+        answers: Record<string, "oui" | "non">;
+        fields: Record<string, string>;
+      }
+
+      function emptyStore(): Store {
+        return { checks: [], answers: {}, fields: {} };
+      }
+
+      function read(): Store {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+          if (Array.isArray(parsed)) {
+            return { checks: parsed.filter((id) => typeof id === "string"), answers: {}, fields: {} };
+          }
+          if (!parsed || typeof parsed !== "object") return emptyStore();
+          const record = parsed as Partial<Store>;
+          return {
+            checks: Array.isArray(record.checks) ? record.checks.filter((id) => typeof id === "string") : [],
+            answers: record.answers && typeof record.answers === "object" ? record.answers : {},
+            fields: record.fields && typeof record.fields === "object" ? record.fields : {},
+          };
+        } catch {
+          return emptyStore();
+        }
+      }
+
+      function paintAnswer(group: HTMLElement, value: string | undefined) {
+        for (const button of group.querySelectorAll<HTMLButtonElement>("[data-answer]")) {
+          const on = button.dataset.answer === value;
+          button.setAttribute("aria-pressed", on ? "true" : "false");
+          button.classList.toggle("bg-iris", on);
+          button.classList.toggle("text-white", on);
+          button.classList.toggle("bg-sand", !on);
+          button.classList.toggle("text-iris", !on);
+        }
+      }
+
+      function paint() {
+        const checks = boxes.filter((box) => box.checked).length;
+        const answers = yesnoGroups.filter((group) =>
+          [...group.querySelectorAll("[data-answer]")].some((button) => button.getAttribute("aria-pressed") === "true"),
+        ).length;
+        if (progress) progress.textContent = `${checks + answers} / ${boxes.length + yesnoGroups.length} validés`;
+        for (const box of boxes) {
+          const label = box.closest("li")?.querySelector("[data-label]");
+          label?.classList.toggle("text-mute", box.checked);
+          label?.classList.toggle("line-through", box.checked);
+        }
+        for (const group of yesnoGroups) {
+          const chosen = [...group.querySelectorAll("[data-answer]")].some(
+            (button) => button.getAttribute("aria-pressed") === "true",
+          );
+          const label = group.closest("li")?.querySelector("[data-label]");
+          label?.classList.toggle("text-mute", chosen);
+          label?.classList.toggle("line-through", chosen);
+        }
+      }
+
+      const diskStatus = document.querySelector<HTMLElement>("[data-disk]");
+      let hydrated = false;
+      let dirty = false;
+      let chain: Promise<void> = Promise.resolve();
+
+      function collect(): Store {
+        const store: Store = {
+          checks: boxes.filter((box) => box.checked).map((box) => box.dataset.check ?? "").filter(Boolean),
+          answers: {},
+          fields: {},
+        };
+        for (const group of yesnoGroups) {
+          const chosen = [...group.querySelectorAll<HTMLButtonElement>("[data-answer]")].find(
+            (button) => button.getAttribute("aria-pressed") === "true",
+          );
+          const id = group.dataset.yesno;
+          if (id && (chosen?.dataset.answer === "oui" || chosen?.dataset.answer === "non")) {
+            store.answers[id] = chosen.dataset.answer;
+          }
+        }
+        for (const field of fields) {
+          const id = field.dataset.field;
+          if (id && field.value) store.fields[id] = field.value;
+        }
+        return store;
+      }
+
+      function hasContent(store: Store) {
+        return store.checks.length > 0 || Object.keys(store.answers).length > 0 || Object.keys(store.fields).length > 0;
+      }
+
+      function apply(store: Store) {
+        const checked = new Set(store.checks);
+        for (const box of boxes) box.checked = checked.has(box.dataset.check ?? "");
+        for (const group of yesnoGroups) paintAnswer(group, store.answers[group.dataset.yesno ?? ""]);
+        for (const field of fields) field.value = store.fields[field.dataset.field ?? ""] ?? "";
+        paint();
+      }
+
+      function setDisk(message: string) {
+        if (diskStatus) diskStatus.textContent = message;
+      }
+
+      function persist(store: Store) {
+        chain = chain.then(async () => {
+          setDisk("Enregistrement…");
+          try {
+            const response = await fetch("/api/lab/checklist", {
+              method: "PUT",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(store),
+            });
+            setDisk(response.ok ? "Enregistré dans data/lab-checklist.json" : "Échec de l’écriture sur le disque");
+          } catch {
+            setDisk("Échec de l’écriture sur le disque");
+          }
+        });
+      }
+
+      function save() {
+        dirty = true;
+        const store = collect();
+        localStorage.setItem(storageKey, JSON.stringify(store));
+        paint();
+        if (hydrated) persist(store);
+      }
+
+      for (const box of boxes) box.addEventListener("change", save);
+      for (const group of yesnoGroups) {
+        group.addEventListener("click", (event) => {
+          const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-answer]");
+          if (!button) return;
+          paintAnswer(group, button.dataset.answer);
+          save();
+        });
+      }
+      for (const field of fields) field.addEventListener("input", save);
+
+      const local = read();
+      apply(local);
+      void (async () => {
+        let fromDisk = emptyStore();
+        let readable = false;
+        try {
+          const response = await fetch("/api/lab/checklist");
+          if (response.ok) {
+            const body = (await response.json()) as { store?: Store };
+            fromDisk = body.store ?? emptyStore();
+            readable = true;
+          }
+        } catch {
+          readable = false;
+        }
+        hydrated = true;
+        if (!readable) {
+          setDisk("Fichier du disque inaccessible");
+          return;
+        }
+        if (!dirty && hasContent(fromDisk)) {
+          apply(fromDisk);
+          localStorage.setItem(storageKey, JSON.stringify(fromDisk));
+          setDisk("Enregistré dans data/lab-checklist.json");
+          return;
+        }
+        if (hasContent(collect())) persist(collect());
+        else setDisk("Enregistré dans data/lab-checklist.json");
+      })();
+
+      document.querySelector("[data-reset]")?.addEventListener("click", () => {
+        for (const box of boxes) box.checked = false;
+        for (const group of yesnoGroups) paintAnswer(group, undefined);
+        for (const field of fields) field.value = "";
+        save();
+      });
+    </script>
+  </body>
+</html>

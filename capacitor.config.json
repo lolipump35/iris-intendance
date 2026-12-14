@@ -1,0 +1,9 @@
+{
+  "appId": "fr.irisintendance.terrain",
+  "appName": "Iris",
+  "webDir": "public",
+  "server": {
+    "url": "http://remplace-moi.local:4321",
+    "cleartext": true
+  }
+}

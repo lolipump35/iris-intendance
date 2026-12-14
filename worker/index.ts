@@ -3,10 +3,34 @@ import { canReadToolDocs, isToolDocsPath } from "../src/server/tool-docs-access"
 
 interface Env {
   ASSETS: { fetch: typeof fetch };
+  GOOGLE_CALENDAR_ID?: string;
+  GOOGLE_CLIENT_EMAIL?: string;
+  GOOGLE_PRIVATE_KEY?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM?: string;
+}
+
+const serverSecrets = [
+  "GOOGLE_CALENDAR_ID",
+  "GOOGLE_CLIENT_EMAIL",
+  "GOOGLE_PRIVATE_KEY",
+  "RESEND_API_KEY",
+  "RESEND_FROM",
+] as const;
+
+function bindServerEnv(env: Env): void {
+  const current = (globalThis as { __irisEnv?: Record<string, string> }).__irisEnv ?? {};
+  const next = { ...current };
+  for (const name of serverSecrets) {
+    const value = env[name];
+    if (typeof value === "string" && value.trim()) next[name] = value;
+  }
+  (globalThis as { __irisEnv?: Record<string, string> }).__irisEnv = next;
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    bindServerEnv(env);
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) return handleApi(request);
     if (isToolDocsPath(url.pathname)) {

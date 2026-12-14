@@ -10,12 +10,12 @@ interface Props {
 
 const { preset = "" } = Astro.props;
 const steps = [
-  { id: "1", label: "Prestations", annual: false },
-  { id: "2", label: "Mesures", annual: false },
-  { id: "3", label: "Estimation", annual: false },
-  { id: "4", label: "Engagement", annual: false },
-  { id: "5", label: "Passages", annual: true },
-  { id: "6", label: "Coordonnées", annual: false },
+  { id: "1", label: "Prestations" },
+  { id: "2", label: "Mesures" },
+  { id: "3", label: "Estimation" },
+  { id: "4", label: "Coordonnées" },
+  { id: "5", label: "Récapitulatif" },
+  { id: "6", label: "Compte" },
 ];
 
 function isSap(id: string) {
@@ -39,7 +39,7 @@ const clarify: Record<string, string> = {
       <ol class="devis-rail-list">
         {
           steps.map((step) => (
-            <li data-annual-only={step.annual ? "true" : undefined} hidden={step.annual}>
+            <li>
               <button type="button" class="devis-rail-btn" data-goto={step.id} disabled>
                 <span class="devis-dot" data-dot={step.id}>{step.id}</span>
                 <span class="devis-rail-label">{step.label}</span>
@@ -51,7 +51,7 @@ const clarify: Record<string, string> = {
     </nav>
 
     <div class="min-h-[32rem]">
-      <p class="text-sm text-mute" data-step-count>Étape 1 sur 5 · Prestations</p>
+      <p class="text-sm text-mute" data-step-count>Étape 1 sur 6 · Prestations</p>
 
       <section class="devis-step devis-step-services mt-4" data-panel="1" aria-labelledby="etape-1">
         <h1 id="etape-1" class="font-serif text-4xl leading-tight font-medium tracking-tight">Quelles prestations ?</h1>
@@ -317,6 +317,16 @@ const clarify: Record<string, string> = {
               <p class="quote-figure" data-quote-credit>—</p>
               <p class="quote-money-hint">50 % de la part SAP, à déclarer. Ce n'est pas une remise encaissée tout de suite.</p>
             </div>
+            <div class="quote-money quote-money-ref">
+              <p>Temps sur place</p>
+              <p class="quote-figure quote-duration" data-quote-onsite>—</p>
+              <p class="quote-money-hint">Exécution et matériel. Hypothèse calculée sur les mesures, à ajuster selon le terrain.</p>
+            </div>
+            <div class="quote-money quote-money-ref">
+              <p>Temps annexe</p>
+              <p class="quote-figure quote-duration" data-quote-annex>—</p>
+              <p class="quote-money-hint">Trajet aller-retour et, s'il est retenu, passage en déchèterie.</p>
+            </div>
             <p class="border-t border-line pt-3 text-sm leading-relaxed text-ink">Estimation indicative non contractuelle.</p>
             <p class="sap-legend">
               <span class="sap-badge">SAP −50 %</span>
@@ -330,86 +340,125 @@ const clarify: Record<string, string> = {
       </section>
 
       <section class="devis-step mt-4" data-panel="4" hidden aria-labelledby="etape-4">
-        <h1 id="etape-4" class="font-serif text-4xl leading-tight font-medium tracking-tight">Quel rythme souhaitez-vous ?</h1>
-        <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">Un passage seul, ou deux passages dont le premier est remisé.</p>
+        <h1 id="etape-4" class="font-serif text-4xl leading-tight font-medium tracking-tight">Coordonnées et adresse</h1>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">
+          L'adresse sert à l'étude du chantier et au repérage. Elle n'est enregistrée qu'avec votre accord.
+        </p>
         <div class="mt-8 grid gap-4 sm:grid-cols-2">
-          <button type="button" class="choice-card" data-choose="ponctuel">
+          <label class="block text-sm">
+            <span class="font-medium">Prénom</span>
+            <input class="quote-field mt-1" name="firstName" type="text" autocomplete="given-name" required />
+          </label>
+          <label class="block text-sm">
+            <span class="font-medium">Nom</span>
+            <input class="quote-field mt-1" name="lastName" type="text" autocomplete="family-name" required />
+          </label>
+          <label class="block text-sm">
+            <span class="font-medium">E-mail</span>
+            <input class="quote-field mt-1" name="email" type="email" autocomplete="email" inputmode="email" required />
+          </label>
+          <label class="block text-sm">
+            <span class="font-medium">Téléphone</span>
+            <input class="quote-field mt-1" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78" required />
+          </label>
+          <label class="block text-sm sm:col-span-2">
+            <span class="font-medium">Numéro et nom de rue</span>
+            <input class="quote-field mt-1" name="street" type="text" autocomplete="address-line1" required />
+          </label>
+          <label class="block text-sm sm:col-span-2">
+            <span class="font-medium">Complément <span class="font-normal text-mute">(facultatif)</span></span>
+            <input class="quote-field mt-1" name="complement" type="text" autocomplete="address-line2" />
+          </label>
+          <label class="block text-sm">
+            <span class="font-medium">Code postal</span>
+            <input class="quote-field mt-1" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required />
+          </label>
+          <label class="block text-sm">
+            <span class="font-medium">Ville</span>
+            <input class="quote-field mt-1" name="city" type="text" autocomplete="address-level2" required />
+          </label>
+          <label class="block text-sm sm:col-span-2">
+            <span class="font-medium">Précisions <span class="font-normal text-mute">(facultatif)</span></span>
+            <textarea class="quote-field mt-1 min-h-24" name="message"></textarea>
+          </label>
+        </div>
+        <label class="mt-4 flex items-start gap-3 text-sm leading-relaxed">
+          <input class="mt-1" name="addressConsent" type="checkbox" value="yes" required />
+          <span>J'accepte que cette adresse soit utilisée pour l'étude du chantier, le repérage cartographique et le devis.</span>
+        </label>
+        <p class="devis-error mt-4" data-status role="alert"></p>
+        <div class="mt-6 flex justify-end">
+          <button type="button" class="devis-next" data-to-recap>Continuer vers le récapitulatif</button>
+        </div>
+      </section>
+
+      <section class="devis-step mt-4" data-panel="5" hidden aria-labelledby="etape-5">
+        <h1 id="etape-5" class="font-serif text-4xl leading-tight font-medium tracking-tight">Récapitulatif</h1>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">
+          Estimation indicative, non contractuelle. Le rythme se choisit ici. Le vrai devis vient après vérification sur place.
+        </p>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          <button type="button" class="choice-card is-on" data-choose="ponctuel">
             <span class="text-xs font-medium tracking-[0.14em] text-brass uppercase">Un passage</span>
             <span class="mt-3 block font-serif text-3xl text-ink">Prestation ponctuelle</span>
-            <span class="mt-3 block text-sm leading-relaxed text-mute">Une intervention choisie, sans suite sur l'année. La demande suit tout de suite.</span>
           </button>
           <button type="button" class="choice-card" data-choose="annuel">
             <span class="choice-ribbon">−10 % sur le premier passage</span>
             <span class="text-xs font-medium tracking-[0.14em] text-brass uppercase">L'année</span>
             <span class="mt-3 block font-serif text-3xl text-ink">Suivi annuel</span>
-            <span class="mt-3 block text-sm leading-relaxed text-mute">
-              Un premier passage dès que possible, puis un second au printemps — ou à l'automne si le printemps est déjà là.
-            </span>
           </button>
         </div>
-        <input class="sr-only" type="radio" name="cadence" value="ponctuel" tabindex="-1" />
+        <input class="sr-only" type="radio" name="cadence" value="ponctuel" checked tabindex="-1" />
         <input class="sr-only" type="radio" name="cadence" value="annuel" tabindex="-1" />
-      </section>
-
-      <section class="devis-step mt-4" data-panel="5" hidden aria-labelledby="etape-5">
-        <h1 id="etape-5" class="font-serif text-4xl leading-tight font-medium tracking-tight">Deux passages, deux estimations</h1>
-        <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">
-          Le premier passage est remisé de 10 %. Le second est au tarif du passage. L'avantage fiscal se calcule sur chacun.
-        </p>
-        <div class="mt-8 space-y-4" data-passages></div>
-        <p class="mt-6 text-sm leading-relaxed text-ink">Estimation indicative non contractuelle.</p>
-        <p class="sap-legend">
-          <span class="sap-badge">SAP −50 %</span>
-          <span>Ce sigle identifie une prestation éligible aux Services à la personne. L'avantage fiscal de 50 % ne porte que sur cette part, lors de la déclaration d'impôts.</span>
-        </p>
+        <p class="mt-6 text-sm leading-relaxed text-ink" data-address-recap></p>
+        <div class="mt-6 space-y-4" data-passages hidden data-annual-only="true"></div>
+        <div class="mt-6 space-y-4" data-plan-recap></div>
         <div class="mt-8 flex justify-end">
-          <button type="button" class="devis-next" data-to-contact>Continuer vers les coordonnées</button>
+          <button type="button" class="devis-next" data-to-account>Créer mon compte</button>
         </div>
       </section>
 
       <section class="devis-step mt-4" data-panel="6" hidden aria-labelledby="etape-6">
         <div data-quote-sheet>
-          <h1 id="etape-6" class="font-serif text-4xl leading-tight font-medium tracking-tight">Vos coordonnées</h1>
-          <p class="mt-3 text-sm leading-relaxed text-mute">Pas de compte à créer. Le téléphone sert à valider le passage ensemble.</p>
-          <div class="mt-8 grid gap-4 sm:grid-cols-2">
-            <label class="block text-sm">
-              <span class="font-medium">Prénom</span>
-              <input class="quote-field mt-1" name="firstName" type="text" autocomplete="given-name" required />
-            </label>
-            <label class="block text-sm">
-              <span class="font-medium">Nom</span>
-              <input class="quote-field mt-1" name="lastName" type="text" autocomplete="family-name" required />
-            </label>
+          <h1 id="etape-6" class="font-serif text-4xl leading-tight font-medium tracking-tight">Créer votre compte</h1>
+          <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">
+            L'e-mail est celui des coordonnées. Choisissez un mot de passe, ou laissez votre gestionnaire en proposer un.
+          </p>
+          <div class="mt-8 grid max-w-md gap-4">
             <label class="block text-sm">
               <span class="font-medium">E-mail</span>
-              <input class="quote-field mt-1" name="email" type="email" autocomplete="email" required />
+              <input class="quote-field mt-1" name="accountEmail" type="email" autocomplete="username" readonly />
             </label>
             <label class="block text-sm">
-              <span class="font-medium">Téléphone</span>
-              <input class="quote-field mt-1" name="phone" type="tel" autocomplete="tel" required />
-            </label>
-            <label class="block text-sm sm:col-span-2">
-              <span class="font-medium">Précisions <span class="font-normal text-mute">(facultatif)</span></span>
-              <textarea class="quote-field mt-1 min-h-24" name="message"></textarea>
+              <span class="font-medium">Mot de passe</span>
+              <input class="quote-field mt-1" name="new-password" type="password" autocomplete="new-password" required />
             </label>
           </div>
-          <div class="mt-8 space-y-4" data-plan-recap></div>
+          <div class="mt-4 max-w-md" data-password-meter>
+            <div class="h-1.5 overflow-hidden rounded-full bg-sand">
+              <span class="block h-full w-0 bg-brass" data-password-bar></span>
+            </div>
+            <p class="mt-2 text-sm text-ink" data-password-label>Robustesse : —</p>
+            <ul class="mt-2 space-y-1 text-xs text-mute">
+              <li data-rule="length">Au moins 8 caractères</li>
+              <li data-rule="upper">Une majuscule</li>
+              <li data-rule="lower">Une minuscule</li>
+              <li data-rule="digit">Un chiffre</li>
+              <li data-rule="special">Un caractère spécial</li>
+            </ul>
+          </div>
           <div class="mt-6 space-y-3">
-            <p class="text-sm leading-relaxed text-ink">Estimation indicative non contractuelle — validée ensemble avant intervention.</p>
-            <p class="sap-legend">
-              <span class="sap-badge">SAP −50 %</span>
-              <span>Ce sigle identifie une prestation éligible aux Services à la personne. L'avantage fiscal de 50 % ne porte que sur cette part, lors de la déclaration d'impôts.</span>
-            </p>
-            <button class="devis-next" type="submit" data-send>Envoyer ma demande de devis</button>
-            <p class="text-sm leading-relaxed text-mute" data-status role="status"></p>
+            <button class="devis-next" type="submit" data-send>Enregistrer ma demande</button>
+            <p class="text-sm leading-relaxed text-mute" data-account-status role="status"></p>
           </div>
         </div>
         <div class="rounded-[1.75rem] bg-paper px-6 py-14 text-center ring-1 ring-line sm:px-12" data-confirmation hidden>
           <p class="text-xs font-medium tracking-[0.16em] text-brass uppercase">Demande envoyée</p>
           <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight">C'est noté.</h1>
           <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-mute">
-            Iris vous contacte au numéro indiqué pour confirmer ce passage. Référence <span data-confirmation-id></span>.
+            Votre demande est en attente de vérification. Référence <span data-confirmation-id></span>.
           </p>
+          <a class="mt-6 inline-flex rounded-full bg-iris px-5 py-2.5 text-sm font-medium text-white" href="/espace-client">Voir mon espace</a>
         </div>
       </section>
 

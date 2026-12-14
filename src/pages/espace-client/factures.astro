@@ -1,21 +1,27 @@
 ---
-import ModulePage from "../../components/ui/ModulePage.astro";
+import Container from "../../components/ui/Container.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title="Factures" description="Factures de l'espace client Iris.">
-  <ModulePage
-    kicker="Espace client"
-    title="Factures"
-    lede="Aucune facture n'est affichée dans cette version. La liste sera reliée aux paiements et aux PDF lorsque le module sera branché."
-  >
-    <p class="rounded-2xl bg-paper px-5 py-6 text-sm text-mute ring-1 ring-line">
-      Les statuts prévus sont : brouillon, émise, payée, annulée.
-    </p>
-    <p>
-      <a class="text-sm font-medium text-iris underline decoration-iris/30 underline-offset-4" href="/espace-client">
-        Retour à l'espace client
-      </a>
-    </p>
-  </ModulePage>
+<BaseLayout title="Factures" description="Factures Iris et Greenwave de l'espace client.">
+  <main id="contenu" class="min-h-[70vh] py-12 sm:py-16">
+    <Container>
+      <h1 class="font-serif text-4xl leading-tight font-medium tracking-tight">Espace client</h1>
+      <div class="mt-8" data-client-board>
+        <p class="text-sm text-mute">Chargement…</p>
+      </div>
+    </Container>
+  </main>
 </BaseLayout>
+
+<script>
+  import { mountClientBoard } from "../../components/espace/board";
+
+  mountClientBoard();
+  document.addEventListener("astro:page-load", () => {
+    mountClientBoard();
+    if (location.hash === "#facturation" || location.pathname.endsWith("/factures")) {
+      document.getElementById("facturation")?.scrollIntoView();
+    }
+  });
+</script>

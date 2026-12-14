@@ -1,49 +1,22 @@
 ---
-import ModulePage from "../../components/ui/ModulePage.astro";
+import Container from "../../components/ui/Container.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-
-const links = [
-  { href: "/espace-client/factures", label: "Factures", text: "Les pièces émises, leur statut et le lien vers le PDF." },
-  { href: "/espace-client/abonnement", label: "Abonnement", text: "La formule annuelle ou sur deux ans, et sa prochaine échéance." },
-];
 ---
 
-<BaseLayout title="Espace client" description="Espace client Iris : factures et abonnement d'entretien.">
-  <ModulePage
-    kicker="Espace client"
-    title="Factures et abonnement"
-    lede="L'accès client viendra après l'authentification. Les deux espaces prévus sont déjà séparés."
-  >
-    <p class="text-sm text-mute" data-session role="status"></p>
-    <ul class="mt-4 grid gap-3">
-      {
-        links.map((link) => (
-          <li>
-            <a class="block rounded-2xl bg-paper px-5 py-4 ring-1 ring-line hover:bg-petal/40" href={link.href}>
-              <span class="font-serif text-2xl">{link.label}</span>
-              <span class="mt-1 block text-sm text-mute">{link.text}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </ModulePage>
+<BaseLayout title="Espace client" description="Suivi des demandes de devis et factures Iris et Greenwave.">
+  <main id="contenu" class="min-h-[70vh] py-12 sm:py-16">
+    <Container>
+      <h1 class="font-serif text-4xl leading-tight font-medium tracking-tight">Espace client</h1>
+      <div class="mt-8" data-client-board>
+        <p class="text-sm text-mute">Chargement…</p>
+      </div>
+    </Container>
+  </main>
 </BaseLayout>
 
 <script>
-  const status = document.querySelector<HTMLElement>("[data-session]");
-  const response = await fetch("/api/auth/session", { credentials: "same-origin" });
-  const body = (await response.json().catch(() => ({}))) as { user?: { name?: string; email?: string } | null };
-  if (!status) {
-    /* rien à afficher */
-  } else if (body.user?.name) {
-    status.textContent = `Connecté en tant que ${body.user.name}.`;
-  } else {
-    status.innerHTML = "";
-    const link = document.createElement("a");
-    link.href = "/compte";
-    link.className = "font-medium text-iris underline decoration-iris/30 underline-offset-4";
-    link.textContent = "Connectez-vous";
-    status.append(link, " pour retrouver cet espace.");
-  }
+  import { mountClientBoard } from "../../components/espace/board";
+
+  mountClientBoard();
+  document.addEventListener("astro:page-load", mountClientBoard);
 </script>

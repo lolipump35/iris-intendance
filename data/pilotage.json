@@ -1,0 +1,2231 @@
+{
+  "version": 4,
+  "profiles": [
+    {
+      "email": "solene.bihan@example.com",
+      "fullName": "Solène Bihan",
+      "phone": "06 18 44 20 11",
+      "address": {
+        "street": "4 impasse du Men Du",
+        "complement": "Maison bleue",
+        "postalCode": "29120",
+        "city": "Pont-l'Abbé",
+        "commune": "Pont-l'Abbé"
+      }
+    },
+    {
+      "email": "yann.lemoal@example.com",
+      "fullName": "Yann Le Moal",
+      "phone": "06 44 21 90 17",
+      "address": {
+        "street": "3 venelle du Port",
+        "complement": "Portail à gauche",
+        "postalCode": "29750",
+        "city": "Loctudy",
+        "commune": "Loctudy"
+      }
+    },
+    {
+      "email": "marc.kerloch@example.com",
+      "fullName": "Marc Kerloch",
+      "phone": "02 98 50 12 40",
+      "address": {
+        "street": "8 rue des Filets",
+        "complement": "",
+        "postalCode": "29100",
+        "city": "Douarnenez",
+        "commune": "Douarnenez"
+      }
+    },
+    {
+      "email": "client@iris-intendance.fr",
+      "fullName": "Camille Le Gall",
+      "phone": "06 72 18 45 03",
+      "address": {
+        "street": "12 chemin des Ajoncs",
+        "complement": "",
+        "postalCode": "29900",
+        "city": "Concarneau",
+        "commune": "Concarneau"
+      }
+    },
+    {
+      "email": "nora.poulmarc@example.com",
+      "fullName": "Nora Poulmarc'h",
+      "phone": "07 61 09 33 28",
+      "address": {
+        "street": "27 allée des Hortensias",
+        "complement": "Appartement 3",
+        "postalCode": "29300",
+        "city": "Quimperlé",
+        "commune": "Quimperlé"
+      }
+    }
+  ],
+  "dossiers": [
+    {
+      "id": "dos-dev-parcours",
+      "email": "client@iris-intendance.fr",
+      "fullName": "Camille Le Gall",
+      "phone": "06 72 18 45 03",
+      "address": {
+        "street": "12 chemin des Ajoncs",
+        "complement": "",
+        "postalCode": "29900",
+        "city": "Concarneau",
+        "commune": "Concarneau"
+      },
+      "addressLabel": "12 chemin des Ajoncs, 29900 Concarneau",
+      "message": "Parcours de test. La demande attend la confirmation du prestataire.",
+      "status": "DEVIS_SIGNE",
+      "createdAt": "2026-12-14T13:05:14.833Z",
+      "openedAt": "2026-12-14T13:05:16.822Z",
+      "cadence": "ponctuel",
+      "indicativeCents": 36700,
+      "lines": [
+        {
+          "id": "interieurs",
+          "label": "Intérieurs",
+          "detail": "80 m² habitables",
+          "amountCents": 19000,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "interieurs",
+          "familySap": true
+        },
+        {
+          "id": "terrasses",
+          "label": "Terrasses extérieures",
+          "detail": "40 m²",
+          "amountCents": 11700,
+          "nature": "NON_SAP",
+          "role": "prestation",
+          "family": "terrasses",
+          "familySap": false
+        },
+        {
+          "id": "frais-sap",
+          "label": "Frais fixes — part SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation SAP sur 2, soit 50 %",
+          "amountCents": 3000,
+          "nature": "SAP",
+          "role": "frais"
+        },
+        {
+          "id": "frais-hors",
+          "label": "Frais fixes — part hors SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation hors SAP sur 2, soit 50 %",
+          "amountCents": 3000,
+          "nature": "NON_SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": {
+        "ok": true,
+        "scenario": "MIXTE",
+        "lines": [
+          {
+            "id": "terrasses",
+            "label": "Terrasses extérieures",
+            "detail": "40 m²",
+            "amountCents": 11700,
+            "nature": "NON_SAP",
+            "role": "prestation",
+            "entityId": "GREENWAVE",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4112743,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4912743,
+                  "ratioSap": 0.8371581823026363,
+                  "ratioNonSap": 0.16284181769736378,
+                  "headroomNonSapCents": 962604,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4112743,
+                  "caNonSapCents": 811700,
+                  "caTotalCents": 4924443,
+                  "ratioSap": 0.8351691754783231,
+                  "ratioNonSap": 0.16483082452167686,
+                  "headroomNonSapCents": 950904,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 235357,
+                  "caTotalCents": 2735357,
+                  "ratioSap": 0.9139574834290368,
+                  "ratioNonSap": 0.08604251657096314,
+                  "headroomNonSapCents": 836071,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 247057,
+                  "caTotalCents": 2747057,
+                  "ratioSap": 0.9100648439402604,
+                  "ratioNonSap": 0.08993515605973956,
+                  "headroomNonSapCents": 824371,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "interieurs",
+            "label": "Intérieurs",
+            "detail": "80 m² habitables",
+            "amountCents": 19000,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4112743,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4912743,
+                  "ratioSap": 0.8371581823026363,
+                  "ratioNonSap": 0.16284181769736378,
+                  "headroomNonSapCents": 962604,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4131743,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4931743,
+                  "ratioSap": 0.8377855455971651,
+                  "ratioNonSap": 0.16221445440283486,
+                  "headroomNonSapCents": 970747,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 247057,
+                  "caTotalCents": 2747057,
+                  "ratioSap": 0.9100648439402604,
+                  "ratioNonSap": 0.08993515605973956,
+                  "headroomNonSapCents": 824371,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2519000,
+                  "caNonSapCents": 247057,
+                  "caTotalCents": 2766057,
+                  "ratioSap": 0.9106826070467817,
+                  "ratioNonSap": 0.08931739295321825,
+                  "headroomNonSapCents": 832514,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-sap-IRIS",
+            "label": "Frais fixes — part SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 3713,
+            "nature": "SAP",
+            "role": "frais",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4131743,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4931743,
+                  "ratioSap": 0.8377855455971651,
+                  "ratioNonSap": 0.16221445440283486,
+                  "headroomNonSapCents": 970747,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4135456,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4935456,
+                  "ratioSap": 0.8379075813866034,
+                  "ratioNonSap": 0.16209241861339663,
+                  "headroomNonSapCents": 972338,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-hors-GREENWAVE",
+            "label": "Frais fixes — part hors SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 2287,
+            "nature": "NON_SAP",
+            "role": "frais",
+            "entityId": "GREENWAVE",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 247057,
+                  "caTotalCents": 2747057,
+                  "ratioSap": 0.9100648439402604,
+                  "ratioNonSap": 0.08993515605973956,
+                  "headroomNonSapCents": 824371,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 249344,
+                  "caTotalCents": 2749344,
+                  "ratioSap": 0.9093078203382334,
+                  "ratioNonSap": 0.09069217966176658,
+                  "headroomNonSapCents": 822084,
+                  "overLimit": false
+                }
+              }
+            ]
+          }
+        ],
+        "before": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4112743,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4912743,
+            "ratioSap": 0.8371581823026363,
+            "ratioNonSap": 0.16284181769736378,
+            "headroomNonSapCents": 962604,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 235357,
+            "caTotalCents": 2735357,
+            "ratioSap": 0.9139574834290368,
+            "ratioNonSap": 0.08604251657096314,
+            "headroomNonSapCents": 836071,
+            "overLimit": false
+          }
+        ],
+        "after": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4135456,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4935456,
+            "ratioSap": 0.8379075813866034,
+            "ratioNonSap": 0.16209241861339663,
+            "headroomNonSapCents": 972338,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 249344,
+            "caTotalCents": 2749344,
+            "ratioSap": 0.9093078203382334,
+            "ratioNonSap": 0.09069217966176658,
+            "headroomNonSapCents": 822084,
+            "overLimit": false
+          }
+        ],
+        "canEmit": true
+      },
+      "invoices": [],
+      "signatures": {
+        "IRIS": "2026-12-14T15:04:26.580Z",
+        "GREENWAVE": "2026-12-14T15:06:18.138Z"
+      },
+      "isDevSeed": true
+    },
+    {
+      "id": "dos-solene-nouveau",
+      "email": "solene.bihan@example.com",
+      "fullName": "Solène Bihan",
+      "phone": "06 18 44 20 11",
+      "address": {
+        "street": "4 impasse du Men Du",
+        "complement": "Maison bleue",
+        "postalCode": "29120",
+        "city": "Pont-l'Abbé",
+        "commune": "Pont-l'Abbé"
+      },
+      "addressLabel": "4 impasse du Men Du, Maison bleue, 29120 Pont-l'Abbé",
+      "message": "Terrasse et visite avant l'été. Personne sur place en juillet.",
+      "status": "CONSULTEE_PAR_PRESTATAIRE",
+      "createdAt": "2026-12-09T08:40:00.000Z",
+      "openedAt": "2026-12-14T12:40:55.869Z",
+      "cadence": "ponctuel",
+      "indicativeCents": 35100,
+      "lines": [
+        {
+          "id": "terrasses",
+          "label": "Terrasses extérieures",
+          "detail": "55 m²",
+          "amountCents": 14000,
+          "nature": "NON_SAP",
+          "role": "prestation",
+          "family": "terrasses",
+          "familySap": false
+        },
+        {
+          "id": "ouverture",
+          "label": "Visite de contrôle",
+          "detail": "Contrôle du terrain et du logement",
+          "amountCents": 12000,
+          "nature": "NON_SAP",
+          "role": "prestation",
+          "family": "ouverture",
+          "familySap": false
+        },
+        {
+          "id": "frais-hors",
+          "label": "Frais fixes — part hors SAP",
+          "detail": "Déplacement, véhicule et matériel · 2 prestations hors SAP sur 2, soit 100 %",
+          "amountCents": 9100,
+          "nature": "NON_SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": null,
+      "invoices": [],
+      "isDevSeed": true
+    },
+    {
+      "id": "dos-yann-signe",
+      "email": "yann.lemoal@example.com",
+      "fullName": "Yann Le Moal",
+      "phone": "06 44 21 90 17",
+      "address": {
+        "street": "3 venelle du Port",
+        "complement": "Portail à gauche",
+        "postalCode": "29750",
+        "city": "Loctudy",
+        "commune": "Loctudy"
+      },
+      "addressLabel": "3 venelle du Port, Portail à gauche, 29750 Loctudy",
+      "message": "Devis signé. Intervention à planifier en semaine, accès par le portail.",
+      "status": "DEVIS_SIGNE",
+      "createdAt": "2026-12-01T09:30:00.000Z",
+      "openedAt": "2026-12-01T11:00:00.000Z",
+      "cadence": "ponctuel",
+      "indicativeCents": 32800,
+      "lines": [
+        {
+          "id": "tonte",
+          "label": "Tonte du gazon",
+          "detail": "160 m² · entretien régulier",
+          "amountCents": 17400,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "jardins",
+          "familySap": true
+        },
+        {
+          "id": "haie",
+          "label": "Taille de la haie",
+          "detail": "12 m × 1,4 m · un côté",
+          "amountCents": 7000,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "jardins",
+          "familySap": true
+        },
+        {
+          "id": "frais-sap",
+          "label": "Frais fixes — part SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation SAP sur 1, soit 100 %",
+          "amountCents": 8400,
+          "nature": "SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": {
+        "ok": true,
+        "scenario": "FULL_SAP",
+        "lines": [
+          {
+            "id": "tonte",
+            "label": "Tonte du gazon",
+            "detail": "160 m² · entretien régulier",
+            "amountCents": 17400,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4000000,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4800000,
+                  "ratioSap": 0.8333333333333334,
+                  "ratioNonSap": 0.16666666666666666,
+                  "headroomNonSapCents": 914285,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4017400,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4817400,
+                  "ratioSap": 0.8339353178062856,
+                  "ratioNonSap": 0.16606468219371445,
+                  "headroomNonSapCents": 921742,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2700000,
+                  "ratioSap": 0.9259259259259259,
+                  "ratioNonSap": 0.07407407407407407,
+                  "headroomNonSapCents": 871428,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2517400,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2717400,
+                  "ratioSap": 0.9264002355192463,
+                  "ratioNonSap": 0.07359976448075366,
+                  "headroomNonSapCents": 878885,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "haie",
+            "label": "Taille de la haie",
+            "detail": "12 m × 1,4 m · un côté",
+            "amountCents": 7000,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4017400,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4817400,
+                  "ratioSap": 0.8339353178062856,
+                  "ratioNonSap": 0.16606468219371445,
+                  "headroomNonSapCents": 921742,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4024400,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4824400,
+                  "ratioSap": 0.8341762706243263,
+                  "ratioNonSap": 0.16582372937567366,
+                  "headroomNonSapCents": 924742,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2700000,
+                  "ratioSap": 0.9259259259259259,
+                  "ratioNonSap": 0.07407407407407407,
+                  "headroomNonSapCents": 871428,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2507000,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2707000,
+                  "ratioSap": 0.9261174732175841,
+                  "ratioNonSap": 0.07388252678241596,
+                  "headroomNonSapCents": 874428,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-sap-IRIS",
+            "label": "Frais fixes — part SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 8400,
+            "nature": "SAP",
+            "role": "frais",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4024400,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4824400,
+                  "ratioSap": 0.8341762706243263,
+                  "ratioNonSap": 0.16582372937567366,
+                  "headroomNonSapCents": 924742,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4032800,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4832800,
+                  "ratioSap": 0.83446449263367,
+                  "ratioNonSap": 0.16553550736633008,
+                  "headroomNonSapCents": 928342,
+                  "overLimit": false
+                }
+              }
+            ]
+          }
+        ],
+        "before": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4000000,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4800000,
+            "ratioSap": 0.8333333333333334,
+            "ratioNonSap": 0.16666666666666666,
+            "headroomNonSapCents": 914285,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 200000,
+            "caTotalCents": 2700000,
+            "ratioSap": 0.9259259259259259,
+            "ratioNonSap": 0.07407407407407407,
+            "headroomNonSapCents": 871428,
+            "overLimit": false
+          }
+        ],
+        "after": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4032800,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4832800,
+            "ratioSap": 0.83446449263367,
+            "ratioNonSap": 0.16553550736633008,
+            "headroomNonSapCents": 928342,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 200000,
+            "caTotalCents": 2700000,
+            "ratioSap": 0.9259259259259259,
+            "ratioNonSap": 0.07407407407407407,
+            "headroomNonSapCents": 871428,
+            "overLimit": false
+          }
+        ],
+        "canEmit": true
+      },
+      "invoices": [],
+      "isDevSeed": true
+    },
+    {
+      "id": "dos-marc-sap",
+      "email": "marc.kerloch@example.com",
+      "fullName": "Marc Kerloch",
+      "phone": "02 98 50 12 40",
+      "address": {
+        "street": "8 rue des Filets",
+        "complement": "",
+        "postalCode": "29100",
+        "city": "Douarnenez",
+        "commune": "Douarnenez"
+      },
+      "addressLabel": "8 rue des Filets, 29100 Douarnenez",
+      "message": "Intérieurs et vitres, deux fois dans l'année.",
+      "status": "DEVIS_ENVOYE",
+      "createdAt": "2026-11-02T10:00:00.000Z",
+      "openedAt": "2026-11-02T14:12:00.000Z",
+      "cadence": "annuel",
+      "indicativeCents": 56200,
+      "lines": [
+        {
+          "id": "interieurs",
+          "label": "Intérieurs",
+          "detail": "110 m² habitables",
+          "amountCents": 23500,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "interieurs",
+          "familySap": true
+        },
+        {
+          "id": "vitres",
+          "label": "Vitres",
+          "detail": "14 vitres, dont 2 en hauteur",
+          "amountCents": 21000,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "vitres",
+          "familySap": true
+        },
+        {
+          "id": "frais-sap",
+          "label": "Frais fixes — part SAP",
+          "detail": "Déplacement, véhicule et matériel · 2 prestations SAP sur 2, soit 100 %",
+          "amountCents": 11700,
+          "nature": "SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": {
+        "ok": true,
+        "scenario": "FULL_SAP",
+        "lines": [
+          {
+            "id": "interieurs",
+            "label": "Intérieurs",
+            "detail": "110 m² habitables",
+            "amountCents": 23500,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4000000,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4800000,
+                  "ratioSap": 0.8333333333333334,
+                  "ratioNonSap": 0.16666666666666666,
+                  "headroomNonSapCents": 914285,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4023500,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4823500,
+                  "ratioSap": 0.8341453301544521,
+                  "ratioNonSap": 0.16585466984554784,
+                  "headroomNonSapCents": 924357,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2700000,
+                  "ratioSap": 0.9259259259259259,
+                  "ratioNonSap": 0.07407407407407407,
+                  "headroomNonSapCents": 871428,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2523500,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2723500,
+                  "ratioSap": 0.9265650816963467,
+                  "ratioNonSap": 0.07343491830365338,
+                  "headroomNonSapCents": 881500,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "vitres",
+            "label": "Vitres",
+            "detail": "14 vitres, dont 2 en hauteur",
+            "amountCents": 21000,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4023500,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4823500,
+                  "ratioSap": 0.8341453301544521,
+                  "ratioNonSap": 0.16585466984554784,
+                  "headroomNonSapCents": 924357,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4044500,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4844500,
+                  "ratioSap": 0.8348642790793683,
+                  "ratioNonSap": 0.16513572092063164,
+                  "headroomNonSapCents": 933357,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2700000,
+                  "ratioSap": 0.9259259259259259,
+                  "ratioNonSap": 0.07407407407407407,
+                  "headroomNonSapCents": 871428,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2521000,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2721000,
+                  "ratioSap": 0.9264976111723631,
+                  "ratioNonSap": 0.07350238882763689,
+                  "headroomNonSapCents": 880428,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-sap-IRIS",
+            "label": "Frais fixes — part SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 11700,
+            "nature": "SAP",
+            "role": "frais",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4044500,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4844500,
+                  "ratioSap": 0.8348642790793683,
+                  "ratioNonSap": 0.16513572092063164,
+                  "headroomNonSapCents": 933357,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4056200,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4856200,
+                  "ratioSap": 0.8352621391211235,
+                  "ratioNonSap": 0.16473786087887649,
+                  "headroomNonSapCents": 938371,
+                  "overLimit": false
+                }
+              }
+            ]
+          }
+        ],
+        "before": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4000000,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4800000,
+            "ratioSap": 0.8333333333333334,
+            "ratioNonSap": 0.16666666666666666,
+            "headroomNonSapCents": 914285,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 200000,
+            "caTotalCents": 2700000,
+            "ratioSap": 0.9259259259259259,
+            "ratioNonSap": 0.07407407407407407,
+            "headroomNonSapCents": 871428,
+            "overLimit": false
+          }
+        ],
+        "after": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4056200,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4856200,
+            "ratioSap": 0.8352621391211235,
+            "ratioNonSap": 0.16473786087887649,
+            "headroomNonSapCents": 938371,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 200000,
+            "caTotalCents": 2700000,
+            "ratioSap": 0.9259259259259259,
+            "ratioNonSap": 0.07407407407407407,
+            "headroomNonSapCents": 871428,
+            "overLimit": false
+          }
+        ],
+        "canEmit": true
+      },
+      "invoices": [],
+      "isDevSeed": true
+    },
+    {
+      "id": "dos-camille-attente",
+      "email": "client@iris-intendance.fr",
+      "fullName": "Camille Le Gall",
+      "phone": "06 72 18 45 03",
+      "address": {
+        "street": "12 chemin des Ajoncs",
+        "complement": "",
+        "postalCode": "29900",
+        "city": "Concarneau",
+        "commune": "Concarneau"
+      },
+      "addressLabel": "12 chemin des Ajoncs, 29900 Concarneau",
+      "message": "Ouverture de printemps à confirmer, je suis absente cette semaine.",
+      "status": "EN_ATTENTE_VERIFICATION",
+      "createdAt": "2026-12-08T16:20:00.000Z",
+      "openedAt": null,
+      "cadence": "ponctuel",
+      "indicativeCents": 17100,
+      "lines": [
+        {
+          "id": "ouverture",
+          "label": "Visite de contrôle",
+          "detail": "Contrôle du terrain et du logement",
+          "amountCents": 12000,
+          "nature": "NON_SAP",
+          "role": "prestation",
+          "family": "ouverture",
+          "familySap": false
+        },
+        {
+          "id": "frais-hors",
+          "label": "Frais fixes — part hors SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation hors SAP sur 1, soit 100 %",
+          "amountCents": 5100,
+          "nature": "NON_SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": null,
+      "invoices": [],
+      "isDevSeed": true
+    },
+    {
+      "id": "dos-camille-propose",
+      "email": "client@iris-intendance.fr",
+      "fullName": "Camille Le Gall",
+      "phone": "06 72 18 45 03",
+      "address": {
+        "street": "12 chemin des Ajoncs",
+        "complement": "",
+        "postalCode": "29900",
+        "city": "Concarneau",
+        "commune": "Concarneau"
+      },
+      "addressLabel": "12 chemin des Ajoncs, 29900 Concarneau",
+      "message": "Devis d'intérieurs envoyé, en attente de signature.",
+      "status": "DEVIS_ENVOYE",
+      "createdAt": "2026-11-20T09:00:00.000Z",
+      "openedAt": "2026-11-20T11:00:00.000Z",
+      "cadence": "ponctuel",
+      "indicativeCents": 23500,
+      "lines": [
+        {
+          "id": "interieurs",
+          "label": "Intérieurs",
+          "detail": "75 m² habitables",
+          "amountCents": 18300,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "interieurs",
+          "familySap": true
+        },
+        {
+          "id": "frais-sap",
+          "label": "Frais fixes — part SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation SAP sur 1, soit 100 %",
+          "amountCents": 5200,
+          "nature": "SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": {
+        "ok": true,
+        "scenario": "FULL_SAP",
+        "lines": [
+          {
+            "id": "interieurs",
+            "label": "Intérieurs",
+            "detail": "75 m² habitables",
+            "amountCents": 18300,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4000000,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4800000,
+                  "ratioSap": 0.8333333333333334,
+                  "ratioNonSap": 0.16666666666666666,
+                  "headroomNonSapCents": 914285,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4018300,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4818300,
+                  "ratioSap": 0.8339663366747608,
+                  "ratioNonSap": 0.1660336633252392,
+                  "headroomNonSapCents": 922128,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2700000,
+                  "ratioSap": 0.9259259259259259,
+                  "ratioNonSap": 0.07407407407407407,
+                  "headroomNonSapCents": 871428,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2518300,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2718300,
+                  "ratioSap": 0.926424603612552,
+                  "ratioNonSap": 0.07357539638744803,
+                  "headroomNonSapCents": 879271,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-sap-IRIS",
+            "label": "Frais fixes — part SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 5200,
+            "nature": "SAP",
+            "role": "frais",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4018300,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4818300,
+                  "ratioSap": 0.8339663366747608,
+                  "ratioNonSap": 0.1660336633252392,
+                  "headroomNonSapCents": 922128,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4023500,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4823500,
+                  "ratioSap": 0.8341453301544521,
+                  "ratioNonSap": 0.16585466984554784,
+                  "headroomNonSapCents": 924357,
+                  "overLimit": false
+                }
+              }
+            ]
+          }
+        ],
+        "before": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4000000,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4800000,
+            "ratioSap": 0.8333333333333334,
+            "ratioNonSap": 0.16666666666666666,
+            "headroomNonSapCents": 914285,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 200000,
+            "caTotalCents": 2700000,
+            "ratioSap": 0.9259259259259259,
+            "ratioNonSap": 0.07407407407407407,
+            "headroomNonSapCents": 871428,
+            "overLimit": false
+          }
+        ],
+        "after": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4023500,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4823500,
+            "ratioSap": 0.8341453301544521,
+            "ratioNonSap": 0.16585466984554784,
+            "headroomNonSapCents": 924357,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 200000,
+            "caTotalCents": 2700000,
+            "ratioSap": 0.9259259259259259,
+            "ratioNonSap": 0.07407407407407407,
+            "headroomNonSapCents": 871428,
+            "overLimit": false
+          }
+        ],
+        "canEmit": true
+      },
+      "invoices": [],
+      "isDevSeed": true
+    },
+    {
+      "id": "dos-camille-mixte",
+      "email": "client@iris-intendance.fr",
+      "fullName": "Camille Le Gall",
+      "phone": "06 72 18 45 03",
+      "address": {
+        "street": "12 chemin des Ajoncs",
+        "complement": "",
+        "postalCode": "29900",
+        "city": "Concarneau",
+        "commune": "Concarneau"
+      },
+      "addressLabel": "12 chemin des Ajoncs, 29900 Concarneau",
+      "message": "Résidence fermée d'octobre à avril.",
+      "status": "TERMINE",
+      "createdAt": "2026-03-12T09:00:00.000Z",
+      "openedAt": "2026-03-12T11:00:00.000Z",
+      "cadence": "ponctuel",
+      "indicativeCents": 39000,
+      "lines": [
+        {
+          "id": "interieurs",
+          "label": "Intérieurs",
+          "detail": "90 m² habitables",
+          "amountCents": 20500,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "interieurs",
+          "familySap": true
+        },
+        {
+          "id": "terrasses",
+          "label": "Terrasses extérieures",
+          "detail": "45 m²",
+          "amountCents": 12500,
+          "nature": "NON_SAP",
+          "role": "prestation",
+          "family": "terrasses",
+          "familySap": false
+        },
+        {
+          "id": "frais-sap",
+          "label": "Frais fixes — part SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation SAP sur 2, soit 50 %",
+          "amountCents": 3000,
+          "nature": "SAP",
+          "role": "frais"
+        },
+        {
+          "id": "frais-hors",
+          "label": "Frais fixes — part hors SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation hors SAP sur 2, soit 50 %",
+          "amountCents": 3000,
+          "nature": "NON_SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": {
+        "ok": true,
+        "scenario": "MIXTE",
+        "lines": [
+          {
+            "id": "terrasses",
+            "label": "Terrasses extérieures",
+            "detail": "45 m²",
+            "amountCents": 12500,
+            "nature": "NON_SAP",
+            "role": "prestation",
+            "entityId": "GREENWAVE",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4000000,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4800000,
+                  "ratioSap": 0.8333333333333334,
+                  "ratioNonSap": 0.16666666666666666,
+                  "headroomNonSapCents": 914285,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4000000,
+                  "caNonSapCents": 812500,
+                  "caTotalCents": 4812500,
+                  "ratioSap": 0.8311688311688312,
+                  "ratioNonSap": 0.16883116883116883,
+                  "headroomNonSapCents": 901785,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 200000,
+                  "caTotalCents": 2700000,
+                  "ratioSap": 0.9259259259259259,
+                  "ratioNonSap": 0.07407407407407407,
+                  "headroomNonSapCents": 871428,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 212500,
+                  "caTotalCents": 2712500,
+                  "ratioSap": 0.9216589861751152,
+                  "ratioNonSap": 0.07834101382488479,
+                  "headroomNonSapCents": 858928,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "interieurs",
+            "label": "Intérieurs",
+            "detail": "90 m² habitables",
+            "amountCents": 20500,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4000000,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4800000,
+                  "ratioSap": 0.8333333333333334,
+                  "ratioNonSap": 0.16666666666666666,
+                  "headroomNonSapCents": 914285,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4020500,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4820500,
+                  "ratioSap": 0.8340421118141271,
+                  "ratioNonSap": 0.16595788818587284,
+                  "headroomNonSapCents": 923071,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 212500,
+                  "caTotalCents": 2712500,
+                  "ratioSap": 0.9216589861751152,
+                  "ratioNonSap": 0.07834101382488479,
+                  "headroomNonSapCents": 858928,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2520500,
+                  "caNonSapCents": 212500,
+                  "caTotalCents": 2733000,
+                  "ratioSap": 0.9222466154409075,
+                  "ratioNonSap": 0.07775338455909257,
+                  "headroomNonSapCents": 867714,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-sap-IRIS",
+            "label": "Frais fixes — part SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 3727,
+            "nature": "SAP",
+            "role": "frais",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4020500,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4820500,
+                  "ratioSap": 0.8340421118141271,
+                  "ratioNonSap": 0.16595788818587284,
+                  "headroomNonSapCents": 923071,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4024227,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4824227,
+                  "ratioSap": 0.834170324074717,
+                  "ratioNonSap": 0.16582967592528294,
+                  "headroomNonSapCents": 924668,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-hors-GREENWAVE",
+            "label": "Frais fixes — part hors SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 2273,
+            "nature": "NON_SAP",
+            "role": "frais",
+            "entityId": "GREENWAVE",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 212500,
+                  "caTotalCents": 2712500,
+                  "ratioSap": 0.9216589861751152,
+                  "ratioNonSap": 0.07834101382488479,
+                  "headroomNonSapCents": 858928,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 214773,
+                  "caTotalCents": 2714773,
+                  "ratioSap": 0.9208873080732717,
+                  "ratioNonSap": 0.07911269192672832,
+                  "headroomNonSapCents": 856655,
+                  "overLimit": false
+                }
+              }
+            ]
+          }
+        ],
+        "before": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4000000,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4800000,
+            "ratioSap": 0.8333333333333334,
+            "ratioNonSap": 0.16666666666666666,
+            "headroomNonSapCents": 914285,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 200000,
+            "caTotalCents": 2700000,
+            "ratioSap": 0.9259259259259259,
+            "ratioNonSap": 0.07407407407407407,
+            "headroomNonSapCents": 871428,
+            "overLimit": false
+          }
+        ],
+        "after": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4024227,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4824227,
+            "ratioSap": 0.834170324074717,
+            "ratioNonSap": 0.16582967592528294,
+            "headroomNonSapCents": 924668,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 214773,
+            "caTotalCents": 2714773,
+            "ratioSap": 0.9208873080732717,
+            "ratioNonSap": 0.07911269192672832,
+            "headroomNonSapCents": 856655,
+            "overLimit": false
+          }
+        ],
+        "canEmit": true
+      },
+      "invoices": [
+        {
+          "id": "dos-camille-mixte-IRIS",
+          "dossierId": "dos-camille-mixte",
+          "entityId": "IRIS",
+          "number": "F2026-0101",
+          "issuedOn": "2026-03-18",
+          "amountCents": 24227,
+          "sapCents": 24227,
+          "nonSapCents": 0,
+          "status": "PAYEE"
+        },
+        {
+          "id": "dos-camille-mixte-GREENWAVE",
+          "dossierId": "dos-camille-mixte",
+          "entityId": "GREENWAVE",
+          "number": "F2026-0102",
+          "issuedOn": "2026-03-18",
+          "amountCents": 14773,
+          "sapCents": 0,
+          "nonSapCents": 14773,
+          "status": "PAYEE"
+        }
+      ],
+      "isDevSeed": true
+    },
+    {
+      "id": "dos-camille-juin",
+      "email": "client@iris-intendance.fr",
+      "fullName": "Camille Le Gall",
+      "phone": "06 72 18 45 03",
+      "address": {
+        "street": "12 chemin des Ajoncs",
+        "complement": "",
+        "postalCode": "29900",
+        "city": "Concarneau",
+        "commune": "Concarneau"
+      },
+      "addressLabel": "12 chemin des Ajoncs, 29900 Concarneau",
+      "message": "Tonte et taille de haie, déchets évacués.",
+      "status": "TERMINE",
+      "createdAt": "2026-06-03T09:00:00.000Z",
+      "openedAt": "2026-06-03T10:00:00.000Z",
+      "cadence": "ponctuel",
+      "indicativeCents": 63200,
+      "lines": [
+        {
+          "id": "tonte",
+          "label": "Tonte du gazon",
+          "detail": "280 m² · entretien régulier",
+          "amountCents": 28200,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "jardins",
+          "familySap": true
+        },
+        {
+          "id": "haie",
+          "label": "Taille de la haie",
+          "detail": "18 m × 1,6 m · deux côtés",
+          "amountCents": 22300,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "jardins",
+          "familySap": true
+        },
+        {
+          "id": "dechets",
+          "label": "Évacuation des déchets verts",
+          "detail": "Volume moyen · dépôt, manutention et trajet déchèterie. Entièrement hors SAP.",
+          "amountCents": 6500,
+          "nature": "NON_SAP",
+          "role": "dechets"
+        },
+        {
+          "id": "frais-sap",
+          "label": "Frais fixes — part SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation SAP sur 1, soit 100 %",
+          "amountCents": 6200,
+          "nature": "SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": {
+        "ok": true,
+        "scenario": "MIXTE",
+        "lines": [
+          {
+            "id": "dechets",
+            "label": "Évacuation des déchets verts",
+            "detail": "Volume moyen · dépôt, manutention et trajet déchèterie. Entièrement hors SAP.",
+            "amountCents": 6500,
+            "nature": "NON_SAP",
+            "role": "dechets",
+            "entityId": "GREENWAVE",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4024227,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4824227,
+                  "ratioSap": 0.834170324074717,
+                  "ratioNonSap": 0.16582967592528294,
+                  "headroomNonSapCents": 924668,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4024227,
+                  "caNonSapCents": 806500,
+                  "caTotalCents": 4830727,
+                  "ratioSap": 0.8330479035557173,
+                  "ratioNonSap": 0.1669520964442826,
+                  "headroomNonSapCents": 918168,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 214773,
+                  "caTotalCents": 2714773,
+                  "ratioSap": 0.9208873080732717,
+                  "ratioNonSap": 0.07911269192672832,
+                  "headroomNonSapCents": 856655,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 221273,
+                  "caTotalCents": 2721273,
+                  "ratioSap": 0.9186876877108618,
+                  "ratioNonSap": 0.08131231228913821,
+                  "headroomNonSapCents": 850155,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "tonte",
+            "label": "Tonte du gazon",
+            "detail": "280 m² · entretien régulier",
+            "amountCents": 28200,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4024227,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4824227,
+                  "ratioSap": 0.834170324074717,
+                  "ratioNonSap": 0.16582967592528294,
+                  "headroomNonSapCents": 924668,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4052427,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4852427,
+                  "ratioSap": 0.8351340473540354,
+                  "ratioNonSap": 0.1648659526459646,
+                  "headroomNonSapCents": 936754,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 221273,
+                  "caTotalCents": 2721273,
+                  "ratioSap": 0.9186876877108618,
+                  "ratioNonSap": 0.08131231228913821,
+                  "headroomNonSapCents": 850155,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2528200,
+                  "caNonSapCents": 221273,
+                  "caTotalCents": 2749473,
+                  "ratioSap": 0.919521668334259,
+                  "ratioNonSap": 0.08047833166574103,
+                  "headroomNonSapCents": 862241,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "haie",
+            "label": "Taille de la haie",
+            "detail": "18 m × 1,6 m · deux côtés",
+            "amountCents": 22300,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4052427,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4852427,
+                  "ratioSap": 0.8351340473540354,
+                  "ratioNonSap": 0.1648659526459646,
+                  "headroomNonSapCents": 936754,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4074727,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4874727,
+                  "ratioSap": 0.8358882456391917,
+                  "ratioNonSap": 0.1641117543608083,
+                  "headroomNonSapCents": 946311,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 221273,
+                  "caTotalCents": 2721273,
+                  "ratioSap": 0.9186876877108618,
+                  "ratioNonSap": 0.08131231228913821,
+                  "headroomNonSapCents": 850155,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2522300,
+                  "caNonSapCents": 221273,
+                  "caTotalCents": 2743573,
+                  "ratioSap": 0.9193486012582862,
+                  "ratioNonSap": 0.08065139874171381,
+                  "headroomNonSapCents": 859712,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-sap-IRIS",
+            "label": "Frais fixes — part SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 5493,
+            "nature": "SAP",
+            "role": "frais",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4074727,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4874727,
+                  "ratioSap": 0.8358882456391917,
+                  "ratioNonSap": 0.1641117543608083,
+                  "headroomNonSapCents": 946311,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4080220,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4880220,
+                  "ratioSap": 0.8360729639237575,
+                  "ratioNonSap": 0.16392703607624245,
+                  "headroomNonSapCents": 948665,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-hors-GREENWAVE",
+            "label": "Frais fixes — part hors SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 707,
+            "nature": "NON_SAP",
+            "role": "frais",
+            "entityId": "GREENWAVE",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 221273,
+                  "caTotalCents": 2721273,
+                  "ratioSap": 0.9186876877108618,
+                  "ratioNonSap": 0.08131231228913821,
+                  "headroomNonSapCents": 850155,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 221980,
+                  "caTotalCents": 2721980,
+                  "ratioSap": 0.9184490701621614,
+                  "ratioNonSap": 0.08155092983783863,
+                  "headroomNonSapCents": 849448,
+                  "overLimit": false
+                }
+              }
+            ]
+          }
+        ],
+        "before": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4024227,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4824227,
+            "ratioSap": 0.834170324074717,
+            "ratioNonSap": 0.16582967592528294,
+            "headroomNonSapCents": 924668,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 214773,
+            "caTotalCents": 2714773,
+            "ratioSap": 0.9208873080732717,
+            "ratioNonSap": 0.07911269192672832,
+            "headroomNonSapCents": 856655,
+            "overLimit": false
+          }
+        ],
+        "after": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4080220,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4880220,
+            "ratioSap": 0.8360729639237575,
+            "ratioNonSap": 0.16392703607624245,
+            "headroomNonSapCents": 948665,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 221980,
+            "caTotalCents": 2721980,
+            "ratioSap": 0.9184490701621614,
+            "ratioNonSap": 0.08155092983783863,
+            "headroomNonSapCents": 849448,
+            "overLimit": false
+          }
+        ],
+        "canEmit": true
+      },
+      "invoices": [
+        {
+          "id": "dos-camille-juin-IRIS",
+          "dossierId": "dos-camille-juin",
+          "entityId": "IRIS",
+          "number": "F2026-0103",
+          "issuedOn": "2026-06-20",
+          "amountCents": 55993,
+          "sapCents": 55993,
+          "nonSapCents": 0,
+          "status": "PAYEE"
+        },
+        {
+          "id": "dos-camille-juin-GREENWAVE",
+          "dossierId": "dos-camille-juin",
+          "entityId": "GREENWAVE",
+          "number": "F2026-0104",
+          "issuedOn": "2026-06-20",
+          "amountCents": 7207,
+          "sapCents": 0,
+          "nonSapCents": 7207,
+          "status": "PAYEE"
+        }
+      ],
+      "isDevSeed": true
+    },
+    {
+      "id": "dos-nora-sept",
+      "email": "nora.poulmarc@example.com",
+      "fullName": "Nora Poulmarc'h",
+      "phone": "07 61 09 33 28",
+      "address": {
+        "street": "27 allée des Hortensias",
+        "complement": "Appartement 3",
+        "postalCode": "29300",
+        "city": "Quimperlé",
+        "commune": "Quimperlé"
+      },
+      "addressLabel": "27 allée des Hortensias, Appartement 3, 29300 Quimperlé",
+      "message": "Vitres hautes et terrasse après l'hiver.",
+      "status": "TERMINE",
+      "createdAt": "2026-09-04T09:00:00.000Z",
+      "openedAt": "2026-09-04T15:00:00.000Z",
+      "cadence": "ponctuel",
+      "indicativeCents": 45900,
+      "lines": [
+        {
+          "id": "vitres",
+          "label": "Vitres",
+          "detail": "16 vitres, dont 4 en hauteur",
+          "amountCents": 24800,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "vitres",
+          "familySap": true
+        },
+        {
+          "id": "terrasses",
+          "label": "Terrasses extérieures",
+          "detail": "30 m²",
+          "amountCents": 10200,
+          "nature": "NON_SAP",
+          "role": "prestation",
+          "family": "terrasses",
+          "familySap": false
+        },
+        {
+          "id": "frais-sap",
+          "label": "Frais fixes — part SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation SAP sur 2, soit 50 %",
+          "amountCents": 5500,
+          "nature": "SAP",
+          "role": "frais"
+        },
+        {
+          "id": "frais-hors",
+          "label": "Frais fixes — part hors SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation hors SAP sur 2, soit 50 %",
+          "amountCents": 5400,
+          "nature": "NON_SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": {
+        "ok": true,
+        "scenario": "MIXTE",
+        "lines": [
+          {
+            "id": "terrasses",
+            "label": "Terrasses extérieures",
+            "detail": "30 m²",
+            "amountCents": 10200,
+            "nature": "NON_SAP",
+            "role": "prestation",
+            "entityId": "GREENWAVE",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4080220,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4880220,
+                  "ratioSap": 0.8360729639237575,
+                  "ratioNonSap": 0.16392703607624245,
+                  "headroomNonSapCents": 948665,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4080220,
+                  "caNonSapCents": 810200,
+                  "caTotalCents": 4890420,
+                  "ratioSap": 0.8343291578228454,
+                  "ratioNonSap": 0.16567084217715453,
+                  "headroomNonSapCents": 938465,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 221980,
+                  "caTotalCents": 2721980,
+                  "ratioSap": 0.9184490701621614,
+                  "ratioNonSap": 0.08155092983783863,
+                  "headroomNonSapCents": 849448,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 232180,
+                  "caTotalCents": 2732180,
+                  "ratioSap": 0.9150202402477143,
+                  "ratioNonSap": 0.08497975975228572,
+                  "headroomNonSapCents": 839248,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "vitres",
+            "label": "Vitres",
+            "detail": "16 vitres, dont 4 en hauteur",
+            "amountCents": 24800,
+            "nature": "SAP",
+            "role": "prestation",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4080220,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4880220,
+                  "ratioSap": 0.8360729639237575,
+                  "ratioNonSap": 0.16392703607624245,
+                  "headroomNonSapCents": 948665,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4105020,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4905020,
+                  "ratioSap": 0.8369017863331852,
+                  "ratioNonSap": 0.16309821366681482,
+                  "headroomNonSapCents": 959294,
+                  "overLimit": false
+                }
+              },
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 232180,
+                  "caTotalCents": 2732180,
+                  "ratioSap": 0.9150202402477143,
+                  "ratioNonSap": 0.08497975975228572,
+                  "headroomNonSapCents": 839248,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2524800,
+                  "caNonSapCents": 232180,
+                  "caTotalCents": 2756980,
+                  "ratioSap": 0.9157846629282765,
+                  "ratioNonSap": 0.0842153370717234,
+                  "headroomNonSapCents": 849877,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-sap-IRIS",
+            "label": "Frais fixes — part SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 7723,
+            "nature": "SAP",
+            "role": "frais",
+            "entityId": "IRIS",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "IRIS",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 4105020,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4905020,
+                  "ratioSap": 0.8369017863331852,
+                  "ratioNonSap": 0.16309821366681482,
+                  "headroomNonSapCents": 959294,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 4112743,
+                  "caNonSapCents": 800000,
+                  "caTotalCents": 4912743,
+                  "ratioSap": 0.8371581823026363,
+                  "ratioNonSap": 0.16284181769736378,
+                  "headroomNonSapCents": 962604,
+                  "overLimit": false
+                }
+              }
+            ]
+          },
+          {
+            "id": "frais-hors-GREENWAVE",
+            "label": "Frais fixes — part hors SAP",
+            "detail": "Déplacement, véhicule et matériel",
+            "amountCents": 3177,
+            "nature": "NON_SAP",
+            "role": "frais",
+            "entityId": "GREENWAVE",
+            "guard": "OK",
+            "options": [
+              {
+                "entityId": "GREENWAVE",
+                "guard": "OK",
+                "before": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 232180,
+                  "caTotalCents": 2732180,
+                  "ratioSap": 0.9150202402477143,
+                  "ratioNonSap": 0.08497975975228572,
+                  "headroomNonSapCents": 839248,
+                  "overLimit": false
+                },
+                "after": {
+                  "caSapCents": 2500000,
+                  "caNonSapCents": 235357,
+                  "caTotalCents": 2735357,
+                  "ratioSap": 0.9139574834290368,
+                  "ratioNonSap": 0.08604251657096314,
+                  "headroomNonSapCents": 836071,
+                  "overLimit": false
+                }
+              }
+            ]
+          }
+        ],
+        "before": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4080220,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4880220,
+            "ratioSap": 0.8360729639237575,
+            "ratioNonSap": 0.16392703607624245,
+            "headroomNonSapCents": 948665,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 221980,
+            "caTotalCents": 2721980,
+            "ratioSap": 0.9184490701621614,
+            "ratioNonSap": 0.08155092983783863,
+            "headroomNonSapCents": 849448,
+            "overLimit": false
+          }
+        ],
+        "after": [
+          {
+            "entityId": "IRIS",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 4112743,
+            "caNonSapCents": 800000,
+            "caTotalCents": 4912743,
+            "ratioSap": 0.8371581823026363,
+            "ratioNonSap": 0.16284181769736378,
+            "headroomNonSapCents": 962604,
+            "overLimit": false
+          },
+          {
+            "entityId": "GREENWAVE",
+            "year": 2026,
+            "layer": "pilotage",
+            "caSapCents": 2500000,
+            "caNonSapCents": 235357,
+            "caTotalCents": 2735357,
+            "ratioSap": 0.9139574834290368,
+            "ratioNonSap": 0.08604251657096314,
+            "headroomNonSapCents": 836071,
+            "overLimit": false
+          }
+        ],
+        "canEmit": true
+      },
+      "invoices": [
+        {
+          "id": "dos-nora-sept-IRIS",
+          "dossierId": "dos-nora-sept",
+          "entityId": "IRIS",
+          "number": "F2026-0105",
+          "issuedOn": "2026-09-15",
+          "amountCents": 32523,
+          "sapCents": 32523,
+          "nonSapCents": 0,
+          "status": "PAYEE"
+        },
+        {
+          "id": "dos-nora-sept-GREENWAVE",
+          "dossierId": "dos-nora-sept",
+          "entityId": "GREENWAVE",
+          "number": "F2026-0106",
+          "issuedOn": "2026-09-15",
+          "amountCents": 13377,
+          "sapCents": 0,
+          "nonSapCents": 13377,
+          "status": "PAYEE"
+        }
+      ],
+      "isDevSeed": true
+    }
+  ],
+  "ledger": {
+    "years": [
+      {
+        "entityId": "IRIS",
+        "year": 2026,
+        "caSapEncaisseCents": 4112743,
+        "caNonSapEncaisseCents": 800000,
+        "caSapEngageCents": 0,
+        "caNonSapEngageCents": 0
+      },
+      {
+        "entityId": "GREENWAVE",
+        "year": 2026,
+        "caSapEncaisseCents": 2500000,
+        "caNonSapEncaisseCents": 235357,
+        "caSapEngageCents": 0,
+        "caNonSapEngageCents": 0
+      }
+    ],
+    "appliedIds": [
+      "ouverture-iris-2026",
+      "ouverture-iris-2026:encaisse",
+      "ouverture-greenwave-2026",
+      "ouverture-greenwave-2026:encaisse",
+      "dos-camille-mixte-IRIS:engage",
+      "dos-camille-mixte-IRIS:encaisse",
+      "dos-camille-mixte-GREENWAVE:engage",
+      "dos-camille-juin-IRIS:engage",
+      "dos-camille-juin-IRIS:encaisse",
+      "dos-camille-juin-GREENWAVE:engage",
+      "dos-camille-juin-GREENWAVE:encaisse",
+      "dos-nora-sept-IRIS:engage",
+      "dos-nora-sept-IRIS:encaisse",
+      "dos-nora-sept-GREENWAVE:engage",
+      "dos-nora-sept-GREENWAVE:encaisse",
+      "dos-camille-mixte-GREENWAVE:encaisse"
+    ]
+  }
+}

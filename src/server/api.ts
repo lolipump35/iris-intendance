@@ -20,7 +20,12 @@ import { loadImagesFromDisk, normalizeImage, readImages, saveUploadedImage, writ
 import { mediaEditorSource } from "./media-editor";
 import { isAdminEmail, readUserSession } from "./user-session";
 import { resolveDistance, resolveLocality, resolvePlaces } from "./distance";
+import { handleAgenda } from "./agenda-api";
+import { handlePilotage } from "./pilotage-api";
+import { ensureDemoAccounts } from "./pilotage-store";
 import { saveQuoteRequest } from "./quote-inbox";
+import { emptyChecklistStore, parseChecklistStore, readChecklistFile, writeChecklistFile } from "./lab-checklist";
+import { createCardPresentIntent, createConnectionToken, createPaymentLink } from "./stripe";
 import { planQuotes, priceQuote, type QuoteInput } from "../lib/quote";
 import { pricing, type ServiceId, type WasteVolume } from "../config/pricing";
 
@@ -394,9 +399,65 @@ async function handleQuote(request: Request): Promise<Response> {
   });
 }
 
+async function handleStripe(request: Request, path: string): Promise<Response> {
+  if (request.method !== "POST") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
+  const body = (await request.json().catch(() => null)) as {
+    label?: unknown;
+    amountCents?: unknown;
+    customerEmail?: unknown;
+    reference?: unknown;
+  } | null;
+  try {
+    if (path === "/api/terminal/connection-token") return json({ ok: true, ...(await createConnectionToken()) });
+    const label = typeof body?.label === "string" ? body.label.trim() : "";
+    const amountCents = typeof body?.amountCents === "number" ? Math.round(body.amountCents) : 0;
+    if (!label || amountCents < 50) {
+      return json({ ok: false, code: "INVALID", message: "Indique un libellé et un montant d'au moins 0,50 €." }, 400);
+    }
+    const input = {
+      label,
+      amountCents,
+      customerEmail: typeof body?.customerEmail === "string" ? body.customerEmail : undefined,
+      reference: typeof body?.reference === "string" ? body.reference : undefined,
+    };
+    if (path === "/api/stripe/terminal-intent") return json({ ok: true, ...(await createCardPresentIntent(input)) });
+    return json({ ok: true, ...(await createPaymentLink(input)) });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Stripe indisponible";
+    return json({ ok: false, code: "STRIPE", message }, 400);
+  }
+}
+
+async function handleLabChecklist(request: Request): Promise<Response> {
+  if (!import.meta.env.DEV) return json({ ok: false, code: "NOT_FOUND" }, 404);
+  if (request.method === "GET") {
+    return json({ ok: true, store: (await readChecklistFile()) ?? emptyChecklistStore() });
+  }
+  if (request.method === "PUT") {
+    const body = await request.json().catch(() => null);
+    const store = parseChecklistStore(body);
+    try {
+      const persisted = await writeChecklistFile(store);
+      return json({ ok: persisted }, persisted ? 200 : 500);
+    } catch {
+      return json({ ok: false }, 500);
+    }
+  }
+  return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
+}
+
 /** Point d'entrée des routes /api, partagé par le dev local et le Worker Cloudflare. */
 export async function handleApi(request: Request): Promise<Response> {
   const path = new URL(request.url).pathname.replace(/\/$/, "") || "/";
+  if (path.startsWith("/api/auth") || path.startsWith("/api/admin") || path.startsWith("/api/espace") || path.startsWith("/api/devis") || path.startsWith("/api/factures")) {
+    await ensureDemoAccounts();
+  }
+  const agenda = await handleAgenda(request, path);
+  if (agenda) return agenda;
+  const piloted = await handlePilotage(request, path);
+  if (piloted) return piloted;
   if (path === "/api/auth/register") return handleRegister(request);
   if (path === "/api/auth/login") return handleLogin(request);
   if (path === "/api/auth/session") return handleSession(request);
@@ -411,6 +472,10 @@ export async function handleApi(request: Request): Promise<Response> {
   if (path === "/api/places") return handlePlaces(request);
   if (path === "/api/geocode") return handleGeocode(request);
   if (path === "/api/devis") return handleQuote(request);
+  if (path === "/api/lab/checklist") return handleLabChecklist(request);
+  if (path === "/api/stripe/payment-link" || path === "/api/terminal/connection-token" || path === "/api/stripe/terminal-intent") {
+    return handleStripe(request, path);
+  }
   const route = routes[path];
   if (!route) return json({ ok: false, code: "NOT_FOUND" }, 404);
   if (request.method === "GET") return json(route.info);

@@ -10,6 +10,8 @@ import { canReadToolDocs, isToolDocsPath } from "./src/server/tool-docs-access";
 import { setAccountsIo } from "./src/server/accounts";
 import { setImageIo, setPublicFileWriter } from "./src/server/images";
 import { setArrivalVideoIo } from "./src/server/video-store";
+import { setAgendaIo } from "./src/server/agenda-store";
+import { setPilotageIo } from "./src/server/pilotage-store";
 import { setQuoteIo } from "./src/server/quote-inbox";
 
 const disk = {
@@ -20,13 +22,13 @@ const disk = {
 setArrivalVideoIo(disk);
 setAccountsIo(disk);
 setImageIo(disk);
-setQuoteIo({
-  read: disk.read,
-  write: async (path, body) => {
-    await mkdir(dirname(path), { recursive: true });
-    await disk.write(path, body);
-  },
-});
+const persist = async (path: string, body: string) => {
+  await mkdir(dirname(path), { recursive: true });
+  await disk.write(path, body);
+};
+setQuoteIo({ read: disk.read, write: persist });
+setPilotageIo({ read: disk.read, write: persist });
+setAgendaIo({ read: disk.read, write: persist });
 
 /** Racine du dépôt, lue par les stores pendant `astro dev`. */
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));

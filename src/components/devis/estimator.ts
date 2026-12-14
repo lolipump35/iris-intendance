@@ -1,15 +1,16 @@
 import { communesFromConcarneau } from "../../config/communes";
 import { pricing, type ServiceId, type WasteVolume } from "../../config/pricing";
-import { formatEuro, planQuotes, priceQuote, taxCredit, type Cadence, type LawnState, type QuoteLine, type QuoteTotals, type WasteMode } from "../../lib/quote";
+import { isEmail, isFrenchPhone, isPostalCode, passwordStrength } from "../../lib/contact";
+import { estimateDuration, formatEuro, formatMinutes, planQuotes, priceQuote, taxCredit, type Cadence, type DurationEstimate, type LawnState, type QuoteInput, type QuoteLine, type QuoteTotals, type WasteMode } from "../../lib/quote";
 
 const ids: ServiceId[] = ["interieurs", "vitres", "terrasses", "jardins", "ouverture"];
 const labels: Record<number, string> = {
   1: "Prestations",
   2: "Mesures",
   3: "Estimation",
-  4: "Engagement",
-  5: "Passages",
-  6: "Coordonnées",
+  4: "Coordonnées",
+  5: "Récapitulatif",
+  6: "Compte",
 };
 
 function money(amount: number) {
@@ -245,9 +246,14 @@ function renderQuote(root: HTMLFormElement) {
   const total = scope.querySelector<HTMLElement>("[data-quote-total]");
   const rest = scope.querySelector<HTMLElement>("[data-quote-rest]");
   const credit = scope.querySelector<HTMLElement>("[data-quote-credit]");
+  const onSite = scope.querySelector<HTMLElement>("[data-quote-onsite]");
+  const annex = scope.querySelector<HTMLElement>("[data-quote-annex]");
+  const duration = estimateDuration({ ...readInput(root), cadence: "ponctuel" });
   if (total) total.textContent = money(quote.perPassage);
   if (rest) rest.textContent = money(quote.perPassageRest);
   if (credit) credit.textContent = money(taxCredit(quote));
+  if (onSite) onSite.textContent = formatMinutes(duration.onSiteMinutes);
+  if (annex) annex.textContent = formatMinutes(duration.annexMinutes);
 }
 
 function moneyRow(label: string, hint: string, amount: string, kind: "ref" | "pay" | "back") {
@@ -256,7 +262,8 @@ function moneyRow(label: string, hint: string, amount: string, kind: "ref" | "pa
   const name = document.createElement("p");
   name.textContent = label;
   const figure = document.createElement("p");
-  figure.className = "quote-figure";
+  const durationRow = hint.includes("Hypothèse") || hint.startsWith("Trajet");
+  figure.className = durationRow ? "quote-figure quote-duration" : "quote-figure";
   figure.textContent = amount;
   row.append(name, figure);
   if (hint) {
@@ -268,7 +275,7 @@ function moneyRow(label: string, hint: string, amount: string, kind: "ref" | "pa
   return row;
 }
 
-function passageCard(title: string, when: string, discount: number, quote: QuoteTotals, detailed: boolean) {
+function passageCard(title: string, when: string, discount: number, quote: QuoteTotals, duration: DurationEstimate, detailed: boolean) {
   const card = document.createElement("article");
   card.className = "overflow-hidden rounded-[1.5rem] bg-paper ring-1 ring-line";
   const head = document.createElement("div");
@@ -301,17 +308,21 @@ function passageCard(title: string, when: string, discount: number, quote: Quote
     moneyRow("Montant indicatif", "", money(quote.perPassage), "ref"),
     moneyRow("À régler", "Après avantage fiscal, pour ce passage.", money(quote.perPassageRest), "pay"),
     moneyRow("Avantage fiscal récupérable", "50 % de la part SAP, à déclarer.", money(taxCredit(quote)), "back"),
+    moneyRow("Temps sur place", "Exécution et matériel. Hypothèse à ajuster selon le terrain.", formatMinutes(duration.onSiteMinutes), "ref"),
+    moneyRow("Temps annexe", "Trajet aller-retour et, s'il est retenu, passage en déchèterie.", formatMinutes(duration.annexMinutes), "ref"),
   );
   card.append(foot);
   return card;
 }
 
 function renderPlan(root: HTMLFormElement) {
-  const plan = planQuotes(readInput(root), new Date());
+  const input: QuoteInput = readInput(root);
+  const plan = planQuotes(input, new Date());
+  const duration = estimateDuration({ ...input, cadence: "ponctuel" });
   const host = root.querySelector<HTMLElement>("[data-passages]");
   const recap = root.querySelector<HTMLElement>("[data-plan-recap]");
   if (host && plan.cadence === "annuel") {
-    const cards = plan.passages.map((passage) => passageCard(passage.title, passage.when, passage.discount, passage.quote, true));
+    const cards = plan.passages.map((passage) => passageCard(passage.title, passage.when, passage.discount, passage.quote, duration, true));
     const sum = document.createElement("p");
     sum.className = "text-sm leading-relaxed text-ink";
     sum.textContent = `Les deux passages : ${money(plan.toPay)} à régler, ${money(plan.recovered)} récupérables à la déclaration.`;
@@ -320,8 +331,8 @@ function renderPlan(root: HTMLFormElement) {
   if (recap) {
     const cards =
       plan.cadence === "annuel"
-        ? plan.passages.map((passage) => passageCard(passage.title, passage.when, passage.discount, passage.quote, false))
-        : [passageCard(plan.passages[0].title, plan.passages[0].when, 0, plan.passages[0].quote, true)];
+        ? plan.passages.map((passage) => passageCard(passage.title, passage.when, passage.discount, passage.quote, duration, false))
+        : [passageCard(plan.passages[0].title, plan.passages[0].when, 0, plan.passages[0].quote, duration, true)];
     recap.replaceChildren(...cards);
   }
 }
@@ -416,12 +427,34 @@ async function loadDistance(root: HTMLFormElement, address: string) {
   syncPlaceMark(root);
 }
 
+function fieldValue(root: HTMLFormElement, name: string) {
+  const field = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`);
+  return field?.value ?? "";
+}
+
+function fillCity(root: HTMLFormElement) {
+  const city = root.querySelector<HTMLInputElement>('[name="city"]');
+  const commune = root.querySelector<HTMLInputElement>('[name="address"]');
+  if (city && !city.value.trim() && commune?.value.trim()) city.value = commune.value.trim();
+}
+
+function addressLine(root: HTMLFormElement) {
+  const street = fieldValue(root, "street").trim();
+  const complement = fieldValue(root, "complement").trim();
+  const postal = fieldValue(root, "postalCode").trim();
+  const city = fieldValue(root, "city").trim();
+  return [street, complement, `${postal} ${city}`.trim()].filter(Boolean).join(", ");
+}
+
 function contactGaps(root: HTMLFormElement) {
   const checks: [string, string, (value: string) => boolean][] = [
     ["firstName", "le prénom", (value) => value.trim().length > 0],
     ["lastName", "le nom", (value) => value.trim().length > 0],
-    ["email", "un e-mail lisible", (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())],
-    ["phone", "un téléphone d'au moins 8 chiffres", (value) => value.replace(/\D/g, "").length >= 8],
+    ["email", "un e-mail valide", (value) => isEmail(value)],
+    ["phone", "un téléphone français joignable (06, 07, 01 à 05, 09 ou +33)", (value) => isFrenchPhone(value)],
+    ["street", "le numéro et le nom de la rue", (value) => value.trim().length >= 3],
+    ["postalCode", "un code postal à 5 chiffres", (value) => isPostalCode(value)],
+    ["city", "la ville", (value) => value.trim().length >= 2],
   ];
   const missing: string[] = [];
   const show = root.dataset.contactChecked === "1";
@@ -473,6 +506,12 @@ function payload(root: HTMLFormElement) {
     lastName: root.querySelector<HTMLInputElement>('[name="lastName"]')?.value ?? "",
     email: root.querySelector<HTMLInputElement>('[name="email"]')?.value ?? "",
     phone: root.querySelector<HTMLInputElement>('[name="phone"]')?.value ?? "",
+    street: fieldValue(root, "street"),
+    complement: fieldValue(root, "complement"),
+    postalCode: fieldValue(root, "postalCode"),
+    city: fieldValue(root, "city"),
+    addressConsent: root.querySelector<HTMLInputElement>('[name="addressConsent"]')?.checked === true,
+    password: root.querySelector<HTMLInputElement>('[name="new-password"]')?.value ?? "",
     message: root.querySelector<HTMLTextAreaElement>('[name="message"]')?.value ?? "",
     quotedOn: new Date().toISOString(),
   };
@@ -501,8 +540,8 @@ export function mountEstimator() {
       panel.hidden = !on;
       if (on) panel.classList.remove("is-leaving");
     });
-    const annual = done.has(4) && root.querySelector<HTMLInputElement>('input[name="cadence"][value="annuel"]')?.checked === true;
-    const sequence = annual ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 6];
+    const annual = root.querySelector<HTMLInputElement>('input[name="cadence"][value="annuel"]')?.checked === true;
+    const sequence = [1, 2, 3, 4, 5, 6];
     root.querySelectorAll<HTMLElement>("[data-annual-only]").forEach((item) => {
       item.hidden = !annual;
     });
@@ -526,8 +565,24 @@ export function mountEstimator() {
     });
     if (step === 2) prepareMeasures(root);
     if (step === 3) renderQuote(root);
-    if (step === 5 || step === 6) renderPlan(root);
-    root.querySelector<HTMLElement>("[data-panel]:not([hidden])")?.scrollIntoView({ block: "nearest" });
+    if (step === 4) fillCity(root);
+    if (step === 5 || step === 6) {
+      renderPlan(root);
+      const recap = root.querySelector<HTMLElement>("[data-address-recap]");
+      if (recap) recap.textContent = addressLine(root);
+    }
+    if (step === 6) {
+      const email = root.querySelector<HTMLInputElement>('[name="email"]');
+      const account = root.querySelector<HTMLInputElement>('[name="accountEmail"]');
+      if (email && account) account.value = email.value.trim();
+    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    const title = root.querySelector<HTMLElement>(`[data-panel="${step}"] h1`);
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
   };
 
   const go = (step: number) => {
@@ -591,22 +646,46 @@ export function mountEstimator() {
     root.querySelectorAll<HTMLButtonElement>("[data-choose]").forEach((card) => {
       card.classList.toggle("is-on", card.dataset.choose === value);
     });
-    mark(4);
-    go(value === "annuel" ? 5 : 6);
+    root.querySelectorAll<HTMLElement>("[data-annual-only]").forEach((item) => {
+      item.hidden = value !== "annuel";
+    });
+    renderPlan(root);
   };
 
   root.querySelectorAll<HTMLButtonElement>("[data-choose]").forEach((card) => {
     card.addEventListener("click", () => chooseCadence(card.dataset.choose === "annuel" ? "annuel" : "ponctuel"));
   });
 
-  root.querySelector("[data-to-contact]")?.addEventListener("click", () => {
+  root.querySelector("[data-to-recap]")?.addEventListener("click", () => {
+    root.dataset.contactChecked = "1";
+    const missing = contactGaps(root);
+    const consent = root.querySelector<HTMLInputElement>('[name="addressConsent"]');
+    const status = root.querySelector<HTMLElement>("[data-status]");
+    if (!consent?.checked) missing.push("l'accord pour utiliser l'adresse");
+    consent?.classList.toggle("is-missing", !consent.checked);
+    if (missing.length > 0) {
+      if (status) {
+        status.classList.add("devis-error");
+        status.textContent = `Il manque ${missing.join(", ")}.`;
+      }
+      root.querySelector<HTMLElement>('[data-panel="4"] .is-missing')?.focus();
+      return;
+    }
+    if (status) {
+      status.classList.remove("devis-error");
+      status.textContent = "";
+    }
+    mark(4);
+    go(5);
+  });
+
+  root.querySelector("[data-to-account]")?.addEventListener("click", () => {
     mark(5);
     go(6);
   });
 
   root.querySelector("[data-back]")?.addEventListener("click", () => {
-    const annual = done.has(4) && root.querySelector<HTMLInputElement>('input[name="cadence"][value="annuel"]')?.checked === true;
-    const sequence = annual ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 6];
+    const sequence = [1, 2, 3, 4, 5, 6];
     const index = sequence.indexOf(current);
     go(sequence[Math.max(0, index - 1)]);
   });
@@ -614,9 +693,7 @@ export function mountEstimator() {
   root.querySelectorAll<HTMLButtonElement>("[data-goto]").forEach((button) => {
     button.addEventListener("click", () => {
       const step = Number(button.dataset.goto);
-      const annual = root.querySelector<HTMLInputElement>('input[name="cadence"][value="annuel"]')?.checked === true;
       if (!done.has(step) || step === current) return;
-      if (step === 5 && !annual) return;
       go(step);
     });
   });
@@ -707,7 +784,19 @@ export function mountEstimator() {
     address?.setAttribute("aria-expanded", "false");
   });
 
-  root.querySelectorAll<HTMLInputElement>('[name="firstName"], [name="lastName"], [name="email"], [name="phone"]').forEach((field) => {
+  root.querySelector<HTMLInputElement>('[name="new-password"]')?.addEventListener("input", (event) => {
+    const password = event.currentTarget instanceof HTMLInputElement ? event.currentTarget.value : "";
+    const strength = passwordStrength(password);
+    const bar = root.querySelector<HTMLElement>("[data-password-bar]");
+    const label = root.querySelector<HTMLElement>("[data-password-label]");
+    if (bar) bar.style.width = `${strength.score * 20}%`;
+    if (label) label.textContent = password ? `Robustesse : ${strength.label}` : "Robustesse : —";
+    for (const rule of ["length", "upper", "lower", "digit", "special"] as const) {
+      root.querySelector<HTMLElement>(`[data-rule="${rule}"]`)?.classList.toggle("text-iris", strength[rule]);
+    }
+  });
+
+  root.querySelectorAll<HTMLInputElement>('[name="firstName"], [name="lastName"], [name="email"], [name="phone"], [name="street"], [name="postalCode"], [name="city"]').forEach((field) => {
     field.addEventListener("input", () => {
       if (root.dataset.contactChecked !== "1") return;
       const missing = contactGaps(root);
@@ -726,32 +815,19 @@ export function mountEstimator() {
   root.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (current !== 6) return;
-    const status = root.querySelector<HTMLElement>("[data-status]");
+    const status = root.querySelector<HTMLElement>("[data-account-status]");
     const button = root.querySelector<HTMLButtonElement>("[data-send]");
-    if (selectedServices(root).length === 0) {
-      if (status) status.textContent = "Choisissez au moins une prestation.";
+    const strength = passwordStrength(root.querySelector<HTMLInputElement>('[name="new-password"]')?.value ?? "");
+    if (!strength.ok) {
+      if (status) status.textContent = "Le mot de passe doit réunir les cinq critères affichés.";
       return;
     }
-    if (root.dataset.place !== "1") {
-      if (status) status.textContent = "La commune du logement manque encore.";
-      return;
-    }
-    root.dataset.contactChecked = "1";
-    const missing = contactGaps(root);
-    if (missing.length > 0) {
-      if (status) {
-        status.classList.add("devis-error");
-        status.textContent = `Il manque ${missing.join(", ")}.`;
-      }
-      root.querySelector<HTMLElement>('[data-panel="6"] .is-missing')?.focus();
-      return;
-    }
-    if (status) status.classList.remove("devis-error");
     if (button) button.disabled = true;
-    if (status) status.textContent = "Envoi de la demande…";
+    if (status) status.textContent = "Enregistrement du compte et de la demande…";
     try {
-      const response = await fetch("/api/devis", {
+      const response = await fetch("/api/devis/finaliser", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload(root)),
       });

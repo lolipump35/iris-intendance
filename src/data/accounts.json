@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "email": "diabolo.et.cie@gmail.com",
+    "name": "goris",
+    "salt": "68yaYLbUuSO3irkgM+Brmg==",
+    "hash": "T1iRvwrZ/usjTTWo3578U2F7yDsogn6UBp5qNg3p4io="
+  },
+  {
+    "email": "admin@iris-intendance.fr",
+    "name": "Iris Admin",
+    "salt": "mgE4K/Qd1h1SUwP1DmKagg==",
+    "hash": "heQrR6bEr8ok2DcUm4RYLvZdSWN4NSaVYOnOoX0FbdQ="
+  },
+  {
+    "email": "music.theory35@gmail.com",
+    "name": "Camille Le Gall",
+    "salt": "MmJOqnj+RkdhpgtZXgWyPQ==",
+    "hash": "sHI7U7ZLLaPbqOosL9g8IZpvya2VUmBw5Lt2rrzQI/A="
+  }
+]

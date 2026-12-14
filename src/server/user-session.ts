@@ -24,11 +24,12 @@ function sessionSecret(): string {
 }
 
 export function isAdminEmail(email: string): boolean {
-  const allowlist = envValue("ADMIN_EMAILS")
+  const configured = envValue("ADMIN_EMAILS")
     .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
-  return allowlist.includes(email.trim().toLowerCase());
+  if (import.meta.env.DEV) configured.push("admin@iris-intendance.fr");
+  return configured.includes(email.trim().toLowerCase());
 }
 
 export function googleClient(): { id: string; secret: string } | null {

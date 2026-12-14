@@ -6,17 +6,23 @@ const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 const links = [
   { href: "/#prestations", label: "Prestations", nav: "prestations" },
   { href: "/#formules", label: "Formules", nav: "formules" },
-  { href: "/devis", label: "Devis", nav: "devis" },
   { href: "/#contact", label: "Contact", nav: "contact" },
-  { href: "/compte", label: "Connexion", nav: "connexion" },
+  { href: "/devis", label: "Devis", nav: "devis" },
+];
+
+const demos = [
+  { role: "Admin", email: "admin@iris-intendance.fr", password: "Iris-Admin-2026!" },
+  { role: "Client", email: "music.theory35@gmail.com", password: "Iris-Client-2026!" },
 ];
 
 function currentNav(nav: string) {
   if (nav === "devis" && pathname === "/devis") return "page";
-  if (nav === "connexion" && pathname === "/compte") return "page";
   if (nav === "prestations" && pathname.startsWith("/prestations")) return "page";
+  if (nav === "espace" && pathname.startsWith("/espace-client")) return "page";
   return undefined;
 }
+
+const linkClass = "nav-link relative z-[1] cursor-pointer rounded-full px-2.5 py-1.5 text-[0.8125rem] text-mute hover:text-iris lg:px-3 lg:text-sm";
 ---
 
 <header
@@ -24,7 +30,7 @@ function currentNav(nav: string) {
   transition:animate="none"
   class="sticky top-0 z-30 border-b border-line bg-linen"
 >
-  <Container class="flex min-h-16 items-center justify-between gap-4 py-2 sm:min-h-[4.5rem]">
+  <Container class="flex min-h-16 items-center justify-between gap-3 py-2 sm:min-h-[4.5rem]">
     <a href="/" class="flex min-w-0 items-center gap-2.5">
       <img
         src="/marque/iris-logo.png"
@@ -45,10 +51,7 @@ function currentNav(nav: string) {
         links.map((link) => (
           <a
             href={link.href}
-            class:list={[
-              "nav-link relative z-[1] rounded-full px-2.5 py-1.5 text-[0.8125rem] hover:text-iris lg:px-3 lg:text-sm",
-              link.nav === "devis" ? "font-medium text-brass-deep" : "text-mute",
-            ]}
+            class:list={[linkClass, link.nav === "devis" && "font-medium text-brass-deep"]}
             data-nav={link.nav}
             aria-current={currentNav(link.nav)}
           >
@@ -56,12 +59,39 @@ function currentNav(nav: string) {
           </a>
         ))
       }
+      <button type="button" data-espace data-nav="espace" class={linkClass} aria-current={currentNav("espace")}>
+        Espace client
+      </button>
     </nav>
 
     <p class="nav-chip md:hidden" data-nav-chip aria-hidden="true"></p>
 
-    <div class="flex items-center gap-2 md:hidden">
-      <details class="menu relative">
+    <div class="flex shrink-0 items-center gap-2">
+      <button type="button" data-espace class="cursor-pointer text-sm font-medium text-iris hover:text-iris-deep md:hidden">
+        Espace client
+      </button>
+      <button
+        type="button"
+        data-login-open
+        class="inline-flex cursor-pointer items-center rounded-full bg-iris px-3.5 py-2 text-sm font-medium text-white hover:bg-iris-deep"
+      >
+        Connexion
+      </button>
+      <details data-account-menu hidden class="relative">
+        <summary
+          data-account-name
+          class="cursor-pointer list-none rounded-full bg-paper px-3 py-2 text-sm font-medium ring-1 ring-line [&::-webkit-details-marker]:hidden"
+        >
+          Compte
+        </summary>
+        <div class="absolute right-0 z-40 mt-2 w-56 rounded-2xl bg-paper p-2 shadow-[0_18px_40px_-24px_rgb(12_27_51_/_0.45)] ring-1 ring-line">
+          <p data-account-email class="px-3 py-2 text-xs text-mute"></p>
+          <button type="button" data-logout class="block w-full cursor-pointer rounded-xl px-3 py-2 text-left text-sm hover:bg-sand">
+            Déconnexion
+          </button>
+        </div>
+      </details>
+      <details class="menu relative md:hidden">
         <summary class="cursor-pointer rounded-full px-3 py-2 text-sm font-medium" aria-label="Ouvrir le menu">
           Menu
         </summary>
@@ -76,19 +106,98 @@ function currentNav(nav: string) {
               </a>
             ))
           }
+          <button type="button" data-espace class="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-sand">Espace client</button>
         </nav>
       </details>
     </div>
   </Container>
 </header>
 
+<div data-login-modal hidden class="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+  <button type="button" data-login-close class="absolute inset-0 cursor-pointer bg-ink/40" aria-label="Fermer la connexion"></button>
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="login-title"
+    class="relative z-10 w-full max-w-md rounded-[1.75rem] bg-paper p-5 ring-1 ring-line sm:p-7"
+  >
+    <div class="flex items-start justify-between gap-4">
+      <h2 id="login-title" class="font-serif text-3xl font-medium tracking-tight">Connexion</h2>
+      <button type="button" data-login-close class="cursor-pointer rounded-full px-3 py-1 text-sm text-mute hover:bg-sand">Fermer</button>
+    </div>
+    <p class="mt-2 text-sm text-mute">Indiquez l'e-mail et le mot de passe du compte.</p>
+    <form class="mt-5 space-y-3" data-login-form autocomplete="on">
+      <label class="block text-sm">
+        <span class="font-medium">E-mail</span>
+        <input class="quote-field mt-1" name="email" type="email" autocomplete="username" required />
+      </label>
+      <label class="block text-sm">
+        <span class="font-medium">Mot de passe</span>
+        <input class="quote-field mt-1" name="password" type="password" autocomplete="current-password" required />
+      </label>
+      <button class="inline-flex w-full cursor-pointer justify-center rounded-full bg-iris px-4 py-2.5 text-sm font-medium text-white hover:bg-iris-deep" type="submit">
+        Se connecter
+      </button>
+      <p class="text-sm text-mute" data-login-status role="status"></p>
+    </form>
+    <div class="my-5 flex items-center gap-3 text-xs tracking-[0.14em] text-mute uppercase">
+      <span class="h-px flex-1 bg-line"></span>
+      ou
+      <span class="h-px flex-1 bg-line"></span>
+    </div>
+    <a
+      class="inline-flex w-full items-center justify-center gap-3 rounded-full bg-paper px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-line hover:bg-sand"
+      href="/api/auth/google"
+    >
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"></path>
+        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 12 24 12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"></path>
+        <path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"></path>
+        <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.5 5.7-6.6 7.1l6.3 5.3C37.4 38.3 44 33 44 24c0-1.2-.1-2.3-.4-3.5z"></path>
+      </svg>
+      Continuer avec Google
+    </a>
+    {import.meta.env.DEV && (
+    <details class="mt-5 rounded-2xl bg-sand/70 p-3">
+      <summary class="cursor-pointer text-sm font-medium">Comptes de démonstration</summary>
+      <div class="mt-3 space-y-2">
+        {
+          demos.map((demo) => (
+            <button
+              type="button"
+              data-demo-fill
+              data-email={demo.email}
+              data-password={demo.password}
+              class="block w-full cursor-pointer rounded-xl bg-paper px-3 py-2 text-left text-sm ring-1 ring-line hover:bg-linen"
+            >
+              <span class="font-medium">{demo.role}</span>
+              <span class="mt-0.5 block text-xs text-mute">
+                {demo.email} · {demo.password}
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </details>
+    )}
+  </div>
+</div>
+
 <script>
   const sections = ["prestations", "formules", "contact"];
+  let session: { loggedIn: boolean; admin: boolean; name: string; email: string } = {
+    loggedIn: false,
+    admin: false,
+    name: "",
+    email: "",
+  };
+  let sessionReady: Promise<void> = Promise.resolve();
+  let loginTrigger: HTMLElement | null = null;
 
   function activeNav() {
     const path = location.pathname.replace(/\/$/, "") || "/";
     if (path === "/devis") return "devis";
-    if (path === "/compte") return "connexion";
+    if (path === "/admin" || path.startsWith("/espace-client")) return "espace";
     if (path.startsWith("/prestations")) return "prestations";
     if (path.startsWith("/documentation")) return "documentation";
     if (path !== "/") return null;
@@ -141,38 +250,110 @@ function currentNav(nav: string) {
     link.addEventListener("click", () => link.closest("details")?.removeAttribute("open"));
   }
 
-  async function mountDocsLink() {
-    let role: string | null = null;
-    try {
-      const session = await fetch("/api/auth/session", { credentials: "same-origin" });
-      const body = (await session.json().catch(() => ({}))) as { role?: string | null };
-      role = body.role ?? null;
-    } catch {
-      role = null;
-    }
+  function destination() {
+    return session.admin ? "/admin" : "/espace-client";
+  }
+
+  function paintSession() {
+    const here = location.pathname.replace(/\/$/, "") || "/";
+    const espaceCurrent = session.loggedIn && here.startsWith(session.admin ? "/admin" : "/espace-client");
+    document.querySelectorAll<HTMLElement>("[data-espace]").forEach((link) => {
+      if (espaceCurrent) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    document.querySelectorAll<HTMLElement>("[data-login-open]").forEach((button) => {
+      button.hidden = session.loggedIn;
+    });
+    document.querySelectorAll<HTMLDetailsElement>("[data-account-menu]").forEach((menu) => {
+      menu.hidden = !session.loggedIn;
+      if (!session.loggedIn) menu.open = false;
+      const name = menu.querySelector("[data-account-name]");
+      const email = menu.querySelector("[data-account-email]");
+      if (name) name.textContent = session.name || "Compte";
+      if (email) email.textContent = session.email;
+    });
     const navs = [document.querySelector<HTMLElement>("[data-section-nav]"), document.querySelector<HTMLElement>("details.menu nav")];
     for (const nav of navs) {
       if (!nav) continue;
-      const existing = nav.querySelector<HTMLElement>("[data-nav='documentation']");
-      if (role !== "admin") {
-        existing?.remove();
-        continue;
-      }
-      if (existing) continue;
+      nav.querySelectorAll("[data-nav='documentation']").forEach((node) => node.remove());
+      if (!session.admin) continue;
       const link = document.createElement("a");
       link.href = "/documentation";
       link.dataset.nav = "documentation";
       link.textContent = "Documentation";
-      const mobile = Boolean(link && nav.closest("details"));
+      const mobile = Boolean(nav.closest("details"));
       link.className = mobile
-        ? "block rounded-xl px-3 py-2 text-sm hover:bg-sand"
+        ? "block rounded-xl px-3 py-2 text-sm font-medium hover:bg-sand"
         : "nav-link relative z-[1] rounded-full px-2.5 py-1.5 text-[0.8125rem] text-mute hover:text-iris lg:px-3 lg:text-sm";
-      const account = nav.querySelector("a[href='/compte']");
-      if (account) nav.insertBefore(link, account);
+      const espace = nav.querySelector("[data-espace]");
+      if (espace) espace.after(link);
       else nav.append(link);
       if (mobile) closeMobileMenu(link);
     }
     placeNavGlass();
+  }
+
+  async function loadSession() {
+    sessionReady = (async () => {
+      try {
+        const response = await fetch("/api/auth/session", { credentials: "same-origin" });
+        const body = (await response.json().catch(() => ({}))) as { role?: string | null; user?: { name?: string; email?: string } | null };
+        session = {
+          loggedIn: Boolean(body.user),
+          admin: body.role === "admin",
+          name: body.user?.name ?? "",
+          email: body.user?.email ?? "",
+        };
+      } catch {
+        session = { loggedIn: false, admin: false, name: "", email: "" };
+      }
+      paintSession();
+    })();
+    await sessionReady;
+  }
+
+  function loginModal() {
+    return document.querySelector<HTMLElement>("[data-login-modal]");
+  }
+
+  function openLogin(trigger: HTMLElement | null) {
+    const modal = loginModal();
+    if (!modal) return;
+    loginTrigger = trigger;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    const status = modal.querySelector<HTMLElement>("[data-login-status]");
+    if (status) status.textContent = "";
+    modal.querySelector<HTMLInputElement>("input[name='email']")?.focus();
+  }
+
+  function closeLogin() {
+    const modal = loginModal();
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    loginTrigger?.focus();
+  }
+
+  async function submitLogin(form: HTMLFormElement) {
+    const status = form.querySelector<HTMLElement>("[data-login-status]");
+    const data = Object.fromEntries(new FormData(form));
+    if (status) status.textContent = "Un instant…";
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const body = (await response.json().catch(() => ({}))) as { message?: string };
+    if (!response.ok) {
+      if (status) status.textContent = body.message || "Adresse ou mot de passe incorrect.";
+      return;
+    }
+    const current = await fetch("/api/auth/session", { credentials: "same-origin" });
+    const sessionBody = (await current.json().catch(() => ({}))) as { role?: string | null };
+    document.body.style.overflow = "";
+    location.assign(sessionBody.role === "admin" ? "/admin" : "/espace-client");
   }
 
   const marker = window as Window & { __irisNav?: boolean };
@@ -190,8 +371,61 @@ function currentNav(nav: string) {
     window.addEventListener("resize", placeNavGlass);
     document.addEventListener("astro:page-load", () => {
       document.querySelectorAll("details.menu a").forEach((link) => closeMobileMenu(link as HTMLElement));
-      void mountDocsLink();
+      void loadSession();
+    });
+    document.addEventListener(
+      "click",
+      (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const espace = target.closest<HTMLElement>("[data-espace]");
+      if (espace) {
+        event.preventDefault();
+        void sessionReady.then(() => {
+          if (session.loggedIn) location.assign(destination());
+          else openLogin(espace);
+        });
+        return;
+      }
+      const opener = target.closest<HTMLElement>("[data-login-open]");
+      if (opener) {
+        event.preventDefault();
+        opener.closest("details")?.removeAttribute("open");
+        openLogin(opener);
+        return;
+      }
+      if (target.closest("[data-login-close]")) {
+        closeLogin();
+        return;
+      }
+      const demo = target.closest<HTMLButtonElement>("[data-demo-fill]");
+      if (demo) {
+        const form = demo.closest("[data-login-modal], [data-compte]")?.querySelector("form");
+        const email = form?.querySelector<HTMLInputElement>("input[name='email']");
+        const password = form?.querySelector<HTMLInputElement>("input[name='password']");
+        if (email) email.value = demo.dataset.email || "";
+        if (password) password.value = demo.dataset.password || "";
+        email?.focus();
+        return;
+      }
+      if (target.closest("[data-logout]")) {
+        void fetch("/api/auth/session", { method: "DELETE", credentials: "same-origin" }).then(() => {
+          location.assign("/");
+        });
+      }
+    },
+    true,
+  );
+    document.addEventListener("submit", (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement) || !form.matches("[data-login-form]")) return;
+      event.preventDefault();
+      void submitLogin(form);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && loginModal() && !loginModal()?.hidden) closeLogin();
     });
   }
-  void mountDocsLink();
+  document.querySelectorAll("details.menu a").forEach((link) => closeMobileMenu(link as HTMLElement));
+  void loadSession();
 </script>
