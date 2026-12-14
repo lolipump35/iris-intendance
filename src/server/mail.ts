@@ -26,7 +26,7 @@ const testInbox = "music.theory35@gmail.com";
 
 /** Pendant les essais locaux, les messages clients arrivent sur la boîte de test. */
 export function invoiceRecipient(clientEmail: string): string {
-  return import.meta.env.DEV ? testInbox : clientEmail;
+  return import.meta.env?.DEV ? testInbox : clientEmail;
 }
 
 function quoteReference(dossier: DossierRecord): string {

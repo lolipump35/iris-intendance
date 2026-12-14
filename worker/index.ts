@@ -84,7 +84,8 @@ export default {
         return new Response(asset.body, { status: asset.status, headers });
       }
       return await env.ASSETS.fetch(request);
-    } catch {
+    } catch (error) {
+      console.error(error);
       return failure(request);
     }
   },

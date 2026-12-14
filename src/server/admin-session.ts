@@ -16,7 +16,7 @@ function envValue(name: string): string {
 function sessionSecret(): string {
   const configured = envValue("ADMIN_SESSION_SECRET");
   if (configured) return configured;
-  if (import.meta.env.DEV) return DEV_SECRET;
+  if (import.meta.env?.DEV) return DEV_SECRET;
   return "";
 }
 
@@ -28,7 +28,7 @@ function allowedEmails(): string[] | null {
       .map((email) => email.trim().toLowerCase())
       .filter(Boolean);
   }
-  if (import.meta.env.DEV) return ["admin@iris-intendance.fr"];
+  if (import.meta.env?.DEV) return ["admin@iris-intendance.fr"];
   return null;
 }
 

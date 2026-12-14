@@ -4,7 +4,7 @@ import { pricing } from "../config/pricing";
 function envValue(name: string): string {
   const fromDev = (globalThis as { __irisEnv?: Record<string, string> }).__irisEnv?.[name];
   if (fromDev?.trim()) return fromDev.trim();
-  const fromMeta = (import.meta.env as Record<string, string | undefined>)[name];
+  const fromMeta = (import.meta.env as Record<string, string | undefined> | undefined)?.[name];
   if (typeof fromMeta === "string" && fromMeta.trim()) return fromMeta.trim();
   if (typeof process !== "undefined" && process.env[name]?.trim()) return process.env[name].trim();
   return "";

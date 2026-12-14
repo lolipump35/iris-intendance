@@ -431,7 +431,7 @@ async function handleStripe(request: Request, path: string): Promise<Response> {
 }
 
 async function handleLabChecklist(request: Request): Promise<Response> {
-  if (!import.meta.env.DEV) return json({ ok: false, code: "NOT_FOUND" }, 404);
+  if (!import.meta.env?.DEV) return json({ ok: false, code: "NOT_FOUND" }, 404);
   if (request.method === "GET") {
     return json({ ok: true, store: (await readChecklistFile()) ?? emptyChecklistStore() });
   }

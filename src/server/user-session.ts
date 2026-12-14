@@ -13,14 +13,14 @@ export interface UserSession {
 function envValue(name: string): string {
   const fromDev = (globalThis as { __irisEnv?: Record<string, string> }).__irisEnv?.[name];
   if (fromDev?.trim()) return fromDev.trim();
-  const fromMeta = (import.meta.env as Record<string, string | undefined>)[name];
+  const fromMeta = (import.meta.env as Record<string, string | undefined> | undefined)?.[name];
   if (typeof fromMeta === "string" && fromMeta.trim()) return fromMeta.trim();
   if (typeof process !== "undefined" && process.env[name]?.trim()) return process.env[name].trim();
   return "";
 }
 
 function sessionSecret(): string {
-  return envValue("AUTH_SECRET") || (import.meta.env.DEV ? "iris-dev-only-user-session" : "");
+  return envValue("AUTH_SECRET") || (import.meta.env?.DEV ? "iris-dev-only-user-session" : "");
 }
 
 export function isAdminEmail(email: string): boolean {
@@ -28,7 +28,7 @@ export function isAdminEmail(email: string): boolean {
     .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
-  if (import.meta.env.DEV) configured.push("admin@iris-intendance.fr");
+  if (import.meta.env?.DEV) configured.push("admin@iris-intendance.fr");
   return configured.includes(email.trim().toLowerCase());
 }
 
