@@ -1,0 +1,28 @@
+---
+import AdminNav from "../../components/admin/AdminNav.astro";
+import Container from "../../components/ui/Container.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Checklist" description="Contrôle du matériel après une prestation, par lecture des puces NFC.">
+  <main id="contenu" class="min-h-[70vh] pt-12 pb-24 sm:pt-16">
+    <Container>
+      <AdminNav />
+      <p class="text-sm font-medium tracking-[0.16em] text-brass uppercase">Administration</p>
+      <h1 class="mt-3 font-serif text-4xl leading-tight font-medium tracking-tight">Checklist</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-mute">
+        Contrôle du matériel à ranger après une prestation. Approchez une puce : l'outil correspondant se coche. Rien n'est écrit sur la puce depuis cette page.
+      </p>
+      <div class="mt-8 max-w-2xl" data-checklist>
+        <p class="text-sm text-mute">Chargement du parc…</p>
+      </div>
+    </Container>
+  </main>
+</BaseLayout>
+
+<script>
+  import { mountChecklist } from "../../components/admin/checklist";
+
+  mountChecklist();
+  document.addEventListener("astro:page-load", mountChecklist);
+</script>

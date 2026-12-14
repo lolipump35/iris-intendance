@@ -21,6 +21,7 @@ import { mediaEditorSource } from "./media-editor";
 import { isAdminEmail, readUserSession } from "./user-session";
 import { resolveDistance, resolveLocality, resolvePlaces } from "./distance";
 import { handleAgenda } from "./agenda-api";
+import { handleParc } from "./parc-api";
 import { handlePilotage } from "./pilotage-api";
 import { ensureDemoAccounts } from "./pilotage-store";
 import { saveQuoteRequest } from "./quote-inbox";
@@ -456,6 +457,8 @@ export async function handleApi(request: Request): Promise<Response> {
   }
   const agenda = await handleAgenda(request, path);
   if (agenda) return agenda;
+  const parc = await handleParc(request, path);
+  if (parc) return parc;
   const piloted = await handlePilotage(request, path);
   if (piloted) return piloted;
   if (path === "/api/auth/register") return handleRegister(request);

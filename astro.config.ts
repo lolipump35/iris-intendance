@@ -13,6 +13,7 @@ import { setArrivalVideoIo } from "./src/server/video-store";
 import { setAgendaIo } from "./src/server/agenda-store";
 import { setPilotageIo } from "./src/server/pilotage-store";
 import { setChecklistIo } from "./src/server/lab-checklist";
+import { setParcIo } from "./src/server/parc-store";
 import { setQuoteIo } from "./src/server/quote-inbox";
 
 const disk = {
@@ -31,6 +32,8 @@ setQuoteIo({ read: disk.read, write: persist });
 setPilotageIo({ read: disk.read, write: persist });
 setAgendaIo({ read: disk.read, write: persist });
 setChecklistIo({ read: disk.read, write: persist });
+setParcIo({ read: disk.read, write: persist });
+
 
 /** Racine du dépôt, lue par les stores pendant `astro dev`. */
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
