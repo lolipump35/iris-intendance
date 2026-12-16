@@ -93,6 +93,7 @@ const erreur = Astro.url.searchParams.get("erreur");
               <label class="block text-sm">
                 <span class="font-medium">Mot de passe</span>
                 <input class="quote-field mt-1" name="password" type="password" autocomplete="new-password" minlength="8" required />
+                <span class="mt-1 block text-xs text-mute">8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.</span>
               </label>
               <button class="inline-flex w-full cursor-pointer justify-center rounded-full bg-brass px-4 py-2.5 text-sm font-medium text-iris-deep hover:bg-brass-light" type="submit">
                 Créer le compte
@@ -137,9 +138,19 @@ const erreur = Astro.url.searchParams.get("erreur");
       headers: { "content-type": "application/json" },
       body: JSON.stringify(data),
     });
-    const body = (await response.json().catch(() => ({}))) as { message?: string };
+    const body = (await response.json().catch(() => ({}))) as { message?: string; code?: string };
     if (!response.ok) {
-      if (status) status.textContent = body.message || "La demande n'a pas abouti.";
+      if ((body.code === "EMAIL_TAKEN" || body.code === "GOOGLE") && url.endsWith("/register")) {
+        show("connexion");
+        const loginEmail = root?.querySelector<HTMLInputElement>('[data-login] [name="email"]');
+        const typed = form.querySelector<HTMLInputElement>('[name="email"]')?.value.trim().toLowerCase() ?? "";
+        if (loginEmail && typed) loginEmail.value = typed;
+        const loginStatus = root?.querySelector<HTMLElement>('[data-login] [data-status]');
+        if (loginStatus) loginStatus.textContent = body.message || "Un compte existe déjà avec cette adresse e-mail. Connectez-vous pour continuer.";
+        if (status) status.textContent = "";
+        return;
+      }
+      if (status) status.textContent = body.message || "Adresse e-mail ou mot de passe incorrect.";
       return;
     }
     const session = await fetch("/api/auth/session", { credentials: "same-origin" });

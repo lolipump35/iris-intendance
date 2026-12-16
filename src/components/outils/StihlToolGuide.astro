@@ -22,6 +22,7 @@ const download = {
   tableHeaders: tool.tableHeaders,
   tableRows: tool.tableRows,
   checklist: tool.checklist,
+  care: tool.care,
 };
 ---
 
@@ -111,7 +112,60 @@ const download = {
     </section>
 
     <section class="card">
-      <h2>4. Check-list rapide avant intervention</h2>
+      <h2>4. Entretien et maintenance</h2>
+      <div class="grid-3">
+        {
+          tool.care.steps.map((step) => (
+            <article class="step-box">
+              <h3>{step.title}</h3>
+              <ul>
+                {step.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+      <div class="care-split">
+        <div>
+          <h3 class="care-label">À faire</h3>
+          <ul class="do-list">
+            {tool.care.dos.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h3 class="care-label care-stop">À ne surtout pas faire</h3>
+          <ul class="stop-list">
+            {tool.care.donts.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Récurrence</th><th>Quoi faire</th></tr>
+          </thead>
+          <tbody>
+            {
+              tool.care.cadence.map((row) => (
+                <tr>
+                  <td><strong>{row.when}</strong></td>
+                  <td>{row.what}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="care-notes">
+        <h3>Notes et notice du numéro de série</h3>
+        <ul>
+          {tool.care.notes.map((note) => <li>{note}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. Check-list rapide avant intervention</h2>
       <div class="checklist">
         {
           tool.checklist.map((item) => (
@@ -278,6 +332,17 @@ const download = {
   .step-box ul { padding-left: 18px; font-size: 0.87rem; color: #334155; }
   .step-box li { margin-bottom: 6px; }
 
+  .care-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .care-label { font-size: 0.95rem; color: var(--navy-accent); margin-bottom: 8px; }
+  .care-stop { color: var(--danger-text); }
+  .do-list, .stop-list { padding-left: 18px; font-size: 0.87rem; }
+  .do-list li, .stop-list li { margin-bottom: 6px; }
+  .do-list { color: #14532d; }
+  .stop-list { color: var(--danger-text); }
+  .care-notes { margin-top: 14px; background: #f8fafc; border-radius: 10px; padding: 12px 14px; }
+  .care-notes h3 { font-size: 0.95rem; margin-bottom: 6px; }
+  .care-notes ul { padding-left: 18px; font-size: 0.84rem; color: var(--text-muted); }
+  .care-notes li { margin-bottom: 6px; }
   .danger-grid, .checklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .checklist { gap: 10px; }
   .danger-item {
@@ -313,7 +378,7 @@ const download = {
   .check-item input { accent-color: var(--stihl-orange); width: 16px; height: 16px; }
 
   @media (max-width: 840px) {
-    .hero, .grid-3, .danger-grid, .checklist { grid-template-columns: 1fr; }
+    .hero, .grid-3, .danger-grid, .checklist, .care-split { grid-template-columns: 1fr; }
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   }
 
@@ -361,6 +426,13 @@ const download = {
       tableHeaders: string[];
       tableRows: string[][];
       checklist: string[];
+      care: {
+        steps: { title: string; items: string[] }[];
+        dos: string[];
+        donts: string[];
+        cadence: { when: string; what: string }[];
+        notes: string[];
+      };
     };
     root.dataset.bound = "true";
     const info = root.querySelector<HTMLElement>("[data-hotspot-info]");
@@ -401,6 +473,21 @@ ${tool.donts.map((item) => `- **${item.title} :** ${item.desc}`).join("\n")}
 | ${tool.tableHeaders.join(" | ")} |
 | ${tool.tableHeaders.map(() => ":---").join(" | ")} |
 ${tool.tableRows.map((row) => `| ${row.join(" | ")} |`).join("\n")}
+
+## Entretien
+${tool.care.steps.map((step) => `### ${step.title}\n${step.items.map((item) => `- ${item}`).join("\n")}`).join("\n\n")}
+
+### À faire
+${tool.care.dos.map((item) => `- ${item}`).join("\n")}
+
+### À ne surtout pas faire
+${tool.care.donts.map((item) => `- ${item}`).join("\n")}
+
+### Récurrences
+${tool.care.cadence.map((row) => `- **${row.when} :** ${row.what}`).join("\n")}
+
+### Notice du numéro de série
+${tool.care.notes.map((note) => `- ${note}`).join("\n")}
 `;
           saveFile(`${stem}_Guide.md`, md, "text/markdown;charset=utf-8");
         }

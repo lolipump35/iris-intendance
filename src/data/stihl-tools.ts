@@ -1,7 +1,17 @@
+import { stihlCareBySlug } from "./stihl-care";
+
 export interface StihlKpi {
   label: string;
   value: string;
   sub: string;
+}
+
+export interface StihlCare {
+  steps: { title: string; items: string[] }[];
+  dos: string[];
+  donts: string[];
+  cadence: { when: string; what: string }[];
+  notes: string[];
 }
 
 export interface StihlTool {
@@ -21,9 +31,10 @@ export interface StihlTool {
   tableHeaders: string[];
   tableRows: string[][];
   checklist: string[];
+  care: StihlCare;
 }
 
-const tools: StihlTool[] = [
+const tools: Omit<StihlTool, "care">[] = [
   {
     id: "bga110",
     slug: "stihl-bga-110",
@@ -397,10 +408,172 @@ const tools: StihlTool[] = [
   },
 ];
 
+const spareSvg = `<svg viewBox="0 0 320 180" role="img" aria-hidden="true"><rect width="320" height="180" fill="#162436"/><rect x="70" y="48" width="180" height="84" rx="12" fill="none" stroke="#f37021" stroke-width="3"/><rect x="88" y="66" width="28" height="48" rx="4" fill="#f37021"/><rect x="124" y="66" width="28" height="48" rx="4" fill="#f8fafc" opacity="0.85"/><rect x="160" y="66" width="28" height="48" rx="4" fill="#f8fafc" opacity="0.45"/><rect x="196" y="66" width="28" height="48" rx="4" fill="none" stroke="#f8fafc"/></svg>`;
+
+tools.push(
+  {
+    id: "ap",
+    slug: "stihl-ap",
+    badge: "Batteries • AP & ALLPRO",
+    title: "Batteries STIHL AP",
+    subtitle: "AP 200, AP 300 et variantes ALLPRO : charge, stockage et rotation. Les indices de protection et les temps de charge dépendent de la référence exacte.",
+    kpis: [
+      { label: "Technologie", value: "Li-ion", sub: "36 V nominaux, notice AP" },
+      { label: "Stockage", value: "40–60 %", sub: "2 LED vertes, notice STIHL" },
+      { label: "Charge conseillée", value: "5 à 40 °C", sub: "plage recommandée" },
+      { label: "Limite de charge", value: "−20 à +50 °C", sub: "au-delà : ne pas charger" },
+    ],
+    svg: spareSvg,
+    stepTitles: ["Avant la journée", "Sur le chantier", "Après le chantier"],
+    before: [
+      "Contrôler le niveau : un appui sur le bouton allume les LED vertes environ 5 secondes (1 LED = 0–20 % ou 20–40 % selon le voyant qui clignote ou reste fixe ; 2 LED = 40–60 % ; 3 = 60–80 % ; 4 = 80–100 %). Une LED qui clignote en vert : recharger.",
+      "Ne charger qu’avec un chargeur STIHL AL prévu pour les batteries AP (AL 101, AL 301, AL 301-4, AL 500 ou AL 501, selon la notice de la batterie).",
+      "La notice consultée ne décrit pas de première charge différente des suivantes. Quatre LED indiquent 80–100 %. Si une consigne de mise en service figure sur la notice du numéro de série, c’est elle qui prime.",
+    ],
+    during: [
+      "Plage d’utilisation recommandée : −10 °C à +40 °C. En dehors, les performances peuvent baisser. Ne pas utiliser en dessous de −20 °C ni au-dessus de +50 °C.",
+      "Bonne pratique de terrain, distincte d’une spécification de modèle : alterner les batteries (par exemple une AP 200 et une AP 300) dès qu’une batterie chauffe, plutôt que d’enchaîner les cycles sur la même. La notice des outils AP dit de ne pas laisser des batteries de rechange inutilisées et de les faire tourner.",
+      "Si la batterie est mouillée : la laisser sécher au moins 48 h entre 15 °C et 50 °C, humidité inférieure à 70 %, avant de la charger ou de la stocker. Une humidité plus forte allonge ce délai.",
+    ],
+    after: [
+      "Retirer la batterie de l’outil. La stocker à part, propre et sèche, dans un local fermé, hors de portée des enfants.",
+      "Pour un stockage prolongé, STIHL recommande 40 à 60 % (2 LED vertes). À ce niveau, la page officielle STIHL indique qu’une batterie peut rester jusqu’à deux ans avec un vieillissement et une autodécharge réduits. L’autodécharge des cellules actuelles est décrite comme faible (de l’ordre de 1 à 3 % par an) ; le BMS coupe la décharge si la tension des cellules tombe trop bas.",
+      "Pour la durée de vie maximale, les notices d’outils AP citent un stockage vers 10 à 20 °C, avec 40 à 60 % de charge. La plage de stockage recommandée va de −20 °C à +50 °C ; ne pas stocker sous −20 °C ni au-dessus de +70 °C.",
+    ],
+    donts: [
+      { title: "Pas de jet d’eau ni d’immersion, sauf rinçage bref prévu pour une batterie IPX5", desc: "Le degré de protection est inscrit sur la plaque signalétique. Seule une batterie certifiée IPX5 peut, si elle est très sale, être rincée brièvement à l’eau claire, sans détergent, puis séchée. Ce n’est pas un nettoyage régulier, et cela ne vaut pas pour toutes les AP 200 ou AP 300." },
+      { title: "Ne pas stocker pleine ou vide sur une longue période", desc: "STIHL déconseille le stockage à charge maximale comme à charge très faible. Viser 2 LED vertes. Une batterie déchargée doit être rechargée avant le stockage." },
+      { title: "Ne pas charger ni ranger dans le chargeur encore branché", desc: "Si la batterie reste dans le chargeur pour le stockage, débrancher la fiche secteur et ne la laisser qu’entre 40 et 60 %." },
+      { title: "Ne pas ouvrir la batterie ni ponter les contacts", desc: "Réparation et ouverture : revendeur STIHL. Éloigner les contacts de tout objet métallique." },
+    ],
+    tableTitle: "3. Repères officiels (notice batterie AP et pages STIHL)",
+    tableHeaders: ["Sujet", "Ce que dit la documentation", "À ne pas extrapoler"],
+    tableRows: [
+      ["LED", "0–20, 20–40, 40–60, 60–80, 80–100 %", "Le clignotement vert demande une charge"],
+      ["Stockage long", "40–60 %, local propre, sec, fermé", "Pas de durée unique pour tous les modèles au-delà du conseil STIHL (jusqu’à 2 ans à ce niveau)"],
+      ["Températures", "Charge 5–40 °C conseillée ; interdit hors −20 / +50 °C", "La plaque et la notice du n° de série priment"],
+      ["Rotation", "Ne pas laisser des batteries de rechange dormir", "L’ordre AP 200 / AP 300 n’est pas imposé par une spécification de modèle"],
+    ],
+    checklist: [
+      "Niveau lu sur les LED avant le départ",
+      "Chargeur AL compatible, local sec, 5 °C au minimum pour charger",
+      "Batterie sèche ; sinon séchage 48 h avant charge",
+      "Fin de journée : batterie sortie de l’outil",
+      "Remisage : 2 LED vertes, local hors gel extrême et hors forte chaleur",
+    ],
+  },
+  {
+    id: "al501",
+    slug: "stihl-al-501",
+    badge: "Chargeur • Système AP",
+    title: "Chargeur STIHL AL 501",
+    subtitle: "Charge rapide des batteries AK, AP et AR. Le ventilateur et l’arrêt en fin de charge viennent de la notice AL 301 / AL 501.",
+    kpis: [
+      { label: "Réseau", value: "230 V", sub: "fiche produit STIHL, plaque à contrôler" },
+      { label: "Courant de charge", value: "12 A", sub: "fiche produit AL 501" },
+      { label: "Puissance", value: "570 W", sub: "fiche produit, 2,6 A nominaux" },
+      { label: "Fin de charge", value: "Arrêt auto", sub: "notice : batterie pleine" },
+    ],
+    svg: spareSvg,
+    stepTitles: ["Avant de brancher", "Pendant la charge", "Après la charge"],
+    before: [
+      "Chargeur propre et sec. L’utiliser seulement à l’intérieur, au sec. Pas sous la pluie, pas en atmosphère humide, inflammable ou explosive, pas sur une surface facilement combustible.",
+      "Ne pas couvrir le chargeur : la notice avertit qu’un mauvais dégagement de la chaleur peut le faire surchauffer.",
+      "Câble à plat, prise de terre et, comme l’exige la notice, différentiel 30 mA / 30 ms. Ne pas utiliser un chargeur ou un câble endommagé.",
+    ],
+    during: [
+      "La charge démarre quand la fiche est dans la prise et la batterie insérée. Elle s’arrête toute seule lorsque la batterie est pleine.",
+      "La batterie et le chargeur chauffent. Le ventilateur intégré peut se mettre en marche et s’arrêter pendant la charge. Ne pas boucher les ouïes.",
+      "Le temps réel dépend de la température de la batterie et de l’air. La notice renvoie à stihl.com/charging-times et aux plages conseillées : charge 5 °C à 40 °C. Ne pas charger sous −20 °C ni au-dessus de 50 °C.",
+    ],
+    after: [
+      "On peut retirer la batterie une fois chargée : la notice ne l’interdit pas. La laisser sur le chargeur n’est prévu pour le stockage que fiche débranchée et batterie entre 40 et 60 %.",
+      "Débrancher, enrouler le câble et le fixer au chargeur. Ranger au sec, dans un local fermé, hors de portée des enfants. Ne pas suspendre l’appareil par le câble.",
+      "Si le chargeur est chaud, le laisser refroidir avant de le ranger. Ne pas le stocker sous −20 °C ni au-dessus de +70 °C.",
+    ],
+    donts: [
+      { title: "Ne pas laver au jet ni aux détergents agressifs", desc: "La notice interdit le jet d’eau et les produits agressifs. Débrancher, chiffon humide, ouïes au pinceau, contacts à la brosse souple." },
+      { title: "Ne pas couvrir ni utiliser dehors", desc: "Intérieur sec seulement. Ne pas recouvrir le boîtier pendant la charge." },
+      { title: "LED rouge clignotante", desc: "Pas de contact électrique, ou défaut du chargeur. Retirer la batterie, nettoyer les contacts, réinsérer. Si ça continue : ne plus utiliser et voir un revendeur STIHL." },
+      { title: "Ne pas ouvrir le chargeur", desc: "Aucune réparation par l’utilisateur. Odeur ou fumée anormale : débrancher." },
+    ],
+    tableTitle: "3. Entretien du chargeur (notice AL 301 / AL 501)",
+    tableHeaders: ["Quand", "Geste", "Source"],
+    tableRows: [
+      ["Avant chaque charge", "Contrôle visuel, ouïes libres, câble intact", "Notice, mise en route"],
+      ["Si les contacts sont sales", "Brosse ou pinceau souple, chargeur débranché", "Tableau de dépannage"],
+      ["Ouïes", "Pinceau, jamais au jet", "Chapitre nettoyage"],
+      ["Stockage", "Propre, sec, local fermé, câble enroulé", "Chapitre rangement"],
+    ],
+    checklist: [
+      "Prise et câble sans blessure, local sec",
+      "Ouïes de ventilation dégagées",
+      "Batterie compatible AK, AP ou AR",
+      "Charge non lancée en dessous de 5 °C si on vise le rendement conseillé",
+      "Fiche retirée avant de ranger le chargeur",
+    ],
+  },
+  {
+    id: "ra110",
+    slug: "stihl-ra-110",
+    badge: "Accessoire • RE",
+    title: "Nettoyeur de surface STIHL RA 110",
+    subtitle: "Accessoire rotatif pour surfaces planes, uniquement avec un nettoyeur STIHL RE ou REA dont la pression et la température ne dépassent pas celles marquées sur l’accessoire.",
+    kpis: [
+      { label: "Usage", value: "Surfaces planes", sub: "et verticales carrelées, notice RA" },
+      { label: "Machine", value: "RE / REA", sub: "p max et t max à respecter" },
+      { label: "Buse RE 150", value: "Noire", sub: "notice : RE 150 / 150 PLUS" },
+      { label: "Nettoyage", value: "Chiffon humide", sub: "buses à l’eau claire" },
+    ],
+    svg: spareSvg,
+    stepTitles: ["Avant le passage", "Pendant", "Après"],
+    before: [
+      "Choisir la buse indiquée pour la machine. La notice du RA 90 / RA 110 associe la buse noire aux RE 150, 150 PLUS, 170 et 170 PLUS. Une mauvaise buse peut endommager le nettoyeur.",
+      "La pression (p max) et la température (t max) du RE ne doivent pas dépasser celles inscrites sur l’accessoire.",
+      "Retirer les objets de la zone. Régler la pression pour ne pas abîmer le support, d’abord sur un endroit peu visible.",
+    ],
+    during: [
+      "Garder le patin au contact de la surface. Ne pas passer la main dessous.",
+      "Avancer lentement, de façon régulière. Sur un mur carrelé, tenir l’accessoire comme le montre la notice, pouce autour de la poignée.",
+      "Si des graviers s’accumulent sous le carter : l’incliner brièvement jusqu’à environ 45° pour les évacuer, puis reposer à plat.",
+    ],
+    after: [
+      "Couper le RE, presser la gâchette pour purger la pression, verrouiller la gâchette, puis démonter.",
+      "Nettoyer le corps au chiffon humide. Déposer les buses, les rincer à l’eau courante et les sécher. Buse bouchée : aiguille de nettoyage du nettoyeur STIHL utilisé.",
+      "Rincer et sécher le porte-buses. Ranger l’accessoire sans écraser les brosses.",
+    ],
+    donts: [
+      { title: "Ne pas glisser la main sous le carter", desc: "Le jet tourne sous la cloche. La notice l’interdit explicitement." },
+      { title: "Ne pas décoller l’accessoire de la surface", desc: "Il doit rester en contact, sinon les projections partent sur le côté." },
+      { title: "Ne pas dépasser p max et t max", desc: "Ces valeurs sont gravées sur l’accessoire, pas à estimer." },
+      { title: "Ne pas forcer avec une buse bouchée", desc: "Les orifices sont très fins. Les nettoyer dès qu’ils se bouchent, machine arrêtée et pression purgée." },
+    ],
+    tableTitle: "3. Entretien (notice RA 90 / RA 110)",
+    tableHeaders: ["Pièce", "Geste", "Quand"],
+    tableRows: [
+      ["Corps", "Chiffon humide", "Après usage"],
+      ["Buses", "Dépose, rinçage, séchage ; aiguille si bouchage", "Dès que le jet faiblit"],
+      ["Porte-buses", "Rinçage à l’eau claire puis chiffon", "Avec les buses"],
+      ["Brosses", "Stockage sans les écraser", "Rangement"],
+    ],
+    checklist: [
+      "Buse noire si le RE est un 150 PLUS, sinon relire le tableau de la notice",
+      "p max et t max de l’accessoire non dépassés",
+      "Zone débarrassée, essai sur un coin discret",
+      "Pression purgée avant de démonter les buses",
+      "Brosses libres au rangement",
+    ],
+  },
+);
+
 export function listStihlTools(): StihlTool[] {
-  return tools;
+  return tools.map((tool) => {
+    const care = stihlCareBySlug[tool.slug];
+    if (!care) throw new Error(`Fiche entretien manquante : ${tool.slug}`);
+    return { ...tool, care };
+  });
 }
 
 export function getStihlTool(slug: string): StihlTool | undefined {
-  return tools.find((tool) => tool.slug === slug);
+  return listStihlTools().find((tool) => tool.slug === slug);
 }

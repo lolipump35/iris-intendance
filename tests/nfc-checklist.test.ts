@@ -15,7 +15,7 @@ import {
   writeFailure,
 } from "../src/lib/nfc-ndef";
 import { handleParc } from "../src/server/parc-api";
-import { createTool, deleteTool, listTools, reorderTools, setParcIo, slugifyToolId, updateTool } from "../src/server/parc-store";
+import { adoptDisklessParc, createTool, deleteTool, listTools, reorderTools, setParcIo, slugifyToolId, updateTool } from "../src/server/parc-store";
 import { issueUserCookie } from "../src/server/user-session";
 
 function memoryParc() {
@@ -159,5 +159,16 @@ describe("parc d'outils", () => {
     );
     expect(admin?.status).toBe(200);
     expect((await listTools()).map((tool) => tool.id)).toEqual(["scie"]);
+  });
+
+  it("conserve un outil quand aucun fichier n'est disponible", async () => {
+    (globalThis as { __irisProjectRoot?: string }).__irisProjectRoot = undefined;
+    setParcIo(null);
+    const created = await createTool({ name: "Balai" });
+    expect(created.ok).toBe(true);
+    const saved = JSON.stringify({ version: 1, tools: await listTools() });
+    setParcIo(null);
+    await adoptDisklessParc(saved);
+    expect((await listTools()).map((tool) => tool.id)).toEqual(["balai"]);
   });
 });

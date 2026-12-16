@@ -15,16 +15,23 @@ type Io = { read: (path: string) => Promise<string>; write: (path: string, body:
 let io: Io | null = null;
 let memory: ParcFile | null = null;
 
+const shared = globalThis as { __irisParcIo?: Io | null };
+
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export function setParcIo(next: Io): void {
+export function setParcIo(next: Io | null): void {
   io = next;
+  shared.__irisParcIo = next;
   memory = null;
 }
 
 /** Le rechargement du module en dev oublie l'injection faite au démarrage. */
 async function ensureIo(): Promise<void> {
   if (io) return;
+  if (shared.__irisParcIo) {
+    io = shared.__irisParcIo;
+    return;
+  }
   try {
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
@@ -35,6 +42,7 @@ async function ensureIo(): Promise<void> {
         await fs.writeFile(file, body, "utf8");
       },
     };
+    shared.__irisParcIo = io;
   } catch {
     /* Worker sans disque. */
   }
@@ -105,10 +113,32 @@ async function load(): Promise<ParcFile> {
   return memory;
 }
 
+function emptyParc(): ParcFile {
+  return { version: 1, tools: [] };
+}
+
+/** Sur le site publié, il n'y a pas de fichier : le parc voyage dans le cookie du navigateur. */
+export async function adoptDisklessParc(raw: string | null): Promise<void> {
+  await ensureIo();
+  if (storeFile() && io) return;
+  if (!raw) {
+    memory = memory ?? emptyParc();
+    return;
+  }
+  try {
+    memory = parse(JSON.parse(raw)) ?? emptyParc();
+  } catch {
+    memory = memory ?? emptyParc();
+  }
+}
+
 async function persist(data: ParcFile): Promise<void> {
   await ensureIo();
   const path = storeFile();
-  if (!path || !io) throw new Error("STORE");
+  if (!path || !io) {
+    memory = data;
+    return;
+  }
   await io.write(path, `${JSON.stringify(data, null, 2)}\n`);
   memory = data;
 }

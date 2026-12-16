@@ -38,18 +38,6 @@
       }
     },
     {
-      "email": "client@iris-intendance.fr",
-      "fullName": "Camille Le Gall",
-      "phone": "06 72 18 45 03",
-      "address": {
-        "street": "12 chemin des Ajoncs",
-        "complement": "",
-        "postalCode": "29900",
-        "city": "Concarneau",
-        "commune": "Concarneau"
-      }
-    },
-    {
       "email": "nora.poulmarc@example.com",
       "fullName": "Nora Poulmarc'h",
       "phone": "07 61 09 33 28",
@@ -60,12 +48,36 @@
         "city": "Quimperlé",
         "commune": "Quimperlé"
       }
+    },
+    {
+      "email": "client@iris-intendance.fr",
+      "fullName": "Camille Le Gall",
+      "phone": "0672184503",
+      "address": {
+        "street": "12 chemin des Ajoncs",
+        "complement": "",
+        "postalCode": "29900",
+        "city": "Concarneau",
+        "commune": "Concarneau"
+      }
+    },
+    {
+      "email": "nouveau.finaliser.iris@example.com",
+      "fullName": "Test Iris",
+      "phone": "0672184503",
+      "address": {
+        "street": "12 chemin des Ajoncs",
+        "complement": "",
+        "postalCode": "29900",
+        "city": "Concarneau",
+        "commune": "Concarneau"
+      }
     }
   ],
   "dossiers": [
     {
       "id": "dos-dev-parcours",
-      "email": "client@iris-intendance.fr",
+      "email": "music.theory35@gmail.com",
       "fullName": "Camille Le Gall",
       "phone": "06 72 18 45 03",
       "address": {
@@ -77,9 +89,9 @@
       },
       "addressLabel": "12 chemin des Ajoncs, 29900 Concarneau",
       "message": "Parcours de test. La demande attend la confirmation du prestataire.",
-      "status": "DEVIS_SIGNE",
-      "createdAt": "2026-12-14T13:05:14.833Z",
-      "openedAt": "2026-12-14T13:05:16.822Z",
+      "status": "DEVIS_ENVOYE",
+      "createdAt": "2026-12-14T17:57:01.858Z",
+      "openedAt": "2026-12-14T17:57:04.409Z",
       "cadence": "ponctuel",
       "indicativeCents": 36700,
       "lines": [
@@ -360,11 +372,50 @@
         "canEmit": true
       },
       "invoices": [],
-      "signatures": {
-        "IRIS": "2026-12-14T15:04:26.580Z",
-        "GREENWAVE": "2026-12-14T15:06:18.138Z"
-      },
+      "signatures": {},
       "isDevSeed": true
+    },
+    {
+      "id": "dos-mxnj8pei",
+      "email": "nouveau.finaliser.iris@example.com",
+      "fullName": "Test Iris",
+      "phone": "0672184503",
+      "address": {
+        "street": "12 chemin des Ajoncs",
+        "complement": "",
+        "postalCode": "29900",
+        "city": "Concarneau",
+        "commune": "Concarneau"
+      },
+      "addressLabel": "12 chemin des Ajoncs, 29900 Concarneau",
+      "message": "",
+      "status": "EN_ATTENTE_VERIFICATION",
+      "createdAt": "2026-12-14T17:14:28.122Z",
+      "openedAt": null,
+      "cadence": "ponctuel",
+      "indicativeCents": 17700,
+      "lines": [
+        {
+          "id": "interieurs",
+          "label": "Intérieurs",
+          "detail": "40 m² habitables",
+          "amountCents": 13000,
+          "nature": "SAP",
+          "role": "prestation",
+          "family": "interieurs",
+          "familySap": true
+        },
+        {
+          "id": "frais-sap",
+          "label": "Frais fixes — part SAP",
+          "detail": "Déplacement, véhicule et matériel · 1 prestation SAP sur 1, soit 100 %",
+          "amountCents": 4700,
+          "nature": "SAP",
+          "role": "frais"
+        }
+      ],
+      "allocation": null,
+      "invoices": []
     },
     {
       "id": "dos-solene-nouveau",

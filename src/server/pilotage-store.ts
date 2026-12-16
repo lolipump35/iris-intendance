@@ -51,6 +51,9 @@ export interface DossierRecord {
   lines: AllocatableLine[];
   allocation: AllocationPlan | null;
   invoices: DossierInvoice[];
+  /** Session Checkout (`cs_`) ou PaymentIntent (`pi_`) en cours pour le règlement de la prestation. */
+  stripePaymentId?: string;
+  stripeAmountCents?: number;
   /** Date d'acceptation par entreprise. Le devis n'est signé que lorsque chacune a la sienne. */
   signatures?: Partial<Record<EntityId, string>>;
   /** Présent uniquement sur les dossiers du jeu de démonstration. */
@@ -475,7 +478,7 @@ export async function ensureDemoAccounts(): Promise<void> {
   }
   for (const account of [demoAccounts.admin, demoAccounts.client]) {
     const existing = await authenticateAccount(account.email, account.password);
-    if (existing) continue;
+    if (existing.ok) continue;
     const created = await registerAccount(account.name, account.email, account.password);
     if (!created.ok && !created.message.includes("existe déjà")) return;
   }
@@ -507,6 +510,12 @@ export async function loadPilotage(): Promise<PilotageData> {
   const seeded = buildDemoStore();
   await persist(seeded);
   return seeded;
+}
+
+export async function findClientProfile(email: string): Promise<ClientProfile | null> {
+  const data = await readyPilotage();
+  const key = email.trim().toLowerCase();
+  return data.profiles.find((profile) => profile.email === key) ?? null;
 }
 
 export async function readyPilotage(): Promise<PilotageData> {
@@ -639,6 +648,33 @@ export async function invoiceDossier(id: string): Promise<DossierRecord | { erro
   const next: DossierRecord = { ...current, invoices, status: "EN_COURS_EXECUTION" };
   await persist({ ...replace(data, next), ledger });
   return next;
+}
+
+export async function attachStripePayment(id: string, stripePaymentId: string, stripeAmountCents: number): Promise<DossierRecord | null> {
+  const data = await readyPilotage();
+  const current = data.dossiers.find((dossier) => dossier.id === id);
+  if (!current) return null;
+  const next: DossierRecord = { ...current, stripePaymentId, stripeAmountCents };
+  await persist(replace(data, next));
+  return next;
+}
+
+export async function findByStripePayment(stripePaymentId: string): Promise<DossierRecord | null> {
+  const data = await readyPilotage();
+  return data.dossiers.find((dossier) => dossier.stripePaymentId === stripePaymentId) ?? null;
+}
+
+/** Encaissement de toutes les factures encore dues d'une prestation. */
+export async function settleDossier(id: string): Promise<{ ok: true } | { error: string }> {
+  const data = await readyPilotage();
+  const dossier = data.dossiers.find((item) => item.id === id);
+  if (!dossier) return { error: "Dossier introuvable." };
+  for (const invoice of dossier.invoices) {
+    if (invoice.status === "PAYEE" || invoice.amountCents <= 0) continue;
+    const paid = await payInvoice(invoice.id);
+    if ("error" in paid) return paid;
+  }
+  return { ok: true };
 }
 
 export async function payInvoice(id: string): Promise<DossierInvoice | { error: string }> {

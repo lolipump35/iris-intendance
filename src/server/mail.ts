@@ -131,6 +131,36 @@ export async function sendQuoteEmail(dossier: DossierRecord): Promise<{ error?: 
   }
 }
 
+export async function sendPaymentLinkEmail(dossier: DossierRecord, url: string, amount: string): Promise<{ error?: string }> {
+  try {
+    const to = invoiceRecipient(dossier.email);
+    const subject = `Lien de paiement — ${dossier.fullName}`;
+    const text = `Bonjour ${dossier.fullName},\n\nPour régler votre prestation (${amount}), ouvrez ce lien :\n${url}\n\nIris Intendance`;
+    const html = `<div style="margin:0;padding:24px;background:#faf5ef;font-family:Arial,Helvetica,sans-serif;color:#1e293b;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;">
+        <tr><td style="padding:28px;font-size:16px;line-height:1.5;">
+          <p style="margin:0 0 12px;">Bonjour ${escapeHtml(dossier.fullName)},</p>
+          <p style="margin:0 0 16px;">Pour régler votre prestation (${escapeHtml(amount)}), utilisez le lien sécurisé Stripe.</p>
+          <p style="margin:0 0 16px;"><a href="${escapeHtml(url)}" style="color:#1a3e6e;">Payer ${escapeHtml(amount)}</a></p>
+          <p style="margin:0;font-size:13px;color:#5c6470;">Iris Intendance</p>
+        </td></tr>
+      </table>
+    </div>`;
+    const { error } = await client().emails.send({
+      from: fromAddress(),
+      replyTo: "contact@iris-intendance.fr",
+      to,
+      subject,
+      text,
+      html,
+    });
+    if (error) return { error: error.message };
+    return {};
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Envoi impossible" };
+  }
+}
+
 /** Un e-mail par facture. L'émission reste enregistrée même si l'envoi échoue. */
 export async function sendDossierInvoices(dossier: DossierRecord): Promise<{ sent: string[]; error?: string }> {
   const sent: string[] = [];

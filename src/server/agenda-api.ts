@@ -14,10 +14,20 @@ function text(value: unknown, max = 500): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function calendarFailure(error: unknown): Response {
+export function agendaFailureResponse(error: unknown): Response {
   if (error instanceof GoogleCalendarError) return json({ ok: false, code: error.code, message: error.message }, error.status);
-  const message = error instanceof Error ? error.message : "Agenda indisponible.";
-  return json({ ok: false, code: "GOOGLE_ERROR", message }, 502);
+  console.error(error);
+  return json({ ok: false, code: "AGENDA", message: "Agenda indisponible." }, 500);
+}
+
+function normalizeSlot(start: string, end: string): { start: string; end: string } | { error: string } {
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  if (!start || !end || Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+    return { error: "Indiquez un début et une fin valides." };
+  }
+  if (endDate <= startDate) return { error: "Le créneau est invalide : la fin doit être après le début." };
+  return { start: startDate.toISOString(), end: endDate.toISOString() };
 }
 
 async function requireAdmin(request: Request): Promise<Response | null> {
@@ -35,8 +45,10 @@ function readPrestation(body: Record<string, unknown> | null, current?: PlannedP
   const start = text(body?.start, 40) || current?.start || "";
   const end = text(body?.end, 40) || current?.end || "";
   const dossierId = body && "dossierId" in body ? text(body.dossierId, 80) || null : (current?.dossierId ?? null);
-  if (!title || !clientName || !address || !start || !end) return { error: "Titre, client, adresse et créneau sont nécessaires." };
-  return { title, clientName, address, notes, start, end, dossierId };
+  const slot = normalizeSlot(start, end);
+  if ("error" in slot) return slot;
+  if (!title || !clientName || !address) return { error: "Titre, client, adresse et créneau sont nécessaires." };
+  return { title, clientName, address, notes, start: slot.start, end: slot.end, dossierId };
 }
 
 export async function handleAgenda(request: Request, path: string): Promise<Response | null> {
@@ -45,14 +57,14 @@ export async function handleAgenda(request: Request, path: string): Promise<Resp
   if (denied) return denied;
 
   try {
-    if (path === "/api/admin/agenda" && request.method === "GET") return listAgenda(request);
-    if (path === "/api/admin/agenda/conflicts" && request.method === "POST") return conflicts(request);
-    if (path === "/api/admin/agenda" && request.method === "POST") return createPrestation(request);
+    if (path === "/api/admin/agenda" && request.method === "GET") return await listAgenda(request);
+    if (path === "/api/admin/agenda/conflicts" && request.method === "POST") return await conflicts(request);
+    if (path === "/api/admin/agenda" && request.method === "POST") return await createPrestation(request);
     const item = /^\/api\/admin\/agenda\/([^/]+)$/.exec(path);
-    if (item && request.method === "PATCH") return updatePrestation(request, decodeURIComponent(item[1]));
-    if (item && request.method === "DELETE") return deletePrestation(decodeURIComponent(item[1]));
+    if (item && request.method === "PATCH") return await updatePrestation(request, decodeURIComponent(item[1]));
+    if (item && request.method === "DELETE") return await deletePrestation(decodeURIComponent(item[1]));
   } catch (error) {
-    return calendarFailure(error);
+    return agendaFailureResponse(error);
   }
   return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
 }

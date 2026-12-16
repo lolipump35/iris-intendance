@@ -411,6 +411,7 @@ const clarify: Record<string, string> = {
         <input class="sr-only" type="radio" name="cadence" value="ponctuel" checked tabindex="-1" />
         <input class="sr-only" type="radio" name="cadence" value="annuel" tabindex="-1" />
         <p class="mt-6 text-sm leading-relaxed text-ink" data-address-recap></p>
+        <p class="mt-2 text-sm leading-relaxed text-mute" data-contact-recap></p>
         <div class="mt-6 space-y-4" data-passages hidden data-annual-only="true"></div>
         <div class="mt-6 space-y-4" data-plan-recap></div>
         <div class="mt-8 flex justify-end">
@@ -420,47 +421,61 @@ const clarify: Record<string, string> = {
 
       <section class="devis-step mt-4" data-panel="6" hidden aria-labelledby="etape-6">
         <div data-quote-sheet>
-          <h1 id="etape-6" class="font-serif text-4xl leading-tight font-medium tracking-tight">Créer votre compte</h1>
+          <h1 id="etape-6" class="font-serif text-4xl leading-tight font-medium tracking-tight">Votre compte</h1>
           <p class="mt-3 max-w-xl text-sm leading-relaxed text-mute">
-            L'e-mail est celui des coordonnées. Choisissez un mot de passe, ou laissez votre gestionnaire en proposer un.
+            L'e-mail est celui des coordonnées. Créez un compte ou connectez-vous pour envoyer la demande.
           </p>
-          <div class="mt-8 grid max-w-md gap-4">
+          <div class="mt-6 grid max-w-md grid-cols-2 gap-1 rounded-full bg-sand p-1" role="tablist" aria-label="Compte">
+            <button type="button" class="rounded-full bg-paper px-3 py-2 text-sm font-medium" data-account-tab="inscription" aria-selected="true">Créer un compte</button>
+            <button type="button" class="rounded-full px-3 py-2 text-sm font-medium text-mute" data-account-tab="connexion" aria-selected="false">Connexion</button>
+          </div>
+          <div class="mt-6 grid max-w-md gap-4">
             <label class="block text-sm">
               <span class="font-medium">E-mail</span>
               <input class="quote-field mt-1" name="accountEmail" type="email" autocomplete="username" readonly />
             </label>
-            <label class="block text-sm">
-              <span class="font-medium">Mot de passe</span>
-              <input class="quote-field mt-1" name="new-password" type="password" autocomplete="new-password" required />
-            </label>
-          </div>
-          <div class="mt-4 max-w-md" data-password-meter>
-            <div class="h-1.5 overflow-hidden rounded-full bg-sand">
-              <span class="block h-full w-0 bg-brass" data-password-bar></span>
+            <div data-account-panel="inscription">
+              <label class="block text-sm">
+                <span class="font-medium">Mot de passe</span>
+                <input class="quote-field mt-1" name="new-password" type="password" autocomplete="new-password" />
+              </label>
+              <div class="mt-4" data-password-meter>
+                <div class="h-1.5 overflow-hidden rounded-full bg-sand">
+                  <span class="block h-full w-0 bg-brass" data-password-bar></span>
+                </div>
+                <p class="mt-2 text-sm text-ink" data-password-label>Robustesse : —</p>
+                <ul class="mt-2 space-y-1 text-xs text-mute">
+                  <li data-rule="length">Au moins 8 caractères</li>
+                  <li data-rule="upper">Une majuscule</li>
+                  <li data-rule="lower">Une minuscule</li>
+                  <li data-rule="digit">Un chiffre</li>
+                  <li data-rule="special">Un caractère spécial</li>
+                </ul>
+              </div>
             </div>
-            <p class="mt-2 text-sm text-ink" data-password-label>Robustesse : —</p>
-            <ul class="mt-2 space-y-1 text-xs text-mute">
-              <li data-rule="length">Au moins 8 caractères</li>
-              <li data-rule="upper">Une majuscule</li>
-              <li data-rule="lower">Une minuscule</li>
-              <li data-rule="digit">Un chiffre</li>
-              <li data-rule="special">Un caractère spécial</li>
-            </ul>
+            <div data-account-panel="connexion" hidden>
+              <label class="block text-sm">
+                <span class="font-medium">Mot de passe</span>
+                <input class="quote-field mt-1" name="login-password" type="password" autocomplete="current-password" />
+              </label>
+            </div>
           </div>
           <div class="mt-6 space-y-3">
             <button class="devis-next" type="submit" data-send>Enregistrer ma demande</button>
             <p class="text-sm leading-relaxed text-mute" data-account-status role="status"></p>
+            <a class="inline-flex items-center text-sm font-medium text-iris underline" href="/api/auth/google?suite=devis" data-google-quote>Continuer avec Google</a>
           </div>
         </div>
-        <div class="rounded-[1.75rem] bg-paper px-6 py-14 text-center ring-1 ring-line sm:px-12" data-confirmation hidden>
-          <p class="text-xs font-medium tracking-[0.16em] text-brass uppercase">Demande envoyée</p>
-          <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight">C'est noté.</h1>
-          <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-mute">
-            Votre demande est en attente de vérification. Référence <span data-confirmation-id></span>.
-          </p>
-          <a class="mt-6 inline-flex rounded-full bg-iris px-5 py-2.5 text-sm font-medium text-white" href="/espace-client">Voir mon espace</a>
-        </div>
       </section>
+
+      <div class="rounded-[1.75rem] bg-paper px-6 py-14 text-center ring-1 ring-line sm:px-12" data-confirmation hidden>
+        <p class="text-xs font-medium tracking-[0.16em] text-brass uppercase">Demande envoyée</p>
+        <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight">C'est noté.</h1>
+        <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-mute">
+          Votre demande est en attente de vérification. Référence <span data-confirmation-id></span>.
+        </p>
+        <a class="mt-6 inline-flex rounded-full bg-iris px-5 py-2.5 text-sm font-medium text-white" href="/espace-client">Voir mon espace</a>
+      </div>
 
       <button type="button" class="mt-8 text-sm text-mute hover:text-ink" data-back hidden>← Étape précédente</button>
     </div>

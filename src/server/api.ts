@@ -4,7 +4,7 @@ import { devisModule } from "../modules/devis";
 import { paymentModule } from "../modules/billing/paiement";
 import { resendModule } from "../modules/notifications/resend";
 import { clearAdminCookie, issueAdminCookie, readAdminAccess } from "./admin-session";
-import { authenticateAccount, registerAccount } from "./accounts";
+import { authenticateAccount, registerAccount, rememberGoogleAccount } from "./accounts";
 import { cleanPlaybackId, cleanPosterUrl } from "../lib/arrival-video";
 import {
   clearStateCookie,
@@ -20,12 +20,13 @@ import { loadImagesFromDisk, normalizeImage, readImages, saveUploadedImage, writ
 import { mediaEditorSource } from "./media-editor";
 import { isAdminEmail, readUserSession } from "./user-session";
 import { resolveDistance, resolveLocality, resolvePlaces } from "./distance";
-import { handleAgenda } from "./agenda-api";
+import { agendaFailureResponse, handleAgenda } from "./agenda-api";
 import { handleParc } from "./parc-api";
 import { handlePilotage } from "./pilotage-api";
-import { ensureDemoAccounts } from "./pilotage-store";
+import { ensureDemoAccounts, findClientProfile } from "./pilotage-store";
 import { saveQuoteRequest } from "./quote-inbox";
 import { emptyChecklistStore, parseChecklistStore, readChecklistFile, writeChecklistFile } from "./lab-checklist";
+import { createCardIntent, createCheckoutSession, paymentStatus } from "./dossier-payment";
 import { createCardPresentIntent, createConnectionToken, createPaymentLink } from "./stripe";
 import { planQuotes, priceQuote, type QuoteInput } from "../lib/quote";
 import { pricing, type ServiceId, type WasteVolume } from "../config/pricing";
@@ -149,7 +150,7 @@ async function handleRegister(request: Request): Promise<Response> {
   if (request.method !== "POST") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
   const body = (await request.json().catch(() => null)) as { name?: unknown; email?: unknown; password?: unknown } | null;
   const created = await registerAccount(String(body?.name ?? ""), String(body?.email ?? ""), String(body?.password ?? ""));
-  if (!created.ok) return json({ ok: false, code: "INVALID", message: created.message }, 400);
+  if (!created.ok) return json({ ok: false, code: created.code, message: created.message }, created.code === "EMAIL_TAKEN" ? 409 : 400);
   const cookie = await issueUserCookie(request, {
     email: String(body?.email ?? "").trim().toLowerCase(),
     name: String(body?.name ?? "").trim(),
@@ -163,9 +164,14 @@ async function handleRegister(request: Request): Promise<Response> {
 async function handleLogin(request: Request): Promise<Response> {
   if (request.method !== "POST") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
   const body = (await request.json().catch(() => null)) as { email?: unknown; password?: unknown } | null;
-  const account = await authenticateAccount(String(body?.email ?? ""), String(body?.password ?? ""));
-  if (!account) return json({ ok: false, code: "FORBIDDEN", message: "Adresse ou mot de passe incorrect." }, 401);
-  const cookie = await issueUserCookie(request, { ...account, subject: account.email, provider: "password" });
+  let account: Awaited<ReturnType<typeof authenticateAccount>>;
+  try {
+    account = await authenticateAccount(String(body?.email ?? ""), String(body?.password ?? ""));
+  } catch {
+    return json({ ok: false, code: "INVALID", message: "Adresse e-mail ou mot de passe incorrect." }, 401);
+  }
+  if (!account.ok) return json({ ok: false, code: account.code, message: account.message }, account.code === "GOOGLE" ? 409 : 401);
+  const cookie = await issueUserCookie(request, { email: account.email, name: account.name, subject: account.email, provider: "password" });
   if (!cookie) return json({ ok: false, code: "NOT_CONFIGURED", message: "La session n'est pas configurée." }, 501);
   return withCookie(json({ ok: true, name: account.name }), cookie);
 }
@@ -176,7 +182,26 @@ async function handleSession(request: Request): Promise<Response> {
   }
   if (request.method !== "GET") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
   const user = await readUserSession(request.headers.get("cookie"));
-  return json({ ok: true, user, role: user && isAdminEmail(user.email) ? "admin" : user ? "user" : null });
+  const profile = user ? await findClientProfile(user.email).catch(() => null) : null;
+  return json({
+    ok: true,
+    user,
+    role: user && isAdminEmail(user.email) ? "admin" : user ? "user" : null,
+    profile: profile
+      ? { fullName: profile.fullName, phone: profile.phone, address: profile.address }
+      : null,
+  });
+}
+
+function authNextCookie(request: Request): string {
+  const suite = new URL(request.url).searchParams.get("suite");
+  const next = suite === "devis" ? "/devis" : "";
+  return `iris_auth_next=${next}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${next ? 600 : 0}`;
+}
+
+function authNextPath(cookie: string | null): string {
+  const value = cookie?.split(";").map((part) => part.trim()).find((part) => part.startsWith("iris_auth_next="))?.slice("iris_auth_next=".length);
+  return value === "/devis" ? "/devis" : "/espace-client";
 }
 
 async function handleGoogleStart(request: Request): Promise<Response> {
@@ -192,7 +217,7 @@ async function handleGoogleStart(request: Request): Promise<Response> {
   url.searchParams.set("scope", "openid email profile");
   url.searchParams.set("state", issued.state);
   url.searchParams.set("prompt", "select_account");
-  return redirect(url.toString(), [issued.cookie]);
+  return redirect(url.toString(), [issued.cookie, authNextCookie(request)]);
 }
 
 async function handleGoogleCallback(request: Request): Promise<Response> {
@@ -229,8 +254,10 @@ async function handleGoogleCallback(request: Request): Promise<Response> {
     subject: profile.sub || profile.email,
     provider: "google",
   });
-  if (!cookie) return redirect("/compte?erreur=google", [clearStateCookie()]);
-  return redirect("/espace-client", [cookie, clearStateCookie()]);
+  if (!cookie) return redirect("/compte?erreur=google", [clearStateCookie(), authNextCookie(request)]);
+  await rememberGoogleAccount(profile.email, profile.name?.trim() || profile.email).catch(() => undefined);
+  const next = authNextPath(request.headers.get("cookie"));
+  return redirect(next, [cookie, clearStateCookie(), authNextCookie(request)]);
 }
 
 let imagesLoaded = false;
@@ -400,6 +427,29 @@ async function handleQuote(request: Request): Promise<Response> {
   });
 }
 
+async function handleIrisCheckout(request: Request): Promise<Response> {
+  if (request.method !== "POST") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
+  const body = (await request.json().catch(() => null)) as { dossierId?: unknown; kind?: unknown } | null;
+  const dossierId = typeof body?.dossierId === "string" ? body.dossierId : "";
+  if (!dossierId) return json({ ok: false, error: "Commande invalide" }, 400);
+  const origin = new URL(request.url).origin;
+  const created = body?.kind === "terminal" ? await createCardIntent(dossierId) : await createCheckoutSession(dossierId, origin);
+  if (!created.ok) return json({ ok: false, error: created.error }, 400);
+  return json({ ok: true, ...created });
+}
+
+async function handleIrisPaymentStatus(request: Request): Promise<Response> {
+  if (request.method !== "GET") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
+  const sessionId = new URL(request.url).searchParams.get("session_id") ?? "";
+  const result = await paymentStatus(sessionId);
+  if (!result.ok) return json({ ok: false, error: result.error }, 400);
+  return json({ ok: true, status: result.status, orderId: result.orderId });
+}
+
 async function handleStripe(request: Request, path: string): Promise<Response> {
   if (request.method !== "POST") return json({ ok: false, code: "METHOD_NOT_ALLOWED" }, 405);
   const denied = await requireAdmin(request);
@@ -455,8 +505,12 @@ export async function handleApi(request: Request): Promise<Response> {
   if (path.startsWith("/api/auth") || path.startsWith("/api/admin") || path.startsWith("/api/espace") || path.startsWith("/api/devis") || path.startsWith("/api/factures")) {
     await ensureDemoAccounts();
   }
-  const agenda = await handleAgenda(request, path);
-  if (agenda) return agenda;
+  try {
+    const agenda = await handleAgenda(request, path);
+    if (agenda) return agenda;
+  } catch (error) {
+    return agendaFailureResponse(error);
+  }
   const parc = await handleParc(request, path);
   if (parc) return parc;
   const piloted = await handlePilotage(request, path);
@@ -476,6 +530,8 @@ export async function handleApi(request: Request): Promise<Response> {
   if (path === "/api/geocode") return handleGeocode(request);
   if (path === "/api/devis") return handleQuote(request);
   if (path === "/api/lab/checklist") return handleLabChecklist(request);
+  if (path === "/api/stripe/create-checkout-session") return handleIrisCheckout(request);
+  if (path === "/api/stripe/payment-status") return handleIrisPaymentStatus(request);
   if (path === "/api/stripe/payment-link" || path === "/api/terminal/connection-token" || path === "/api/stripe/terminal-intent") {
     return handleStripe(request, path);
   }

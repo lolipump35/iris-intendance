@@ -3,6 +3,7 @@ import { pricing, type ServiceId, type WasteVolume } from "../../config/pricing"
 import { isEmail, isFrenchPhone, isPostalCode, passwordStrength } from "../../lib/contact";
 import { estimateDuration, formatEuro, formatMinutes, planQuotes, priceQuote, taxCredit, type Cadence, type DurationEstimate, type LawnState, type QuoteInput, type QuoteLine, type QuoteTotals, type WasteMode } from "../../lib/quote";
 
+const pendingQuoteKey = "iris-devis-pending";
 const ids: ServiceId[] = ["interieurs", "vitres", "terrasses", "jardins", "ouverture"];
 const labels: Record<number, string> = {
   1: "Prestations",
@@ -446,6 +447,18 @@ function addressLine(root: HTMLFormElement) {
   return [street, complement, `${postal} ${city}`.trim()].filter(Boolean).join(", ");
 }
 
+function contactRecap(root: HTMLFormElement) {
+  const name = [fieldValue(root, "firstName"), fieldValue(root, "lastName")].map((part) => part.trim()).filter(Boolean).join(" ");
+  const email = fieldValue(root, "email").trim();
+  const phone = fieldValue(root, "phone").trim();
+  return [name, email, phone].filter(Boolean).join(" · ");
+}
+
+function fillIfEmpty(root: HTMLFormElement, name: string, value: string) {
+  const field = root.querySelector<HTMLInputElement>(`[name="${name}"]`);
+  if (field && !field.value.trim() && value.trim()) field.value = value;
+}
+
 function contactGaps(root: HTMLFormElement) {
   const checks: [string, string, (value: string) => boolean][] = [
     ["firstName", "le prénom", (value) => value.trim().length > 0],
@@ -531,6 +544,24 @@ export function mountEstimator() {
 
   const done = new Set<number>();
   let current = 1;
+  let loggedIn = false;
+  let accountMode: "inscription" | "connexion" = "inscription";
+  const quoteSteps = () => (loggedIn ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6]);
+
+  const showAccountMode = (mode: "inscription" | "connexion") => {
+    accountMode = mode;
+    root.querySelectorAll<HTMLButtonElement>("[data-account-tab]").forEach((tab) => {
+      const selected = tab.dataset.accountTab === mode;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.classList.toggle("bg-paper", selected);
+      tab.classList.toggle("text-mute", !selected);
+    });
+    root.querySelectorAll<HTMLElement>("[data-account-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.accountPanel !== mode;
+    });
+    const send = root.querySelector<HTMLButtonElement>("[data-send]");
+    if (send) send.textContent = mode === "connexion" ? "Se connecter et envoyer" : "Créer le compte et envoyer";
+  };
 
   const show = (step: number) => {
     current = step;
@@ -541,7 +572,7 @@ export function mountEstimator() {
       if (on) panel.classList.remove("is-leaving");
     });
     const annual = root.querySelector<HTMLInputElement>('input[name="cadence"][value="annuel"]')?.checked === true;
-    const sequence = [1, 2, 3, 4, 5, 6];
+    const sequence = quoteSteps();
     root.querySelectorAll<HTMLElement>("[data-annual-only]").forEach((item) => {
       item.hidden = !annual;
     });
@@ -570,6 +601,8 @@ export function mountEstimator() {
       renderPlan(root);
       const recap = root.querySelector<HTMLElement>("[data-address-recap]");
       if (recap) recap.textContent = addressLine(root);
+      const who = root.querySelector<HTMLElement>("[data-contact-recap]");
+      if (who) who.textContent = contactRecap(root);
     }
     if (step === 6) {
       const email = root.querySelector<HTMLInputElement>('[name="email"]');
@@ -656,7 +689,7 @@ export function mountEstimator() {
     card.addEventListener("click", () => chooseCadence(card.dataset.choose === "annuel" ? "annuel" : "ponctuel"));
   });
 
-  root.querySelector("[data-to-recap]")?.addEventListener("click", () => {
+  const contactsReady = () => {
     root.dataset.contactChecked = "1";
     const missing = contactGaps(root);
     const consent = root.querySelector<HTMLInputElement>('[name="addressConsent"]');
@@ -669,23 +702,36 @@ export function mountEstimator() {
         status.textContent = `Il manque ${missing.join(", ")}.`;
       }
       root.querySelector<HTMLElement>('[data-panel="4"] .is-missing')?.focus();
-      return;
+      return false;
     }
     if (status) {
       status.classList.remove("devis-error");
       status.textContent = "";
     }
+    return true;
+  };
+
+  root.querySelector("[data-to-recap]")?.addEventListener("click", () => {
+    if (!contactsReady()) return;
     mark(4);
     go(5);
   });
 
   root.querySelector("[data-to-account]")?.addEventListener("click", () => {
+    if (!contactsReady()) {
+      go(4);
+      return;
+    }
     mark(5);
+    if (loggedIn) {
+      void sendQuote();
+      return;
+    }
     go(6);
   });
 
   root.querySelector("[data-back]")?.addEventListener("click", () => {
-    const sequence = [1, 2, 3, 4, 5, 6];
+    const sequence = quoteSteps();
     const index = sequence.indexOf(current);
     go(sequence[Math.max(0, index - 1)]);
   });
@@ -812,41 +858,111 @@ export function mountEstimator() {
     });
   });
 
-  root.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (current !== 6) return;
+  const showConfirmation = (id: string) => {
+    root.querySelectorAll<HTMLElement>("[data-panel]").forEach((panel) => {
+      panel.hidden = true;
+    });
+    root.querySelector<HTMLElement>("[data-stepper]")?.setAttribute("hidden", "");
+    root.querySelector<HTMLElement>("[data-step-count]")?.setAttribute("hidden", "");
+    const back = root.querySelector<HTMLButtonElement>("[data-back]");
+    if (back) back.hidden = true;
+    const donePanel = root.querySelector<HTMLElement>("[data-confirmation]");
+    if (donePanel) {
+      donePanel.hidden = false;
+      const ref = donePanel.querySelector<HTMLElement>("[data-confirmation-id]");
+      if (ref) ref.textContent = id;
+    }
+  };
+
+  const sendQuote = async (body: ReturnType<typeof payload> = payload(root)) => {
     const status = root.querySelector<HTMLElement>("[data-account-status]");
     const button = root.querySelector<HTMLButtonElement>("[data-send]");
-    const strength = passwordStrength(root.querySelector<HTMLInputElement>('[name="new-password"]')?.value ?? "");
-    if (!strength.ok) {
-      if (status) status.textContent = "Le mot de passe doit réunir les cinq critères affichés.";
-      return;
-    }
+    const recapButton = root.querySelector<HTMLButtonElement>("[data-to-account]");
     if (button) button.disabled = true;
-    if (status) status.textContent = "Enregistrement du compte et de la demande…";
+    if (recapButton) recapButton.disabled = true;
+    if (status) status.textContent = "Envoi de la demande…";
     try {
       const response = await fetch("/api/devis/finaliser", {
         method: "POST",
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload(root)),
+        body: JSON.stringify({ ...body, password: loggedIn ? "" : body.password }),
       });
-      const data = (await response.json()) as { ok?: boolean; message?: string; id?: string };
-      if (!response.ok || !data.ok) throw new Error(data.message || "envoi");
-      const sheet = root.querySelector<HTMLElement>("[data-quote-sheet]");
-      const donePanel = root.querySelector<HTMLElement>("[data-confirmation]");
-      if (sheet) sheet.hidden = true;
-      if (donePanel) {
-        donePanel.hidden = false;
-        const ref = donePanel.querySelector<HTMLElement>("[data-confirmation-id]");
-        if (ref) ref.textContent = data.id ?? "";
+      const data = (await response.json()) as { ok?: boolean; code?: string; message?: string; id?: string };
+      if (!response.ok || !data.ok) {
+        const error = new Error(data.message || "envoi") as Error & { code?: string };
+        error.code = data.code;
+        throw error;
       }
-      const back = root.querySelector<HTMLButtonElement>("[data-back]");
-      if (back) back.hidden = true;
+      showConfirmation(data.id ?? "");
       if (status) status.textContent = "";
+      return true;
     } catch (error) {
       if (button) button.disabled = false;
+      if (recapButton) recapButton.disabled = false;
       if (status) status.textContent = error instanceof Error && error.message !== "envoi" ? error.message : "L'envoi n'a pas abouti. Réessayez dans un instant.";
+      return false;
+    }
+  };
+
+  root.querySelectorAll<HTMLButtonElement>("[data-account-tab]").forEach((tab) => {
+    tab.addEventListener("click", () => showAccountMode(tab.dataset.accountTab === "connexion" ? "connexion" : "inscription"));
+  });
+
+  root.querySelector<HTMLAnchorElement>("[data-google-quote]")?.addEventListener("click", () => {
+    sessionStorage.setItem(pendingQuoteKey, JSON.stringify(payload(root)));
+  });
+
+  root.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (current !== 6) return;
+    if (loggedIn) {
+      await sendQuote();
+      return;
+    }
+    const status = root.querySelector<HTMLElement>("[data-account-status]");
+    const email = fieldValue(root, "email").trim().toLowerCase();
+    const accountEmail = root.querySelector<HTMLInputElement>('[name="accountEmail"]');
+    if (accountEmail) accountEmail.value = email;
+    if (accountMode === "inscription") {
+      const password = root.querySelector<HTMLInputElement>('[name="new-password"]')?.value ?? "";
+      if (!passwordStrength(password).ok) {
+        if (status) status.textContent = "Le mot de passe doit réunir les cinq critères affichés.";
+        return;
+      }
+      if (status) status.textContent = "Création du compte…";
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: `${fieldValue(root, "firstName")} ${fieldValue(root, "lastName")}`.trim(), email, password }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { ok?: boolean; code?: string; message?: string };
+      if (!response.ok) {
+        if (data.code === "EMAIL_TAKEN" || data.code === "GOOGLE") showAccountMode("connexion");
+        if (status) status.textContent = data.message || "La création du compte n'a pas abouti.";
+        return;
+      }
+    } else {
+      const password = root.querySelector<HTMLInputElement>('[name="login-password"]')?.value ?? "";
+      if (status) status.textContent = "Connexion…";
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { ok?: boolean; code?: string; message?: string };
+      if (!response.ok) {
+        if (status) status.textContent = data.message || "Adresse e-mail ou mot de passe incorrect.";
+        return;
+      }
+    }
+    loggedIn = true;
+    try {
+      await sendQuote();
+    } catch {
+      /* Le message est déjà affiché. */
     }
   });
 
@@ -860,5 +976,45 @@ export function mountEstimator() {
     });
   }
   refreshSelection(root);
-  show(1);
+
+  const applySignedIn = (profile: { fullName?: string; phone?: string; address?: { street?: string; complement?: string; postalCode?: string; city?: string; commune?: string } } | null, name: string) => {
+    loggedIn = true;
+    root.querySelector<HTMLElement>('[data-goto="6"]')?.closest("li")?.setAttribute("hidden", "");
+    const send = root.querySelector<HTMLButtonElement>("[data-to-account]");
+    if (send) send.textContent = "Envoyer ma demande";
+    const fullName = profile?.fullName?.trim() || name.trim();
+    const [firstName, ...rest] = fullName.split(/\s+/);
+    fillIfEmpty(root, "firstName", firstName ?? "");
+    fillIfEmpty(root, "lastName", rest.join(" "));
+    fillIfEmpty(root, "phone", profile?.phone ?? "");
+    fillIfEmpty(root, "street", profile?.address?.street ?? "");
+    fillIfEmpty(root, "complement", profile?.address?.complement ?? "");
+    fillIfEmpty(root, "postalCode", profile?.address?.postalCode ?? "");
+    fillIfEmpty(root, "city", profile?.address?.city ?? "");
+    fillIfEmpty(root, "address", profile?.address?.commune || profile?.address?.city || "");
+  };
+
+  void (async () => {
+    const response = await fetch("/api/auth/session", { credentials: "same-origin" });
+    const body = (await response.json().catch(() => ({}))) as {
+      user?: { email?: string; name?: string } | null;
+      profile?: { fullName?: string; phone?: string; address?: { street?: string; complement?: string; postalCode?: string; city?: string; commune?: string } } | null;
+    };
+    if (body.user?.email) {
+      applySignedIn(body.profile ?? null, body.user.name ?? "");
+      fillIfEmpty(root, "email", body.user.email);
+    }
+    const pending = sessionStorage.getItem(pendingQuoteKey);
+    if (pending && loggedIn) {
+      sessionStorage.removeItem(pendingQuoteKey);
+      try {
+        const saved = JSON.parse(pending) as ReturnType<typeof payload>;
+        const sent = await sendQuote(saved);
+        if (sent) return;
+      } catch {
+        sessionStorage.removeItem(pendingQuoteKey);
+      }
+    }
+    show(1);
+  })();
 }

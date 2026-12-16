@@ -108,16 +108,45 @@ export function mountAgenda(): void {
   const list = el("div", "mt-8 space-y-3");
   root.replaceChildren(form, list);
 
-  const payloadOf = () => {
-    const start = inputs.get("start")?.value;
-    const end = inputs.get("end")?.value;
+  const startInput = inputs.get("start");
+  const endInput = inputs.get("end");
+  const alignEnd = () => {
+    if (!startInput || !endInput) return;
+    const start = new Date(startInput.value);
+    if (!startInput.value || Number.isNaN(start.getTime())) return;
+    const end = new Date(endInput.value);
+    if (!endInput.value || Number.isNaN(end.getTime()) || end <= start) {
+      endInput.value = localInput(new Date(start.getTime() + 60 * 60 * 1000).toISOString());
+    }
+  };
+  startInput?.addEventListener("input", alignEnd);
+  startInput?.addEventListener("change", alignEnd);
+
+  const payloadOf = (): {
+    title: string;
+    clientName: string;
+    address: string;
+    notes: string;
+    start: string;
+    end: string;
+  } | null => {
+    const start = new Date(startInput?.value ?? "");
+    const end = new Date(endInput?.value ?? "");
+    if (!startInput?.value || !endInput?.value || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      note.textContent = "Indiquez un début et une fin valides.";
+      return null;
+    }
+    if (end <= start) {
+      note.textContent = "La fin doit être après le début.";
+      return null;
+    }
     return {
-      title: inputs.get("title")?.value.trim(),
-      clientName: inputs.get("clientName")?.value.trim(),
-      address: inputs.get("address")?.value.trim(),
-      notes: inputs.get("notes")?.value.trim(),
-      start: start ? new Date(start).toISOString() : "",
-      end: end ? new Date(end).toISOString() : "",
+      title: inputs.get("title")?.value.trim() ?? "",
+      clientName: inputs.get("clientName")?.value.trim() ?? "",
+      address: inputs.get("address")?.value.trim() ?? "",
+      notes: inputs.get("notes")?.value.trim() ?? "",
+      start: start.toISOString(),
+      end: end.toISOString(),
     };
   };
 
@@ -181,6 +210,7 @@ export function mountAgenda(): void {
 
   check.addEventListener("click", () => {
     const data = payloadOf();
+    if (!data) return;
     const current = known.find((item) => item.id === editing.value);
     note.textContent = "Vérification…";
     void send("/api/admin/agenda/conflicts", "POST", {
@@ -200,6 +230,7 @@ export function mountAgenda(): void {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const data = payloadOf();
+    if (!data) return;
     const id = editing.value;
     note.textContent = id ? "Mise à jour…" : "Enregistrement…";
     const call = id ? send(`/api/admin/agenda/${encodeURIComponent(id)}`, "PATCH", data) : send("/api/admin/agenda", "POST", data);

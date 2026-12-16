@@ -28,6 +28,7 @@ import {
   stepDevParcours,
   type DossierRecord,
 } from "./pilotage-store";
+import { payCash } from "./dossier-payment";
 import { invoiceRecipient, sendDossierInvoices, sendInvoiceEmail, sendQuoteEmail } from "./mail";
 import { isAdminEmail, issueUserCookie, readUserSession } from "./user-session";
 
@@ -85,6 +86,8 @@ export async function handlePilotage(request: Request, path: string): Promise<Re
   if (sign && request.method === "POST") return adminSign(request, decodeURIComponent(sign[1]));
   const bill = /^\/api\/admin\/dossiers\/([^/]+)\/facturer$/.exec(path);
   if (bill && request.method === "POST") return adminBill(request, decodeURIComponent(bill[1]));
+  const cash = /^\/api\/admin\/dossiers\/([^/]+)\/especes$/.exec(path);
+  if (cash && request.method === "POST") return adminCash(request, decodeURIComponent(cash[1]));
   const pay = /^\/api\/admin\/factures\/([^/]+)\/payer$/.exec(path);
   if (pay && request.method === "POST") return adminPay(request, decodeURIComponent(pay[1]));
   const resend = /^\/api\/admin\/factures\/([^/]+)\/renvoyer$/.exec(path);
@@ -124,22 +127,36 @@ async function finalizeQuote(request: Request): Promise<Response> {
   if (!isPostalCode(postalCode)) return json({ ok: false, message: "Le code postal doit comporter 5 chiffres." }, 400);
   if (city.length < 2) return json({ ok: false, message: "Indiquez la ville." }, 400);
   if (!consent) return json({ ok: false, message: "Le consentement pour l'usage de l'adresse est nécessaire." }, 400);
-  const strength = passwordStrength(password);
-  if (!strength.ok) return json({ ok: false, message: "Le mot de passe doit contenir 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial." }, 400);
   if (services.length === 0) return json({ ok: false, message: "Choisissez au moins une prestation." }, 400);
 
-  const known = await authenticateAccount(email, password);
-  if (!known) {
-    const created = await registerAccount(`${firstName} ${lastName}`, email, password);
-    if (!created.ok) return json({ ok: false, message: created.message }, 400);
+  const session = await readUserSession(request.headers.get("cookie"));
+  let cookie: string | null = null;
+  if (!session) {
+    const strength = passwordStrength(password);
+    if (!strength.ok) return json({ ok: false, message: "Le mot de passe doit contenir 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial." }, 400);
+    try {
+      const known = await authenticateAccount(email, password);
+      if (!known.ok && known.code === "GOOGLE") return json({ ok: false, code: known.code, message: known.message }, 409);
+      if (!known.ok) {
+        const created = await registerAccount(`${firstName} ${lastName}`, email, password);
+        if (!created.ok) return json({ ok: false, code: created.code, message: created.message }, created.code === "EMAIL_TAKEN" ? 409 : 400);
+      }
+    } catch {
+      return json({ ok: false, message: "La vérification du mot de passe n'a pas abouti. Réessayez dans un instant." }, 500);
+    }
+    cookie = await issueUserCookie(request, {
+      email,
+      name: `${firstName} ${lastName}`,
+      subject: email,
+      provider: "password",
+    });
+    if (!cookie) return json({ ok: false, message: "La session n'est pas configurée." }, 501);
   }
-  const cookie = await issueUserCookie(request, {
-    email,
-    name: known?.name || `${firstName} ${lastName}`,
-    subject: email,
-    provider: "password",
-  });
-  if (!cookie) return json({ ok: false, message: "La session n'est pas configurée." }, 501);
+
+  const ownerEmail = session?.email ?? email;
+  const note = String(body?.message ?? "").trim();
+  const contactNote = session && email !== session.email ? `E-mail pour vous recontacter : ${email}` : "";
+  const message = [contactNote, note].filter(Boolean).join("\n").slice(0, 2000);
 
   const distance = await resolveDistance(commune || `${postalCode} ${city}`);
   const cadence: Cadence = body?.cadence === "annuel" ? "annuel" : "ponctuel";
@@ -163,16 +180,21 @@ async function finalizeQuote(request: Request): Promise<Response> {
     minutes: distance.minutes,
     includeFixedFees: true,
   };
-  const dossier = await createDossier({
-    email,
-    fullName: `${firstName} ${lastName}`,
-    phone,
-    address: { street, complement, postalCode, city, commune: commune || city },
-    message: String(body?.message ?? "").trim().slice(0, 2000),
-    cadence,
-    input,
-  });
-  return withCookie(json({ ok: true, id: dossier.id, addressLabel: addressLabel(dossier.address) }), cookie);
+  try {
+    const dossier = await createDossier({
+      email: ownerEmail,
+      fullName: `${firstName} ${lastName}`,
+      phone,
+      address: { street, complement, postalCode, city, commune: commune || city },
+      message,
+      cadence,
+      input,
+    });
+    const response = json({ ok: true, id: dossier.id, addressLabel: addressLabel(dossier.address) });
+    return cookie ? withCookie(response, cookie) : response;
+  } catch {
+    return json({ ok: false, message: "La demande n'a pas pu être enregistrée. Réessayez dans un instant." }, 500);
+  }
 }
 
 async function clientSpace(request: Request): Promise<Response> {
@@ -250,6 +272,14 @@ async function adminBill(request: Request, id: string): Promise<Response> {
     ? `Factures émises. E-mail non envoyé : ${mail.error}`
     : `Factures envoyées à ${invoiceRecipient(result.email)}.`;
   return json({ ok: true, dossier: dossierView(result), message });
+}
+
+async function adminCash(request: Request, id: string): Promise<Response> {
+  const session = await requireAdmin(request);
+  if (session.denied) return session.denied;
+  const result = await payCash(id);
+  if (!result.ok) return json({ ok: false, message: result.error }, 400);
+  return json({ ok: true, message: "Prestation réglée en espèces." });
 }
 
 async function adminResendInvoice(request: Request, id: string): Promise<Response> {

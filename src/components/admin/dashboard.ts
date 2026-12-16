@@ -305,12 +305,123 @@ export function mountAdminDashboard() {
     return section;
   };
 
+  async function postJson(url: string, payload: unknown) {
+    const response = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const body = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; message?: string; sessionId?: string; paymentIntentId?: string; clientSecret?: string; url?: string; emailError?: string };
+    if (!response.ok || body.ok === false) throw new Error(body.error || body.message || "Paiement impossible");
+    return body;
+  }
+
+  function paymentBox(dossier: Dossier, done: () => void) {
+    const open = dossier.invoices.filter((invoice) => invoice.status !== "PAYEE" && invoice.amountCents > 0);
+    const total = open.reduce((sum, invoice) => sum + invoice.amountCents, 0);
+    const card = el("article", "rounded-[1.5rem] bg-paper p-5 ring-1 ring-line");
+    card.append(el("h2", "font-serif text-2xl", dossier.fullName));
+    card.append(el("p", "mt-1 text-sm text-mute", `${dossier.addressLabel} · ${formatCents(total)}`));
+    const actions = el("div", "mt-4 flex flex-wrap gap-2");
+    const note = el("p", "mt-3 text-sm");
+    note.setAttribute("role", "status");
+    let busy = false;
+    const watch = async (sessionId: string) => {
+      const deadline = Date.now() + 180_000;
+      while (card.isConnected && Date.now() < deadline) {
+        const response = await fetch(`/api/stripe/payment-status?session_id=${encodeURIComponent(sessionId)}`, { credentials: "same-origin" });
+        const body = (await response.json().catch(() => ({}))) as { status?: string };
+        if (response.ok && body.status === "paid") {
+          note.textContent = "Paiement validé avec succès !";
+          done();
+          return;
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 3000));
+      }
+      if (card.isConnected) note.textContent = "Paiement non détecté. Tu peux renvoyer le lien ou encaisser autrement.";
+    };
+    const tap = el("button", "rounded-full bg-iris px-4 py-2 text-sm font-medium text-white", "Tap to Pay") as HTMLButtonElement;
+    tap.type = "button";
+    tap.addEventListener("click", () => {
+      if (busy) return;
+      busy = true;
+      note.textContent = "Ouverture du paiement Stripe…";
+      void (async () => {
+        try {
+          const { Capacitor } = await import("@capacitor/core");
+          if (!Capacitor.isNativePlatform()) {
+            note.textContent = "Tap to Pay s’encaisse dans l’application installée sur le téléphone.";
+            return;
+          }
+          const created = await postJson("/api/stripe/create-checkout-session", { dossierId: dossier.id, kind: "terminal" });
+          if (!created.clientSecret) throw new Error("Terminal indisponible");
+          const { StripeTerminal } = await import("../../lib/stripe-terminal");
+          await StripeTerminal.collectPaymentMethod({ clientSecret: created.clientSecret });
+          await StripeTerminal.processPaymentIntent();
+          note.textContent = "Confirmation du paiement…";
+          await watch(created.paymentIntentId || "");
+        } catch (error) {
+          note.textContent = error instanceof Error ? error.message : "Encaissement interrompu.";
+        } finally {
+          busy = false;
+        }
+      })();
+    });
+    const link = el("button", "rounded-full bg-iris px-4 py-2 text-sm font-medium text-white", "Lien de paiement") as HTMLButtonElement;
+    link.type = "button";
+    link.addEventListener("click", () => {
+      if (busy) return;
+      busy = true;
+      note.textContent = "Envoi du lien…";
+      void postJson("/api/stripe/create-checkout-session", { dossierId: dossier.id })
+        .then((created) => {
+          note.textContent = created.emailError
+            ? `Lien créé. E-mail non envoyé : ${created.emailError}`
+            : "En attente de règlement par le client...";
+          busy = false;
+          if (created.sessionId) return watch(created.sessionId);
+        })
+        .catch((error: unknown) => {
+          busy = false;
+          note.textContent = error instanceof Error ? error.message : "Lien impossible.";
+        });
+    });
+    const cash = el("button", "rounded-full bg-paper px-4 py-2 text-sm ring-1 ring-line", "Espèces") as HTMLButtonElement;
+    cash.type = "button";
+    cash.addEventListener("click", () => {
+      if (busy) return;
+      busy = true;
+      note.textContent = "Enregistrement…";
+      void post(`/api/admin/dossiers/${encodeURIComponent(dossier.id)}/especes`)
+        .then(() => {
+          note.textContent = "Paiement validé avec succès !";
+          done();
+        })
+        .catch((error: unknown) => {
+          busy = false;
+          note.textContent = error instanceof Error ? error.message : "Paiement impossible.";
+        });
+    });
+    actions.append(tap, link, cash);
+    card.append(actions, note);
+    return card;
+  }
+
   const billing = (body: Payload) => {
     const section = el("section");
     section.append(el("p", "max-w-2xl text-sm leading-relaxed text-mute", "Factures émises, séparées entre Iris et Greenwave. Les deux factures d'un dossier doivent être payées. L'encaissé est le montant à déclarer à l'URSSAF, avec la part SAP et la part hors SAP."));
     const gauges = el("div", "mt-4 grid gap-4 lg:grid-cols-2");
     body.gauges.forEach((gauge) => gauges.append(gaugeCard(gauge)));
     section.append(gauges);
+    const due = body.dossiers.filter((dossier) => dossier.invoices.some((invoice) => invoice.status !== "PAYEE" && invoice.amountCents > 0));
+    if (due.length > 0) {
+      const payments = el("div", "mt-8 grid gap-4");
+      payments.append(el("h2", "font-serif text-3xl", "Règlement"));
+      payments.append(el("p", "max-w-2xl text-sm leading-relaxed text-mute", "Même compte Stripe que l'encaissement terrain : Tap to Pay, lien de paiement ou espèces. Un règlement valide toute la prestation."));
+      for (const dossier of due) payments.append(paymentBox(dossier, () => void load()));
+      section.append(payments);
+    }
 
     const columns = el("div", "mt-8 grid gap-4 lg:grid-cols-2");
     for (const entity of ["IRIS", "GREENWAVE"] as const) {
@@ -339,18 +450,6 @@ export function mountAdminDashboard() {
             });
         });
         actions.append(again);
-        if (invoice.status !== "PAYEE") {
-          const pay = el("button", "rounded-full bg-iris px-3 py-1 text-sm font-medium text-white", "Marquer payée");
-          pay.type = "button";
-          pay.addEventListener("click", () => {
-            void post(`/api/admin/factures/${encodeURIComponent(invoice.id)}/payer`)
-              .then(() => load())
-              .catch((error: unknown) => {
-                row.append(el("p", "mt-2 text-sm", error instanceof Error ? error.message : "Paiement impossible."));
-              });
-          });
-          actions.append(pay);
-        }
         row.append(actions);
         card.append(row);
       }
@@ -476,8 +575,9 @@ export function mountAdminDashboard() {
         note.textContent = "Émission et envoi…";
         void post(`/api/admin/dossiers/${encodeURIComponent(dossier.id)}/facturer`)
           .then((body) => {
-            note.textContent = body.message || "Factures émises.";
-            window.setTimeout(() => load(), 1600);
+            note.textContent = `${body.message || "Factures émises."} Le règlement est dans Facturation.`;
+            if (location.hash !== "#facturation") location.hash = "facturation";
+            window.setTimeout(() => void load(), 600);
           })
           .catch((error: unknown) => {
             note.textContent = error instanceof Error ? error.message : "Action impossible.";

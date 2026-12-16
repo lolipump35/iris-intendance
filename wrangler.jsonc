@@ -12,6 +12,10 @@
   },
   "observability": {
     "enabled": true
+  },
+  // Le contrôle du mot de passe (PBKDF2) dépasse le budget CPU par défaut et coupait la finalisation du devis.
+  "limits": {
+    "cpu_ms": 5000
   }
   // Bindings à décommenter quand les modules seront branchés :
   // "kv_namespaces": [{ "binding": "SESSION", "id": "" }],
